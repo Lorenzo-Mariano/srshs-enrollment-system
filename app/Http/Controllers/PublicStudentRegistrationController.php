@@ -47,7 +47,7 @@ class PublicStudentRegistrationController extends Controller
             'Address' => 'required|string',
             'ContactNo' => 'required|string|max:15',
             'Email' => 'required|string|email|max:100|unique:student_registration',
-            'Strand' => 'required|string|in:STEM,ABM,HUMSS',
+            'Strand' => 'required|string|in:TECHPRO CLUSTERS,ACADEMIC CLUSTERS',
             'GradeLevel' => 'required|string|in:Grade 11,Grade 12',
             'FatherFullName' => 'required|string|max:100',
             'MotherFullName' => 'required|string|max:100',

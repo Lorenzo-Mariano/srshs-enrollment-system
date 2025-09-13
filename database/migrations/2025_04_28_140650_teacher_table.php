@@ -21,6 +21,7 @@ return new class extends Migration
             $table->date('DOB');
             $table->enum('Gender', ['Male', 'Female', 'Other']);
             $table->string('Subject_Specialization');
+            $table->timestamps();
             // No timestamps
         });
     }

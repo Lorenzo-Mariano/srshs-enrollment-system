@@ -22,6 +22,7 @@ return new class extends Migration
         $table->foreignId('StrandID');
         $table->string('GradeLevel');
         $table->foreignId('SectionID');
+        $table->timestamps();
         
         
         $table->foreign('StrandID')->references('StrandID')->on('strands')->onDelete('cascade');

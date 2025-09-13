@@ -9,6 +9,7 @@
             <li class="sidebar-header" style="font-size: 20px; font-weight: bold;">
              Menu
             </li>
+
             @if(auth()->user() && auth()->user()->role === 'Admin')
                 <li class="sidebar-item">
                     <a href="{{ route('dashboard') }}" class="sidebar-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
@@ -64,55 +65,7 @@
                         Subject 
                     </a>
                 </li>
-            @elseif(auth()->user() && auth()->user()->role === 'Operator')
-                <li class="sidebar-item">
-                    <a href="{{ route('dashboard') }}" class="sidebar-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
-                        <i class="fa-solid fa-list pe-2"></i>
-                        Dashboard
-                    </a>
-                </li>
-            <li class="sidebar-item">
-                <a href="{{ route('students.index') }}" class="sidebar-link {{ request()->routeIs('students.index') ? 'active' : '' }}">
-                    <i class="fa-solid fa-users pe-2"></i> 
-                    Student List
-                </a>
-            </li>
-            <li class="sidebar-item">
-                <a href="{{ route('room.index') }}" class="sidebar-link {{ request()->routeIs('room.index') ? 'active' : '' }}">
-                    <i class="fa-solid fa-users pe-2"></i> 
-                    Room List
-                </a>
-            </li>
-            <li class="sidebar-item">
-                <a href="{{ route('strand.index') }}" class="sidebar-link {{ request()->routeIs('strand.index') ? 'active' : '' }}">
-                    <i class="fa-solid fa-list"></i>
-                    Strand List
-                </a>
-            </li>
-            <li class="sidebar-item">
-                <a href="{{ route('schedule.index') }}" class="sidebar-link {{ request()->routeIs('schedule.index') ? 'active' : '' }}">
-                    <i class="bi bi-calendar-check"></i>
-                    Schedule List
-                </a>
-            </li>
-            <li class="sidebar-item">
-                <a href="{{ route('teachers.index') }}" class="sidebar-link {{ request()->routeIs('teachers.index') ? 'active' : '' }}">
-                    <i class="fa-solid fa-chalkboard-user"></i>
-                    Teachers List
-                </a>
-            </li>
-            <li class="sidebar-item">
-                <a href="{{ route('sections.index') }}" class="sidebar-link {{ request()->routeIs('sections.index') ? 'active' : '' }}">
-                    <i class="fa-solid fa-chalkboard-user"></i>
-                    Section List
-                </a>
-            </li>
-            <li class="sidebar-item">
-                <a href="{{ route('subjects.index') }}" class="sidebar-link {{ request()->routeIs('subjects.index') ? 'active' : '' }}">
-                    <i class="fa-solid fa-chalkboard-user"></i>
-                    Subject List
-                </a>
-            </li> 
+
             @elseif(auth()->user() && auth()->user()->role === 'Registrar')
                 <li class="sidebar-item">
                     <a href="{{ route('dashboard') }}" class="sidebar-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
@@ -126,7 +79,8 @@
                         Student Enroll List
                     </a>
                 </li>
-            @elseif(auth()->user() && auth()->user()->role === 'Cashier')
+
+            @elseif(auth()->user() && auth()->user()->role === 'Academic Head')
                 <li class="sidebar-item">
                     <a href="{{ route('dashboard') }}" class="sidebar-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
                         <i class="fa-solid fa-list pe-2"></i>
@@ -134,9 +88,43 @@
                     </a>
                 </li>
                 <li class="sidebar-item">
-                    <a href="{{ route('students_payment.Payment_list') }}" class="sidebar-link {{ request()->routeIs('students_payment.Payment_list') ? 'active' : '' }}">
-                        <i class="fa-solid fa-cash-register"></i> 
-                        Payment List
+                    <a href="{{ route('schedule.index') }}" class="sidebar-link {{ request()->routeIs('schedule.index') ? 'active' : '' }}">
+                        <i class="bi bi-calendar-check"></i>
+                        Manage Schedules
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="{{ route('sections.index') }}" class="sidebar-link {{ request()->routeIs('sections.index') ? 'active' : '' }}">
+                        <i class="fa-solid fa-chalkboard-user"></i>
+                        Manage Sections
+                    </a>
+                </li>
+
+            @elseif(auth()->user() && auth()->user()->role === 'Teacher')
+                <li class="sidebar-item">
+                    <a href="{{ route('dashboard') }}" class="sidebar-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
+                        <i class="fa-solid fa-list pe-2"></i>
+                        Dashboard
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="{{ route('subjects.index') }}" class="sidebar-link {{ request()->routeIs('subjects.index') ? 'active' : '' }}">
+                        <i class="fa-solid fa-chalkboard-user"></i>
+                        My Subjects
+                    </a>
+                </li>
+
+            @elseif(auth()->user() && auth()->user()->role === 'Students')
+                <li class="sidebar-item">
+                    <a href="{{ route('dashboard') }}" class="sidebar-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
+                        <i class="fa-solid fa-list pe-2"></i>
+                        Dashboard
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="{{ route('schedule.index') }}" class="sidebar-link {{ request()->routeIs('schedule.index') ? 'active' : '' }}">
+                        <i class="bi bi-calendar-check"></i>
+                        My Schedule
                     </a>
                 </li>
             @endif

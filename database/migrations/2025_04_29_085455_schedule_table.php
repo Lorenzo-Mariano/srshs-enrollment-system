@@ -17,6 +17,7 @@ return new class extends Migration
             $table->enum('Day', ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday']);
             $table->time('Start_Time');
             $table->time('End_Time');
+            $table->timestamps();
 
             $table->foreign('SubjectID')->references('SubjectID')->on('subjects')->onDelete('cascade');
             $table->foreign('TeacherID')->references('TeacherID')->on('teachers')->onDelete('cascade');

@@ -96,18 +96,21 @@
                                     </select>
                                 </div>
 
-                                <div class="col-md-4">
-                                    <label class="form-label">Form 138</label>
-                                    <input type="file" class="form-control" name="Form138">
+                                <div class="col-md-6">
+                                    <label class="form-label">Upload Form 138</label>
+                                    <input type="file" name="Form138" class="form-control">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Upload PSA Birth Certificate</label>
+                                    <input type="file" name="PSAFile" class="form-control">
                                 </div>
 
                                 <div class="col-md-4">
                                     <label class="form-label">Strand</label>
                                     <select name="Strand" class="form-control" required>
-                                        <option value="">Select Strand</option>
-                                        <option value="STEM">STEM</option>
-                                        <option value="ABM">ABM</option>
-                                        <option value="HUMSS">HUMSS</option>
+                                        <option value="">Select Cluster</option>
+                                        <option value="ACADEMIC CLUSTERS">ACADEMIC CLUSTERS</option>
+                                        <option value="TECHPRO CLUSTERS">TECHPRO CLUSTERS</option>
                                     </select>
                                 </div>
 

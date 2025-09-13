@@ -18,6 +18,8 @@ return new class extends Migration
             $table->enum('Grade_Level', ['Grade 11', 'Grade 12']);
             $table->integer('Capacity')->nullable();
             $table->boolean('is_available')->default(true);
+            $table->timestamps();
+
 
             $table->foreign('StrandID')->references('StrandID')->on('strands');
         });
