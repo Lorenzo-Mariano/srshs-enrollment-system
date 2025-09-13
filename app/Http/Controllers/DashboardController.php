@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Students;
+use App\Models\students;
 use App\Models\Teacher;
 use App\Models\Section;
 use App\Models\Strand;
