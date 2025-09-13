@@ -8,7 +8,7 @@
     <title>Student Enrollment Form</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha2/dist/css/bootstrap.min.css">
     <script src="https://kit.fontawesome.com/ae360af17e.js" crossorigin="anonymous"></script>
-    <link rel="stylesheet" href="{{ asset('css/style.css') }}">
+    @vite(['public/css/style.css'])
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
     <link rel="icon" href="{{ asset('images/logos/logo.png') }}" type="image/png">
 </head>
@@ -31,7 +31,7 @@
 
                             <form method="POST" action="{{ route('students_register.store') }}" enctype="multipart/form-data" class="row g-3">
                                 @csrf
-                                
+
                                 @if ($errors->any())
                                     <div class="alert alert-danger"></div>
                                         <ul>
@@ -138,7 +138,7 @@
                                       </button>
                                 </div>
                             </form>
-                            
+
                             <div class="modal fade" id="successModal" tabindex="-1" aria-labelledby="successModalLabel" aria-hidden="true">
                                 <div class="modal-dialog">
                                     <div class="modal-content">
@@ -160,12 +160,12 @@
                     </div>
                 </div>
             </main>
-            
+
             <a href="#" class="theme-toggle">
                 <i class="fa-regular fa-moon"></i>
                 <i class="fa-regular fa-sun"></i>
             </a>
-            
+
             <!-- Footer -->
             @include('layouts.footer')
             <!-- Footer -->
@@ -174,7 +174,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha2/dist/js/bootstrap.bundle.min.js"></script>
     <script src="{{ asset('js/script.js') }}"></script>
-    
+
     <!-- Bootstrap Modal -->
     <script>
         document.addEventListener('DOMContentLoaded', function() {
