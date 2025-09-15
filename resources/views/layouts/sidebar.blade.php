@@ -19,53 +19,102 @@
                 </li>
                 <li class="sidebar-item">
                     <a href="{{ route('students_registration.index') }}" class="sidebar-link {{ request()->routeIs('students_registration.index') ? 'active' : '' }}">
-                        <i class="fa-solid fa-users pe-2"></i>  
+                        <i class="fa-solid fa-users pe-2"></i>
                         Enrollment Requests
                     </a>
                 </li>
                 <li class="sidebar-item">
                     <a href="{{ route('students.index') }}" class="sidebar-link {{ request()->routeIs('students.index') ? 'active' : '' }}">
-                        <i class="fa-solid fa-users pe-2"></i> 
+                        <i class="fa-solid fa-users pe-2"></i>
                         Enrolled Students
                     </a>
                 </li>
                 <li class="sidebar-item">
                     <a href="{{ route('room.index') }}" class="sidebar-link {{ request()->routeIs('room.index') ? 'active' : '' }}">
-                        <i class="fa-solid fa-users pe-2"></i> 
+                        <i class="fa-solid fa-users pe-2"></i>
                         Room
                     </a>
                 </li>
                 <li class="sidebar-item">
                     <a href="{{ route('strand.index') }}" class="sidebar-link {{ request()->routeIs('strand.index') ? 'active' : '' }}">
                         <i class="fa-solid fa-list"></i>
-                        Strand 
+                        Strand
                     </a>
                 </li>
                 <li class="sidebar-item">
                     <a href="{{ route('schedule.index') }}" class="sidebar-link {{ request()->routeIs('schedule.index') ? 'active' : '' }}">
                         <i class="bi bi-calendar-check"></i>
-                        Schedule 
+                        Schedule
                     </a>
                 </li>
                 <li class="sidebar-item">
                     <a href="{{ route('teachers.index') }}" class="sidebar-link {{ request()->routeIs('teachers.index') ? 'active' : '' }}">
                         <i class="fa-solid fa-chalkboard-user"></i>
-                        Teachers 
+                        Teachers
                     </a>
                 </li>
                 <li class="sidebar-item">
                     <a href="{{ route('sections.index') }}" class="sidebar-link {{ request()->routeIs('sections.index') ? 'active' : '' }}">
                         <i class="fa-solid fa-chalkboard-user"></i>
-                        Section 
+                        Section
                     </a>
                 </li>
                 <li class="sidebar-item">
                     <a href="{{ route('subjects.index') }}" class="sidebar-link {{ request()->routeIs('subjects.index') ? 'active' : '' }}">
                         <i class="fa-solid fa-chalkboard-user"></i>
-                        Subject 
+                        Subject
                     </a>
                 </li>
 
+            @elseif(auth()->user() && auth()->user()->role === 'Operator')
+                <li class="sidebar-item">
+                    <a href="{{ route('dashboard') }}" class="sidebar-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
+                        <i class="fa-solid fa-list pe-2"></i>
+                        Dashboard
+                    </a>
+                </li>
+            <li class="sidebar-item">
+                <a href="{{ route('students.index') }}" class="sidebar-link {{ request()->routeIs('students.index') ? 'active' : '' }}">
+                    <i class="fa-solid fa-users pe-2"></i>
+                    Student List
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="{{ route('room.index') }}" class="sidebar-link {{ request()->routeIs('room.index') ? 'active' : '' }}">
+                    <i class="fa-solid fa-users pe-2"></i>
+                    Room List
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="{{ route('strand.index') }}" class="sidebar-link {{ request()->routeIs('strand.index') ? 'active' : '' }}">
+                    <i class="fa-solid fa-list"></i>
+                    Strand List
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="{{ route('schedule.index') }}" class="sidebar-link {{ request()->routeIs('schedule.index') ? 'active' : '' }}">
+                    <i class="bi bi-calendar-check"></i>
+                    Schedule List
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="{{ route('teachers.index') }}" class="sidebar-link {{ request()->routeIs('teachers.index') ? 'active' : '' }}">
+                    <i class="fa-solid fa-chalkboard-user"></i>
+                    Teachers List
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="{{ route('sections.index') }}" class="sidebar-link {{ request()->routeIs('sections.index') ? 'active' : '' }}">
+                    <i class="fa-solid fa-chalkboard-user"></i>
+                    Section List
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="{{ route('subjects.index') }}" class="sidebar-link {{ request()->routeIs('subjects.index') ? 'active' : '' }}">
+                    <i class="fa-solid fa-chalkboard-user"></i>
+                    Subject List
+                </a>
+            </li>
             @elseif(auth()->user() && auth()->user()->role === 'Registrar')
                 <li class="sidebar-item">
                     <a href="{{ route('dashboard') }}" class="sidebar-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
@@ -75,7 +124,7 @@
                 </li>
                 <li class="sidebar-item">
                     <a href="{{ route('students_registration.index') }}" class="sidebar-link {{ request()->routeIs('students_registration.index') ? 'active' : '' }}">
-                        <i class="fa-solid fa-users pe-2"></i>  
+                        <i class="fa-solid fa-users pe-2"></i>
                         Student Enroll List
                     </a>
                 </li>
@@ -143,7 +192,7 @@
                     <li>
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
-                            <a href="{{ route('logout') }}" class="dropdown-item" 
+                            <a href="{{ route('logout') }}" class="dropdown-item"
                                onclick="event.preventDefault(); this.closest('form').submit();">
                                 Logout
                             </a>

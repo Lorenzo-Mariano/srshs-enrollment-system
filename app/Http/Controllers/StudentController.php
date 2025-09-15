@@ -9,7 +9,7 @@ use App\Models\StudentRegistration;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
-class StudentsController extends Controller
+class StudentController extends Controller
 {
     public function index(Request $request)
     {

@@ -1,51 +1,47 @@
 <?php
 
 use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\RegistrationController;
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\PublicStudentRegistrationController;
 use App\Http\Controllers\MailController;
+use App\Http\Controllers\OldStudentController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicPaymentController;
-use App\Http\Controllers\StudentsController;
-use App\Http\Controllers\StrandController;
+use App\Http\Controllers\PublicStudentRegistrationController;
+use App\Http\Controllers\RegistrationController;
 use App\Http\Controllers\RoomController;
 use App\Http\Controllers\ScheduleController;
+use App\Http\Controllers\SectionController;
+use App\Http\Controllers\StrandController;
+use App\Http\Controllers\StudentController;
 use App\Http\Controllers\SubjectController;
 use App\Http\Controllers\TeacherController;
-use App\Http\Controllers\SectionController;
-use App\Http\Controllers\OldStudentController;
-use App\Http\Controllers\StudentController;
-
+use App\Http\Middleware\CheckUserRole;
+use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('welcome'); // uses layouts/guest.blade.php
 })->name('welcome');
 
-Route::middleware(['auth', 'role:Student'])->group(function () {
+Route::middleware(['auth', CheckUserRole::class.':Student'])->group(function () {
+    Route::get('/auth-test', function () {
+        return view('auth-test');
+    });
     Route::get('/student/dashboard', [DashboardController::class, 'studentDashboard'])
         ->name('student.dashboard');
 });
-Route::get('/student/dashboard', [StudentController::class, 'studentDashboard'])
-    ->name('student.dashboard')
-    ->middleware('auth'); 
 
-
-    Route::middleware(['auth'])->group(function () {
-    Route::get('/student/dashboard', [StudentController::class, 'studentDashboard'])->name('student.dashboard');
+Route::middleware(['auth'])->group(function () {
+    // Route::get('/student/dashboard', [StudentController::class, 'studentDashboard'])->name('student.dashboard');
     Route::get('/student/subjects', [StudentController::class, 'subjects'])->name('student.subjects');
     Route::get('/student/schedule', [StudentController::class, 'schedule'])->name('student.schedule');
 });
-
 
 Route::get('send-mail', [MailController::class, 'index']);
 Route::get('send-registration-mail/{id}', [MailController::class, 'sendRegistrationEmail']);
 
 Route::get('/admin/dashboard', [DashboardController::class, 'index'])->name('admin.dashboard');
 // routes/web.php
-Route::get('/get-registration/{id}', [App\Http\Controllers\StudentsController::class, 'getRegistration']);
-
+Route::get('/get-registration/{id}', [StudentController::class, 'getRegistration']);
 
 // Rooms Routes
 Route::middleware(['auth'])->prefix('rooms')->group(function () {
@@ -74,12 +70,10 @@ Route::get('/public_student/old_student_registration', [PublicStudentRegistratio
 Route::post('/search-student', [OldStudentController::class, 'searchStudent'])->name('search.student');
 Route::post('/old-student-register', [OldStudentController::class, 'registerStudent'])->name('old.student.register');
 
-
 Route::middleware(['auth'])->group(function () {
-    Route::resource('students', StudentsController::class);
+    Route::resource('students', StudentController::class);
 
 });
-
 
 Route::middleware(['auth'])->group(function () {
     Route::get('/Payment', [PaymentController::class, 'Payment_list'])->name('students_payment.Payment_list');
@@ -90,21 +84,17 @@ Route::middleware(['auth'])->group(function () {
     Route::delete('/Payment/{id}', [PaymentController::class, 'destroy'])->name('students_payment.destroy');
 });
 
-
 Route::middleware(['auth'])->group(function () {
     Route::resource('strand', StrandController::class);
 });
-
 
 Route::middleware(['auth'])->group(function () {
     Route::resource('room', RoomController::class);
 });
 
-
 Route::middleware(['auth'])->group(function () {
     Route::resource('schedule', ScheduleController::class);
 });
-
 
 Route::middleware(['auth'])->group(function () {
     Route::resource('subjects', SubjectController::class);
@@ -112,8 +102,7 @@ Route::middleware(['auth'])->group(function () {
     Route::resource('sections', SectionController::class);
 });
 
-
-Route::get('/dashboard',[DashboardController::class, 'index'])->middleware(['auth', 'verified'])->name('dashboard');
+Route::get('/dashboard', [DashboardController::class, 'index'])->middleware(['auth', 'verified'])->name('dashboard');
 Route::get('/dashboard/pdf', [DashboardController::class, 'downloadPdf'])->name('dashboard.pdf');
 
 Route::middleware('auth')->group(function () {
@@ -122,14 +111,12 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
-
 require __DIR__.'/auth.php';
 
-//public new student and old student can access
+// public new student and old student can access
 Route::get('/public_student/student_register', [PublicStudentRegistrationController::class, 'student_register'])->name('student_register.form');
 Route::post('/public_student/store', [PublicStudentRegistrationController::class, 'store'])->name('students_register.store');
 
-//public student payment form
+// public student payment form
 Route::get('/public_payment/create', [PublicPaymentController::class, 'public_create'])->name('students_payment.create');
 Route::post('/public_payment/store', [PublicPaymentController::class, 'store'])->name('students_payment.store');
-
