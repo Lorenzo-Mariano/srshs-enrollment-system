@@ -3,9 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Mail\EnrollmentConfirmation;
+use App\Models\Section;
+use App\Models\Strand;
+use App\Models\Student;
 use App\Models\StudentRegistration;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 
 class PublicStudentRegistrationController extends Controller
 {
@@ -54,40 +59,57 @@ class PublicStudentRegistrationController extends Controller
                 'Form138' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:5120',
             ]);
 
-            // 2️⃣ Handle Form138 file upload if exists
             if ($request->hasFile('Form138')) {
                 $filePath = $request->file('Form138')->store('form138', 'public');
                 $data['Form138'] = $filePath;
             } else {
-                $data['Form138'] = null; // explicitly null if not uploaded
+                $data['Form138'] = null;
             }
 
             $data['application_date'] = now();
             $data['current_status'] = 'Pending';
 
-            // ✅ Save student
-            $student = StudentRegistration::create($data);
+            $registration = StudentRegistration::create($data);
+            $plainPassword = Str::random(10);
 
-            // ✅ Prepare missing/validation info
+            $strandId = Strand::where('Strand_Name', $registration->Strand)->first()->StrandID;
+
+            $studentData = [
+                'RegistrationID' => $registration->RegistrationID,
+                'DOB' => $registration->DOB,
+                'Gender' => $registration->Gender,
+                'Address' => $registration->Address,
+                'ContactNo' => $registration->ContactNo,
+                'Email' => $registration->Email,
+                'GradeLevel' => $registration->GradeLevel,
+                'StrandID' => $strandId,
+                'SectionID' => Section::where('StrandID', $strandId)->first()->SectionID,
+                'password' => Hash::make($plainPassword),
+            ];
+
+            // Create the Student record (account) with pending status
+            $student = Student::create($studentData);
+
             $missing = [];
-            if (! $student->Form138) {
-                $missing[] = 'Form 138 not uploaded';
-            }
-            if (! $student->GradeLevel) {
-                $missing[] = 'Grade Level missing';
-            }
-            if (! $student->Strand) {
-                $missing[] = 'Strand missing';
-            }
-            if (! $student->FatherContactNo) {
-                $missing[] = 'Father Contact No missing';
-            }
-            if (! $student->MotherContactNo) {
-                $missing[] = 'Mother Contact No missing';
+
+            if (empty($registration->FatherFullName)) {
+                $missing[] = 'Father\'s full name not provided';
             }
 
-            // ✅ Send email with student data and missing info
-            Mail::to($student->Email)->send(new EnrollmentConfirmation($student, $missing));
+            if (empty($registration->MotherFullName)) {
+                $missing[] = 'Mother\'s full name not provided';
+            }
+
+            if (empty($registration->FatherContactNo)) {
+                $missing[] = 'Father\'s contact number not provided';
+            }
+
+            if (empty($registration->MotherContactNo)) {
+                $missing[] = 'Mother\'s contact number not provided';
+            }
+
+            // Acknowledgement for submission of form. This now has the password.
+            Mail::to($student->Email)->send(new EnrollmentConfirmation($registration, $missing, $plainPassword));
 
             return back()->with('success', 'Registration submitted successfully!');
         } catch (\Exception $e) {

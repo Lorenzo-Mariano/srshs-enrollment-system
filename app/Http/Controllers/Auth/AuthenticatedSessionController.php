@@ -25,34 +25,40 @@ class AuthenticatedSessionController extends Controller
      */
     public function store(LoginRequest $request): RedirectResponse
     {
-        try {
-            $request->authenticate();
+        Log::info($request);
+
+        // Try to authenticate against the users table first (admin)
+        if (Auth::guard('web')->attempt($request->only('email', 'password'))) {
             $request->session()->regenerate();
 
-            // Get authenticated user
-            /** @var \App\Models\User $user */
-            $user = Auth::user();
+            return redirect()->intended(route('dashboard'))
+                ->with('status', 'Login successful! Welcome back.');
+        }
 
-            Log::info('User login successful', [
-                'email' => $request->email,
-                'ip' => $request->ip(),
-                'user_id' => $user->id,
-                'role' => $user->role,
+        if (Auth::guard('students')->attempt($request->only('email', 'password'))) {
+            $request->session()->regenerate();
+            $student = Auth::guard('students')->user();
+            Log::info('User authenticated via students guard', [
+                'id' => $student->StudentID,
+                'email' => $student->Email,
+                'name' => $student->FirstName.' '.$student->LastName,
             ]);
 
-            if ($user->isAdmin()) {
-                $redirectTo = route('admin.dashboard');
-            } elseif ($user->isStudent()) {
-                $redirectTo = route('student.dashboard');
-            }
-
-            return redirect()->intended($redirectTo)
+            return redirect()->intended(route('student.dashboard'))
                 ->with('status', 'Login successful! Welcome back.');
-
-        } catch (\Exception $e) {
-            Log::warning('Failed login attempt', ['email' => $request->email, 'ip' => $request->ip(), 'error' => $e->getMessage()]);
-            throw $e;
         }
+
+        if (Auth::guard('teachers')->attempt($request->only('email', 'password'))) {
+            $request->session()->regenerate();
+
+            return redirect()->intended(route('teacher.dashboard'))
+                ->with('status', 'Login successful! Welcome back.');
+        }
+
+        // Authentication failed
+        return back()->withErrors([
+            'email' => 'The provided credentials do not match our records.',
+        ])->onlyInput('email');
     }
 
     /**

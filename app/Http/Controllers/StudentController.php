@@ -2,11 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Schedule;
 use App\Models\Section;
 use App\Models\Strand;
 use App\Models\Student;
 use App\Models\StudentRegistration;
+use App\Models\Subject;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 
 class StudentController extends Controller
@@ -118,5 +122,68 @@ class StudentController extends Controller
         } catch (\Exception $e) {
             return back()->with('error', $e->getMessage());
         }
+    }
+
+    public function studentDashboard()
+    {
+        return view('student.dashboard');
+    }
+
+    public function subjects(Request $request)
+    {
+        Log::info('STUDENT CONTROLLER - SCHEDULE');
+
+        $student = Auth::guard('students')->user();
+
+        if (! $student) {
+            return redirect()->back()->with('error', 'Student information not found');
+        }
+
+        $currentMonth = now()->month;
+        $currentSemester = $currentMonth >= 8 || $currentMonth <= 3 ? '1st Semester' : '2nd Semester';
+
+        // Get subjects based on the student's strand, grade level
+        $subjects = Subject::where('StrandID', $student->StrandID)
+            ->where('Grade_Level', $student->GradeLevel)
+            ->orderBy('name')
+            ->get();
+
+        return view('student.subjects', compact('subjects', 'student', 'currentSemester'));
+    }
+
+    public function schedule(Request $request)
+    {
+        Log::info('STUDENT CONTROLLER - SCHEDULE');
+
+        $student = Auth::guard('students')->user();
+        Log::info($student);
+
+        if (! $student) {
+            return redirect()->back()->with('error', 'You do not have permission to access this page');
+        }
+
+        $schedules = Schedule::with(['subject', 'teacher', 'room'])
+            ->where('SectionID', $student->SectionID)
+            ->get();
+
+        Log::info('Schedules fetched:');
+        Log::info($schedules);
+
+        return view('student.schedule', compact('schedules', 'student'));
+    }
+
+    public function enrollmentStatus()
+    {
+        Log::info('STUDENT CONTROLLER - ENROLLMENT STATUS');
+
+        $student = Auth::guard('students')->user();
+
+        if (! $student) {
+            return redirect()->back()->with('error', 'Student information not found');
+        }
+
+        $registration = $student->registration;
+
+        return view('student.enrollment_status', compact('student', 'registration'));
     }
 }

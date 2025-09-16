@@ -15,32 +15,25 @@ use App\Http\Controllers\StrandController;
 use App\Http\Controllers\StudentController;
 use App\Http\Controllers\SubjectController;
 use App\Http\Controllers\TeacherController;
-use App\Http\Middleware\CheckUserRole;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return view('welcome'); // uses layouts/guest.blade.php
+    return view('welcome');
 })->name('welcome');
 
-Route::middleware(['auth', CheckUserRole::class.':Student'])->group(function () {
-    Route::get('/auth-test', function () {
-        return view('auth-test');
-    });
-    Route::get('/student/dashboard', [DashboardController::class, 'studentDashboard'])
-        ->name('student.dashboard');
-});
+// Student Routes
+Route::get('/student/dashboard', [StudentController::class, 'studentDashboard'])
+    ->name('student.dashboard');
+Route::get('/student/subjects', [StudentController::class, 'subjects'])->name('student.subjects');
+Route::get('/student/schedule', [StudentController::class, 'schedule'])->name('student.schedule');
+Route::get('/student/enrollment-status', [StudentController::class, 'enrollmentStatus'])->name('student.enrollment-status');
 
-Route::middleware(['auth'])->group(function () {
-    // Route::get('/student/dashboard', [StudentController::class, 'studentDashboard'])->name('student.dashboard');
-    Route::get('/student/subjects', [StudentController::class, 'subjects'])->name('student.subjects');
-    Route::get('/student/schedule', [StudentController::class, 'schedule'])->name('student.schedule');
-});
-
+// Mail Routes
 Route::get('send-mail', [MailController::class, 'index']);
 Route::get('send-registration-mail/{id}', [MailController::class, 'sendRegistrationEmail']);
 
+// Admin Routes
 Route::get('/admin/dashboard', [DashboardController::class, 'index'])->name('admin.dashboard');
-// routes/web.php
 Route::get('/get-registration/{id}', [StudentController::class, 'getRegistration']);
 
 // Rooms Routes
