@@ -22,7 +22,10 @@ class Student extends Model
         'StrandID',
         'GradeLevel',
         'SectionID',
+    ];
 
+    protected $hidden = [
+        'password',
     ];
 
     public function registration()
