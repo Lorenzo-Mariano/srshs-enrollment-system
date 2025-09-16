@@ -8,10 +8,7 @@ use App\Models\Student;
 use App\Models\StudentRegistration;
 use App\Models\Subject;
 use App\Models\Teacher;
-use Carbon\Carbon;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 
 class DashboardController extends Controller
 {
@@ -111,12 +108,5 @@ class DashboardController extends Controller
             'syEnd',
             'enrollmentTrend'
         ));
-    }
-
-    public function studentDashboard()
-    {
-        Log::info('STUDENT DASHBOARD LOADED. YET TO BE FINISHED.');
-
-        return view('student.dashboard');
     }
 }

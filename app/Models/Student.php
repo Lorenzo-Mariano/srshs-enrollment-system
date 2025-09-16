@@ -2,9 +2,9 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
+use Illuminate\Foundation\Auth\User as Authenticatable;
 
-class Student extends Model
+class Student extends Authenticatable
 {
     protected $table = 'students';
 
@@ -22,6 +22,7 @@ class Student extends Model
         'StrandID',
         'GradeLevel',
         'SectionID',
+        'password',
     ];
 
     protected $hidden = [
@@ -30,7 +31,7 @@ class Student extends Model
 
     public function registration()
     {
-        return $this->belongsTo(Registration::class, 'RegistrationID', 'RegistrationID');
+        return $this->belongsTo(StudentRegistration::class, 'RegistrationID', 'RegistrationID');
     }
 
     public function strand()

@@ -2,14 +2,16 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
+use Illuminate\Foundation\Auth\User as Authenticatable;
 
-class Teacher extends Model
+class Teacher extends Authenticatable
 {
     protected $table = 'teachers';
+
     protected $primaryKey = 'TeacherID';
+
     public $timestamps = false;
-    
+
     protected $fillable = [
         'FirstName',
         'LastName',

@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Mail\TestMail;
+use App\Mail\ApprovalMail;
 use App\Models\StudentRegistration;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -115,7 +115,7 @@ class RegistrationController extends Controller
                                 'role' => 'Student',
                             ]);
 
-                            Mail::to($registration->Email)->send(new TestMail($registration, $plainPassword));
+                            Mail::to($registration->Email)->send(new ApprovalMail($registration));
                         } catch (\Exception $e) {
                             return back()->withInput()
                                 ->withErrors(['error' => 'Email sending failed. '.$e->getMessage()]);
