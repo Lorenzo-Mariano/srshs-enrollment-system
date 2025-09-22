@@ -39,10 +39,10 @@
                                     </ul>
                                 </div>
                             @endif
-                            
-                            <form method="POST" action="{{ route('room.store') }}" enctype="multipart/form-data" class="row g-3">
+
+                            <form method="POST" action="{{ route('rooms.store') }}" enctype="multipart/form-data" class="row g-3">
                                 @csrf
-                                
+
                                     <div class="col-md-4">
         <label class="form-label">Room Number</label>
         <input type="text" name="Room_Number" class="form-control" required>
@@ -130,12 +130,12 @@
                     </div>
                 </div>
             </main>
-            
+
             <a href="#" class="theme-toggle">
                 <i class="fa-regular fa-moon"></i>
                 <i class="fa-regular fa-sun"></i>
             </a>
-            
+
             <!-- Footer -->
             @include('layouts.footer')
             <!-- Footer -->

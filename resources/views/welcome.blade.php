@@ -22,17 +22,27 @@
     <button class="navbar-toggle" onclick="toggleMenu()">☰</button>
 
     <div class="navbar-links" id="navbarMenu">
-      @if (Auth::check())
-      <a href="{{ route('dashboard') }}">Dashboard</a>
-      <a href="{{ route('logout') }}" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">Log Out</a>
-      <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display: none;"> @csrf </form>
-      @else
-      <a href="{{ route('login') }}">Log In</a>
-      <a href="{{ route('student_register.form') }}"
-        class="px-6 py-3 bg-green-600 text-white font-semibold rounded-lg shadow-md hover:bg-green-700 transition">
-        Enroll
-      </a>
-      @endif
+        @if (Auth::guard('students')->check())
+            <a href="{{ route('student.dashboard') }}">Dashboard</a>
+            <a href="{{ route('logout') }}" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">Log Out</a>
+        @elseif (Auth::guard('teachers')->check())
+            <a href="{{ route('teacher.dashboard') }}">Dashboard</a>
+            <a href="{{ route('logout') }}" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">Log Out</a>
+        @elseif (Auth::check())
+            <a href="{{ route('admin.dashboard') }}">Dashboard</a>
+            <a href="{{ route('logout') }}" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">Log Out</a>
+        @else
+            @if (Route::has('login'))
+                <a href="{{ route('login') }}">Log in</a>
+            @endif
+
+            @if (Route::has('register'))
+                <a href="{{ route('register') }}" class="ml-4">Register</a>
+            @endif
+        @endif
+        @if (Auth::check())
+            <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display: none;">@csrf</form>
+        @endif
     </div>
   </nav>
 

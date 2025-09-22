@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-bs-theme="dark">
 
 <head>
     <meta charset="UTF-8">
@@ -38,7 +38,7 @@
                                 <div class="card-body text-center">
                                     <i class="fa-solid fa-clipboard-check fa-2x text-primary mb-2"></i>
                                     <h5 class="card-title fw-bold">Enrollment Status</h5>
-                                    <p class="h4 text-dark">{{ $registration->status ?? 'No submission' }}</p>
+                                    <p class="h4 text-dark">{{ $student->registration->current_status ?? 'No submission' }}</p>
                                 </div>
                             </div>
                         </div>
@@ -68,6 +68,11 @@
                 </div>
             </main>
 
+            <a href="#" class="theme-toggle">
+                <i class="fa-regular fa-moon"></i>
+                <i class="fa-regular fa-sun"></i>
+            </a>
+
             <!-- Footer -->
             @include('layouts.footer')
         </div>
@@ -75,5 +80,6 @@
 
     <!-- Bootstrap & Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ asset('js/script.js') }}"></script>
 </body>
 </html>

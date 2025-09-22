@@ -14,16 +14,28 @@ class CheckUserRole
      *
      * @return mixed
      */
-    public function handle(Request $request, Closure $next, string $role): Response
+
+    // Available guards:
+    // web (for admin)
+    // students
+    // teachers
+
+    public function handle(Request $request, Closure $next, string $guard): Response
     {
-        if (! $request->user() || $request->user()->role !== $role) {
-            Log::info('middleware rule not passed.');
-            return redirect('/')->with('error', 'You do not have permission to access this page.');
+        Log::info('Provided guard:');
+        Log::info($guard);
+
+        if (! auth()->guard($guard)->check()) {
+            Log::info('User not authenticated on required guard: '.$guard);
+
+            return redirect('/')->with('error', 'Please login to access this page.');
         }
 
+        $user = auth()->guard($guard)->user();
+
         Log::info('CheckUserRole Middleware', [
-            'user' => $request->user(),
-            'required_role' => $role,
+            'user' => $user,
+            'guard' => $guard,
         ]);
 
         return $next($request);

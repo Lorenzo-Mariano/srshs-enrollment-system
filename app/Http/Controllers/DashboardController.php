@@ -8,6 +8,8 @@ use App\Models\Student;
 use App\Models\StudentRegistration;
 use App\Models\Subject;
 use App\Models\Teacher;
+use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
@@ -28,10 +30,10 @@ class DashboardController extends Controller
          * -------------------------- */
         $strandCounts = Student::select('strands.Strand_Name', DB::raw('count(*) as total'))
             ->join('strands', 'students.StrandID', '=', 'strands.StrandID')
-            ->whereBetween('students.created_at', [$syStart, $syEnd])
+            ->join('student_registration', 'students.RegistrationID', '=', 'student_registration.RegistrationID')
+            ->whereBetween('student_registration.application_date', [$syStart, $syEnd])
             ->groupBy('strands.Strand_Name')
-            ->pluck('total', 'Strand_Name')
-            ->toArray();
+            ->pluck('total', 'Strand_Name');
 
         $stemCount = $strandCounts['STEM'] ?? 0;
         $abmCount = $strandCounts['ABM'] ?? 0;
@@ -53,28 +55,32 @@ class DashboardController extends Controller
         /** ---------------------------
          *  Totals (filtered by school year)
          * -------------------------- */
-        $totalStudents = Student::whereBetween('created_at', [$syStart, $syEnd])->count();
-        $totalTeachers = Teacher::whereBetween('created_at', [$syStart, $syEnd])->count();
-        $totalSection = Section::whereBetween('created_at', [$syStart, $syEnd])->count();
-        $totalSubjects = Subject::whereBetween('created_at', [$syStart, $syEnd])->count();
-        $totalRequest = StudentRegistration::whereBetween('application_date', [$syStart, $syEnd])->count();
-        $totalStrands = Strand::whereBetween('created_at', [$syStart, $syEnd])->count();
-        $totalBoys = Student::where('Gender', 'Male')
-            ->whereBetween('created_at', [$syStart, $syEnd])
+        $totalStudents = Student::join('student_registration', 'students.RegistrationID', '=', 'student_registration.RegistrationID')
+            ->whereBetween('student_registration.application_date', [$syStart, $syEnd])
             ->count();
-        $totalGirls = Student::where('Gender', 'Female')
-            ->whereBetween('created_at', [$syStart, $syEnd])
+        $totalTeachers = Teacher::count();
+        $totalSection = Section::count();
+        $totalSubjects = Subject::count();
+        $totalRequest = StudentRegistration::whereBetween('application_date', [$syStart, $syEnd])
             ->count();
+        $totalStrands = Strand::count();
+
+        $totalBoys = Student::where('students.Gender', 'Male')
+            ->join('student_registration', 'students.RegistrationID', '=', 'student_registration.RegistrationID')
+            ->whereBetween('student_registration.application_date', [$syStart, $syEnd])
+            ->count();
+        $totalGirls = $totalStudents - $totalBoys;
 
         /** ---------------------------
          *  Enrollment Trend (Yearly/Monthly)
          * -------------------------- */
-        $trendData = Student::select(
-            DB::raw('YEAR(created_at) as year'),
-            DB::raw('MONTH(created_at) as month'),
-            DB::raw('COUNT(*) as total')
-        )
-            ->whereBetween('created_at', [$syStart, $syEnd])
+        $trendData = Student::join('student_registration', 'students.RegistrationID', '=', 'student_registration.RegistrationID')
+            ->select(
+                DB::raw('YEAR(student_registration.application_date) as year'),
+                DB::raw('MONTH(student_registration.application_date) as month'),
+                DB::raw('COUNT(*) as total')
+            )
+            ->whereBetween('student_registration.application_date', [$syStart, $syEnd])
             ->groupBy('year', 'month')
             ->orderBy('year')
             ->orderBy('month')

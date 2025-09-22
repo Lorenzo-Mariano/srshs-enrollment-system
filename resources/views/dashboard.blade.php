@@ -75,7 +75,7 @@
                     </div>
 
                     <!-- School Year Dropdown -->
-                    <form method="GET" action="{{ route('dashboard') }}" class="mb-3">
+                    <form method="GET" action="{{ route('admin.dashboard') }}" class="mb-3">
                         <label for="start_year" class="me-2 fw-semibold">Select School Year:</label>
                         <select name="start_year" class="form-select w-auto d-inline" onchange="this.form.submit()">
                             @for ($y = 2024; $y <= 2026; $y++)
@@ -372,7 +372,7 @@ const monthLabels = [
                 mode: 'nearest',
                 intersect: false
             },
-            plugins: { 
+            plugins: {
                 legend: { position: 'bottom' },
                 tooltip: {
                     enabled: true,

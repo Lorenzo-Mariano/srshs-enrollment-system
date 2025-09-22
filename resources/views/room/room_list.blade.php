@@ -29,36 +29,36 @@
                         <h4>Room List</h4>
                     </div>
                     <div class="row">
-                    </div>       
+                    </div>
                     <!-- Table Element -->
                     <div class="card border-0">
                         <div class="card-header">
                             <div class="navbar bg-body-light">
                                 <div class="container-fluid">
-                                    <form class="d-flex justify-content-between align-items-center w-100" role="search" method="GET" action="{{ route('room.index') }}">
+                                    <form class="d-flex justify-content-between align-items-center w-100" role="search" method="GET" action="{{ route('rooms.index') }}">
                     <div class="d-flex">
-                        <input class="form-control me-2" type="search" name="search" 
-                             placeholder="Search by Room Number or Building" aria-label="Search" 
+                        <input class="form-control me-2" type="search" name="search"
+                             placeholder="Search by Room Number or Building" aria-label="Search"
                              value="{{ request('search') }}">
                         <button class="btn btn-outline-success" type="submit">
                              <i class="fa-solid fa-magnifying-glass"></i>
                         </button>
                      </div>
-                        <a href="{{ route('room.create') }}" class="btn btn-info">
+                        <a href="{{ route('rooms.create') }}" class="btn btn-info">
                              <i class="fa-solid fa-plus"></i>Add Room
                         </a>
                             </form>
                                 </div>
                             </div>
                         </div>
-                        
+
                         <div class="card-body">
                             @if(session('success'))
                                 <div class="alert alert-success">
                                     {{ session('success') }}
                                 </div>
                             @endif
-                            
+
                             <div class="table-responsive">
                                 <table class="table">
                                     <thead>
@@ -92,12 +92,12 @@
                                                     </span>
                                                 </td>
                                                 <td>
-                                                    <a href="{{ route('room.edit', $room->RoomID) }}" 
+                                                    <a href="{{ route('rooms.edit', $room->RoomID) }}"
                                                       class="btn btn-outline-primary btn-sm">
                                                         <i class="fa-solid fa-pen"></i> Edit
                                                     </a>
-                                                    <form action="{{ route('room.destroy', $room->RoomID) }}" 
-                                                          method="POST" 
+                                                    <form action="{{ route('rooms.destroy', $room->RoomID) }}"
+                                                          method="POST"
                                                           class="d-inline"
                                                           onsubmit="return confirm('Are you sure you want to delete this room?')">
                                                         @csrf

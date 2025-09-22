@@ -7,14 +7,14 @@ use Illuminate\Database\Eloquent\Model;
 class Section extends Model
 {
     protected $table = 'sections';
+
     protected $primaryKey = 'SectionID';
-    public $timestamps = false;
 
     protected $fillable = [
         'Section_Name',
         'description',
         'StrandID',
-        'Grade_Level'
+        'Grade_Level',
     ];
 
     public function strand()
@@ -29,8 +29,6 @@ class Section extends Model
 
     public function students()
     {
-        return $this->hasMany(students::class, 'SectionID', 'SectionID')->with('registration');
+        return $this->hasMany(Student::class, 'SectionID', 'SectionID')->with('registration');
     }
-
-    
 }

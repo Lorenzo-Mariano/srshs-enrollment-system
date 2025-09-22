@@ -2,7 +2,7 @@
 
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\MailController;
-use App\Http\Controllers\OldStudentController;
+// use App\Http\Controllers\OldStudentController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicPaymentController;
@@ -15,6 +15,7 @@ use App\Http\Controllers\StrandController;
 use App\Http\Controllers\StudentController;
 use App\Http\Controllers\SubjectController;
 use App\Http\Controllers\TeacherController;
+use App\Http\Middleware\CheckUserRole;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -22,51 +23,55 @@ Route::get('/', function () {
 })->name('welcome');
 
 // Student Routes
-Route::get('/student/dashboard', [StudentController::class, 'studentDashboard'])
-    ->name('student.dashboard');
-Route::get('/student/subjects', [StudentController::class, 'subjects'])->name('student.subjects');
-Route::get('/student/schedule', [StudentController::class, 'schedule'])->name('student.schedule');
-Route::get('/student/enrollment-status', [StudentController::class, 'enrollmentStatus'])->name('student.enrollment-status');
+Route::prefix('student')->middleware([CheckUserRole::class.':students'])->group(function () {
+    Route::get('/dashboard', [StudentController::class, 'studentDashboard'])
+        ->name('student.dashboard');
+    Route::get('/subjects', [StudentController::class, 'subjects'])->name('student.subjects');
+    Route::get('/schedule', [StudentController::class, 'schedule'])->name('student.schedule');
+    Route::get('/enrollment-status', [StudentController::class, 'enrollmentStatus'])->name('student.enrollment-status');
+});
 
 // Mail Routes
 Route::get('send-mail', [MailController::class, 'index']);
 Route::get('send-registration-mail/{id}', [MailController::class, 'sendRegistrationEmail']);
 
 // Admin Routes
-Route::get('/admin/dashboard', [DashboardController::class, 'index'])->name('admin.dashboard');
-Route::get('/get-registration/{id}', [StudentController::class, 'getRegistration']);
+Route::prefix('admin')->middleware([CheckUserRole::class.':web'])->group(function () {
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('admin.dashboard');
+    Route::get('/dashboard/pdf', [DashboardController::class, 'downloadPdf'])->name('dashboard.pdf');
 
-// Rooms Routes
-Route::middleware(['auth'])->prefix('rooms')->group(function () {
-    Route::get('/', [RoomController::class, 'index'])->name('rooms.index');
-    Route::get('/create', [RoomController::class, 'create'])->name('rooms.create');
-    Route::post('/store', [RoomController::class, 'store'])->name('rooms.store');
-    Route::get('/{id}/edit', [RoomController::class, 'edit'])->name('rooms.edit');
-    Route::put('/{id}', [RoomController::class, 'update'])->name('rooms.update');
-    Route::delete('/{id}', [RoomController::class, 'destroy'])->name('rooms.destroy');
-});
+    Route::get('/get-registration/{id}', [StudentController::class, 'getRegistration']);
+    Route::prefix('students_registration')->group(function () {
+        Route::get('/', [RegistrationController::class, 'index'])->name('students_registration.index');
+        Route::get('/create', [RegistrationController::class, 'create'])->name('students_registration.create');
+        Route::post('/store', [RegistrationController::class, 'store'])->name('students_registration.store');
+        Route::get('/{id}/edit', [RegistrationController::class, 'edit'])->name('students_registration.edit');
+        Route::put('/{id}', [RegistrationController::class, 'update'])->name('students_registration.update');
+        Route::delete('/{id}', [RegistrationController::class, 'destroy'])->name('students_registration.destroy');
+    });
 
-// Public routes (anyone can access to register)
-Route::get('/students_registration/create', [RegistrationController::class, 'create'])->name('students_registration.create');
-Route::post('/students_registration/store', [RegistrationController::class, 'store'])->name('students_registration.store');
-
-// Protected routes (registrar/admin only)
-Route::middleware(['auth'])->group(function () {
-    Route::get('/students_registration', [RegistrationController::class, 'index'])->name('students_registration.index');
-    Route::get('/students_registration/{id}/edit', [RegistrationController::class, 'edit'])->name('students_registration.edit');
-    Route::put('/students_registration/{id}', [RegistrationController::class, 'update'])->name('students_registration.update');
-    Route::delete('/students_registration/{id}', [RegistrationController::class, 'destroy'])->name('students_registration.destroy');
-});
-
-Route::get('/public_student/old_student_registration', [PublicStudentRegistrationController::class, 'showOldRegistrationForm'])
-    ->name('public_student.old_student_registration');
-Route::post('/search-student', [OldStudentController::class, 'searchStudent'])->name('search.student');
-Route::post('/old-student-register', [OldStudentController::class, 'registerStudent'])->name('old.student.register');
-
-Route::middleware(['auth'])->group(function () {
     Route::resource('students', StudentController::class);
 
+    Route::prefix('rooms')->group(function () {
+        Route::get('/', [RoomController::class, 'index'])->name('rooms.index');
+        Route::get('/create', [RoomController::class, 'create'])->name('rooms.create');
+        Route::post('/store', [RoomController::class, 'store'])->name('rooms.store');
+        Route::get('/{id}/edit', [RoomController::class, 'edit'])->name('rooms.edit');
+        Route::put('/{id}', [RoomController::class, 'update'])->name('rooms.update');
+        Route::delete('/{id}', [RoomController::class, 'destroy'])->name('rooms.destroy');
+    });
+
+    Route::resource('strands', StrandController::class);
+    Route::resource('schedule', ScheduleController::class);
+    Route::resource('teachers', TeacherController::class);
+    Route::resource('sections', SectionController::class);
+    Route::resource('subjects', SubjectController::class);
 });
+
+// Route::get('/public_student/old_student_registration', [PublicStudentRegistrationController::class, 'showOldRegistrationForm'])
+//     ->name('public_student.old_student_registration');
+// Route::post('/search-student', [OldStudentController::class, 'searchStudent'])->name('search.student');
+// Route::post('/old-student-register', [OldStudentController::class, 'registerStudent'])->name('old.student.register');
 
 Route::middleware(['auth'])->group(function () {
     Route::get('/Payment', [PaymentController::class, 'Payment_list'])->name('students_payment.Payment_list');
@@ -76,27 +81,6 @@ Route::middleware(['auth'])->group(function () {
     Route::put('/Payment/{id}', [PaymentController::class, 'update'])->name('students_payment.update');
     Route::delete('/Payment/{id}', [PaymentController::class, 'destroy'])->name('students_payment.destroy');
 });
-
-Route::middleware(['auth'])->group(function () {
-    Route::resource('strand', StrandController::class);
-});
-
-Route::middleware(['auth'])->group(function () {
-    Route::resource('room', RoomController::class);
-});
-
-Route::middleware(['auth'])->group(function () {
-    Route::resource('schedule', ScheduleController::class);
-});
-
-Route::middleware(['auth'])->group(function () {
-    Route::resource('subjects', SubjectController::class);
-    Route::resource('teachers', TeacherController::class);
-    Route::resource('sections', SectionController::class);
-});
-
-Route::get('/dashboard', [DashboardController::class, 'index'])->middleware(['auth', 'verified'])->name('dashboard');
-Route::get('/dashboard/pdf', [DashboardController::class, 'downloadPdf'])->name('dashboard.pdf');
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

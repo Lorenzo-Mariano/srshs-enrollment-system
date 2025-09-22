@@ -30,7 +30,7 @@
                         </div>
                         <div class="card normal-card">
 
-                            <form method="POST" action="{{ route('strand.store') }}" enctype="multipart/form-data" class="row g-3">
+                            <form method="POST" action="{{ route('strands.store') }}" enctype="multipart/form-data" class="row g-3">
                                 @csrf
                                 <div class="card-body">
                                     <div class="row">
@@ -50,12 +50,12 @@
                                             <button type="submit" class="btn btn-outline-success">
                                                 Create Clusters
                                             </button>
-                                            <a href="{{ route('strand.index') }}" class="btn btn-outline-secondary">Cancel</a>
+                                            <a href="{{ route('strands.index') }}" class="btn btn-outline-secondary">Cancel</a>
                                         </div>
                                     </div>
                                 </div>
                             </form>
-                            
+
                             <div class="modal fade" id="successModal" tabindex="-1" aria-labelledby="successModalLabel" aria-hidden="true">
                                 <div class="modal-dialog">
                                     <div class="modal-content">
@@ -77,12 +77,12 @@
                     </div>
                 </div>
             </main>
-            
+
             <a href="#" class="theme-toggle">
                 <i class="fa-regular fa-moon"></i>
                 <i class="fa-regular fa-sun"></i>
             </a>
-            
+
             <!-- Footer -->
             @include('layouts.footer')
             <!-- Footer -->
@@ -91,7 +91,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha2/dist/js/bootstrap.bundle.min.js"></script>
     <script src="{{ asset('js/script.js') }}"></script>
-    
+
 
     <script>
         document.addEventListener('DOMContentLoaded', function() {

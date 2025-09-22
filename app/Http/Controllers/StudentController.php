@@ -66,8 +66,9 @@ class StudentController extends Controller
         $student = Student::findOrFail($id);
         $strands = Strand::all();
         $students = Student::findOrFail($id);
+        $sections = Section::all();
 
-        return view('students.edit', compact('students', 'strands'));
+        return view('students.edit', compact('students', 'strands', 'sections'));
     }
 
     public function update(Request $request, $id)
@@ -126,7 +127,9 @@ class StudentController extends Controller
 
     public function studentDashboard()
     {
-        return view('student.dashboard');
+        $student = Auth::guard('students')->user();
+
+        return view('student.dashboard', compact('student'));
     }
 
     public function subjects(Request $request)

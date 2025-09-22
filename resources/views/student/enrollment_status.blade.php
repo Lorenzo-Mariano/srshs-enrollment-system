@@ -11,18 +11,6 @@
     <link rel="stylesheet" href="{{ asset('css/style.css') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
     <link rel="icon" type="image/png" href="{{ asset('images/Um logo.png') }}">
-    <style>
-        .content-wrapper {
-            display: flex;
-            flex-direction: column;
-            min-height: calc(100vh - 120px); /* Adjust based on your header/footer height */
-        }
-        .flex-grow-container {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-        }
-    </style>
 </head>
 
 <body>
@@ -80,16 +68,16 @@
                                 </div>
                             @else
                                 <!-- Approved/Other Status Card -->
-                                <div class="card border-0 shadow-sm flex-grow-1">
+                                <div>
                                     <div class="card-header bg-transparent">
-                                        <div class="d-flex justify-content-between align-items-center">
+                                        <div class="d-flex justify-content-between align-items-center mb-3">
                                             <h5 class="card-title mb-0">Student Information</h5>
                                             <span class="badge bg-success p-2">
                                                 <i class="fa-solid fa-check"></i> Enrolled - {{ date('Y') }}-{{ date('Y')+1 }}
                                             </span>
                                         </div>
                                     </div>
-                                    <div class="card-body">
+                                    <div>
                                         <div class="row g-4">
                                             <!-- Personal Information -->
                                             <div class="col-md-6">

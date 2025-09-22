@@ -31,7 +31,7 @@ class AuthenticatedSessionController extends Controller
         if (Auth::guard('web')->attempt($request->only('email', 'password'))) {
             $request->session()->regenerate();
 
-            return redirect()->intended(route('dashboard'))
+            return redirect('/admin/dashboard')
                 ->with('status', 'Login successful! Welcome back.');
         }
 
@@ -44,7 +44,7 @@ class AuthenticatedSessionController extends Controller
                 'name' => $student->FirstName.' '.$student->LastName,
             ]);
 
-            return redirect()->intended(route('student.dashboard'))
+            return redirect('/student/dashboard')
                 ->with('status', 'Login successful! Welcome back.');
         }
 
