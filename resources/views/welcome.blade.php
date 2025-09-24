@@ -32,13 +32,8 @@
             <a href="{{ route('admin.dashboard') }}">Dashboard</a>
             <a href="{{ route('logout') }}" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">Log Out</a>
         @else
-            @if (Route::has('login'))
                 <a href="{{ route('login') }}">Log in</a>
-            @endif
-
-            @if (Route::has('register'))
-                <a href="{{ route('register') }}" class="ml-4">Register</a>
-            @endif
+                <a href="/public_student/student_register" class="ml-4">Enroll</a>
         @endif
         @if (Auth::check())
             <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display: none;">@csrf</form>
