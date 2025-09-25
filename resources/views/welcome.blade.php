@@ -25,16 +25,22 @@
         @if (Auth::guard('students')->check())
             <a href="{{ route('student.dashboard') }}">Dashboard</a>
             <a href="{{ route('logout') }}" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">Log Out</a>
+
+
         @elseif (Auth::guard('teachers')->check())
             <a href="{{ route('teacher.dashboard') }}">Dashboard</a>
             <a href="{{ route('logout') }}" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">Log Out</a>
+
+
         @elseif (Auth::check())
             <a href="{{ route('admin.dashboard') }}">Dashboard</a>
             <a href="{{ route('logout') }}" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">Log Out</a>
+
         @else
-                <a href="{{ route('login') }}">Log in</a>
-                <a href="/public_student/student_register" class="ml-4">Enroll</a>
+            <a href="{{ route('login') }}">Log in</a>
+            <a href="/public_student/student_register" class="ml-4">Enroll</a>
         @endif
+
         @if (Auth::check())
             <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display: none;">@csrf</form>
         @endif
@@ -61,8 +67,8 @@
           <a href="/">
             <h3>SANTA-ROSA SENIOR HIGH SCHOOL</h3>
           </a>
-          <p>Santa Rosa City</p>
-          <p>T. Curato St., Brgy. 11, Cabadbaran City, Agusan del Norte, Philippines 8605</p>
+          <p>Municipality of Santa Rosa</p>
+          <p>Santa Rosa-Fort Magsaysay Rd., Brgy. Soledad, Santa Rosa, Nueva Ecija, Philippines</p>
           <p>Phone: (085) 818-5538</p>
           <p>Email: chancellorsoffice@csucc.edu.ph</p>
         </div>
