@@ -9,6 +9,7 @@
             <li class="sidebar-header" style="font-size: 20px; font-weight: bold;">
              Menu
             </li>
+
             @if(Auth::guard('web')->check() && Auth::guard('web')->user()->role === 'Admin')
                 <li class="sidebar-item">
                     <a href="/admin/dashboard" class="sidebar-link {{ request()->is('/admin/dashboard') ? 'active' : '' }}">
@@ -64,31 +65,6 @@
                         Subject
                     </a>
                 </li>
-            @elseif(Auth::guard('students')->check())
-                <li class="sidebar-item">
-                    <a href="/student/dashboard" class="sidebar-link {{ request()->is('student/dashboard') ? 'active' : '' }}">
-                        <i class="fa-solid fa-home"></i>
-                        Home
-                    </a>
-                </li>
-                <li class="sidebar-item">
-                    <a href="{{ route('student.subjects') }}" class="sidebar-link {{ request()->routeIs('student.subjects') ? 'active' : '' }}">
-                        <i class="fa-solid fa-chalkboard-user"></i>
-                        Subjects
-                    </a>
-                </li>
-                <li class="sidebar-item">
-                    <a href="{{ route('student.schedule') }}" class="sidebar-link {{ request()->routeIs('student.schedule') ? 'active' : '' }}">
-                        <i class="bi bi-calendar-check"></i>
-                        View Schedule
-                    </a>
-                </li>
-                <li class="sidebar-item">
-                    <a href="{{ route('student.enrollment-status') }}" class="sidebar-link {{ request()->is('student/enrollment-status') ? 'active' : '' }}">
-                        <i class="fa-solid fa-graduation-cap"></i>
-                        Enrollment Status
-                    </a>
-                </li>
             @elseif(Auth::guard('teachers')->check())
                 <li class="sidebar-item">
                     <a href="{{ route('dashboard') }}" class="sidebar-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
@@ -102,6 +78,7 @@
                         My Subjects
                     </a>
                 </li>
+
             @elseif(Auth::guard('web')->check() && Auth::guard('web')->user()->role === 'Operator')
                 <li class="sidebar-item">
                     <a href="{{ route('dashboard') }}" class="sidebar-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
@@ -151,6 +128,7 @@
                         Subject List
                     </a>
                 </li>
+
             @elseif(Auth::guard('web')->check() && Auth::guard('web')->user()->role === 'Registrar')
                 <li class="sidebar-item">
                     <a href="{{ route('dashboard') }}" class="sidebar-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
@@ -164,6 +142,7 @@
                         Student Enroll List
                     </a>
                 </li>
+
             @elseif(Auth::guard('web')->check() && Auth::guard('web')->user()->role === 'Cashier')
                 <li class="sidebar-item">
                     <a href="{{ route('dashboard') }}" class="sidebar-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
@@ -198,17 +177,29 @@
                     </a>
                 </li>
 
-            @elseif(auth()->user() && auth()->user()->role === 'Students')
+            @elseif(Auth::guard('students')->check())
                 <li class="sidebar-item">
-                    <a href="{{ route('dashboard') }}" class="sidebar-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
-                        <i class="fa-solid fa-list pe-2"></i>
-                        Dashboard
+                    <a href="/student/dashboard" class="sidebar-link {{ request()->is('student/dashboard') ? 'active' : '' }}">
+                        <i class="fa-solid fa-home"></i>
+                        Home
                     </a>
                 </li>
                 <li class="sidebar-item">
-                    <a href="{{ route('schedule.index') }}" class="sidebar-link {{ request()->routeIs('schedule.index') ? 'active' : '' }}">
+                    <a href="{{ route('student.subjects') }}" class="sidebar-link {{ request()->routeIs('student.subjects') ? 'active' : '' }}">
+                        <i class="fa-solid fa-chalkboard-user"></i>
+                        Subjects
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="{{ route('student.schedule') }}" class="sidebar-link {{ request()->routeIs('student.schedule') ? 'active' : '' }}">
                         <i class="bi bi-calendar-check"></i>
-                        My Schedule
+                        View Schedule
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="{{ route('student.enrollment-status') }}" class="sidebar-link {{ request()->is('student/enrollment-status') ? 'active' : '' }}">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                        Enrollment Status
                     </a>
                 </li>
             @endif
