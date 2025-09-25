@@ -44,118 +44,106 @@
                                 @endif
 
                 <form method="POST" action="{{ route('students_register.store') }}" enctype="multipart/form-data" class="row g-3">
-                    @csrf
+                                @csrf
 
-                    @if ($errors->any())
-                        <div class="alert alert-danger">
-                            <ul>
-                                @foreach ($errors->all() as $error)
-                                    <li>{{ $error }}</li>
-                                @endforeach
-                            </ul>
-                        </div>
-                    @endif
+                                @if ($errors->any())
+                                    <div class="alert alert-danger"></div>
+                                        <ul>
+                                            @foreach ($errors->all() as $error)
+                                                <li>{{ $error }}</li>
+                                            @endforeach
+                                        </ul>
+                                    </div>
+                                @endif
 
-                    <div class="col-md-4">
-                        <label class="form-label">First Name</label>
-                        <input type="text" name="FirstName" class="form-control" value="{{ old('FirstName') }}" required>
-                    </div>
-
-                    <div class="col-md-4">
-                        <label class="form-label">Middle Name</label>
-                        <input type="text" name="MiddleName" class="form-control" value="{{ old('MiddleName') }}" required>
-                    </div>
-
-                    <div class="col-md-4">
-                        <label class="form-label">Last Name</label>
-                        <input type="text" name="LastName" class="form-control" value="{{ old('LastName') }}" required>
-                    </div>
-
-                    <div class="col-md-4">
-                        <label class="form-label">Date of Birth</label>
-                        <input type="date" name="DOB" class="form-control" value="{{ old('DOB') }}" required>
-                    </div>
-
-                    <div class="col-md-4">
-                        <label class="form-label">Gender</label>
-                        <select name="Gender" class="form-control" required>
-                            <option value="">Select Gender</option>
-                            <option value="Male" {{ old('Gender') == 'Male' ? 'selected' : '' }}>Male</option>
-                            <option value="Female" {{ old('Gender') == 'Female' ? 'selected' : '' }}>Female</option>
-                            <option value="Other" {{ old('Gender') == 'Other' ? 'selected' : '' }}>Other</option>
-                        </select>
-                    </div>
-
-                    <div class="col-md-4">
-                        <label class="form-label">Address</label>
-                        <input type="Address" name="Address" class="form-control" value="{{ old('Address') }}" required>
-                    </div>
-
-                    <div class="col-md-4">
-                        <label class="form-label">Student Contact No</label>
-                        <input type="text" name="ContactNo" class="form-control" value="{{ old('ContactNo') }}" required>
-                    </div>
-
-                                <div class="col-md-6">
-                                    <label class="form-label">Upload Form 138</label>
-                                    <input type="file" name="Form138" class="form-control">
+                                <div class="col-md-4">
+                                    <label class="form-label">First Name</label>
+                                    <input type="text" name="FirstName" class="form-control" required>
                                 </div>
-                                <div class="col-md-6">
-                                    <label class="form-label">Upload PSA Birth Certificate</label>
-                                    <input type="file" name="PSAFile" class="form-control">
+
+                                <div class="col-md-4">
+                                    <label class="form-label">Middle Name</label>
+                                    <input type="text" name="MiddleName" class="form-control" required>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label class="form-label">Last Name</label>
+                                    <input type="text" name="LastName" class="form-control" required>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label class="form-label">Date of Birth</label>
+                                    <input type="date" name="DOB" class="form-control" required>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label class="form-label">Gender</label>
+                                    <select name="Gender" class="form-control" required>
+                                        <option value="">Select Gender</option>
+                                        <option value="Male">Male</option>
+                                        <option value="Female">Female</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label class="form-label">Address</label>
+                                    <input type="Address" name="Address" class="form-control" required>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label class="form-label">Student Contact No</label>
+                                    <input type="text" name="ContactNo" class="form-control" required>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label class="form-label">Email</label>
+                                    <input type="email" name="Email" class="form-control" required>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label class="form-label">Grade Level</label>
+                                    <select name="GradeLevel" class="form-control" required>
+                                        <option value="">Select Grade</option>
+                                        <option value="Grade 11">Grade 11</option>
+                                        <option value="Grade 12">Grade 12</option>
+                                    </select>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label class="form-label">Form 138</label>
+                                    <input type="file" class="form-control" name="Form138">
                                 </div>
 
                                 <div class="col-md-4">
                                     <label class="form-label">Strand</label>
                                     <select name="Strand" class="form-control" required>
-                                        <option value="">Select Cluster</option>
-                                        <option value="ACADEMIC CLUSTERS">ACADEMIC CLUSTERS</option>
-                                        <option value="TECHPRO CLUSTERS">TECHPRO CLUSTERS</option>
+                                        <option value="">Select Strand</option>
+                                        <option value="STEM">STEM</option>
+                                        <option value="ABM">ABM</option>
+                                        <option value="HUMSS">HUMSS</option>
                                     </select>
                                 </div>
 
-                    <div class="col-md-4">
-                        <label class="form-label">Form 138</label>
-                        <input type="file" class="form-control" name="Form138">
-                    </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Father Full Name</label>
+                                    <input type="text" name="FatherFullName" class="form-control" required>
+                                </div>
 
-                    <div class="col-md-4">
-                        <label class="form-label">Strand</label>
-                        <select name="Strand" class="form-control" required>
-                            <option value="">Select Strand</option>
-                            <option value="STEM" {{ old('Strand') == 'STEM' ? 'selected' : '' }}>STEM</option>
-                            <option value="ABM" {{ old('Strand') == 'ABM' ? 'selected' : '' }}>ABM</option>
-                            <option value="HUMSS" {{ old('Strand') == 'HUMSS' ? 'selected' : '' }}>HUMSS</option>
-                        </select>
-                    </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Mother Full Name</label>
+                                    <input type="text" name="MotherFullName" class="form-control" required>
+                                </div>
 
-                    <div class="col-md-4">
-                        <label class="form-label">Father Full Name</label>
-                        <input type="text" name="FatherFullName" class="form-control" value="{{ old('FatherFullName') }}" required>
-                    </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Father Contact No</label>
+                                    <input type="text" name="FatherContactNo" class="form-control" required>
+                                </div>
 
-                    <div class="col-md-4">
-                        <label class="form-label">Mother Full Name</label>
-                        <input type="text" name="MotherFullName" class="form-control" value="{{ old('MotherFullName') }}" required>
-                    </div>
-
-                    <div class="col-md-4">
-                        <label class="form-label">Father Contact No</label>
-                        <input type="text" name="FatherContactNo" class="form-control" value="{{ old('FatherContactNo') }}" required>
-                    </div>
-
-                    <div class="col-md-4">
-                        <label class="form-label">Mother Contact No</label>
-                        <input type="text" name="MotherContactNo" class="form-control" value="{{ old('MotherContactNo') }}" required>
-                    </div>
-
-
-                    <div class="col-12">
-                        <button type="submit" class="btn btn-outline-success" >
-                            Submit Enrollment
-                          </button>
-                    </div>
-                    </form>
+                                <div class="col-md-4">
+                                    <label class="form-label">Mother Contact No</label>
+                                    <input type="text" name="MotherContactNo" class="form-control" required>
+                                </div>
 
 
                                 <div class="col-12">

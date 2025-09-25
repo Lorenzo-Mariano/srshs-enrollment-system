@@ -66,10 +66,17 @@ class AuthenticatedSessionController extends Controller
      */
     public function destroy(Request $request): RedirectResponse
     {
-        Auth::guard('web')->logout();
+        Log::info('Logging out.');
+
+        foreach (['web', 'students', 'teachers'] as $guard) {
+            if (Auth::guard($guard)->check()) {
+                Log::info(Auth::user());
+                Auth::guard($guard)->logout();
+                break;
+            }
+        }
 
         $request->session()->invalidate();
-
         $request->session()->regenerateToken();
 
         return redirect('/');
