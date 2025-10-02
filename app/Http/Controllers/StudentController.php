@@ -11,6 +11,7 @@ use App\Models\Subject;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 
 class StudentController extends Controller
@@ -46,15 +47,22 @@ class StudentController extends Controller
     {
         $validated = $request->validate([
             'RegistrationID' => 'required|exists:student_registration,RegistrationID',
-            'DOB' => 'required|date',
-            'Gender' => 'required|in:Male,Female,Other',
-            'Address' => 'required|string|max:255',
-            'ContactNo' => 'required|string|max:255',
-            'Email' => 'required|email|unique:students,Email',
-            'StrandID' => 'required|exists:strands,StrandID',
-            'GradeLevel' => 'required|in:Grade 11,Grade 12',
-            'SectionID' => 'required|string|max:255',
+            'DOB'            => 'required|date',
+            'Gender'         => 'required|in:Male,Female,Other',
+            'Address'        => 'required|string|max:255',
+            'ContactNo'      => 'required|string|max:255',
+            'Email'          => 'required|email|unique:students,Email',
+            'StrandID'       => 'required|exists:strands,StrandID',
+            'GradeLevel'     => 'required|in:Grade 11,Grade 12',
+            'SectionID'      => 'required|exists:sections,SectionID',
+            'Password'       => 'nullable|string|min:8|confirmed',
         ]);
+
+        if (!empty($validated['Password'])) {
+            $validated['Password'] = Hash::make($validated['Password']);
+        } else {
+            unset($validated['Password']);
+        }
 
         Student::create($validated);
 
@@ -63,9 +71,8 @@ class StudentController extends Controller
 
     public function edit($id)
     {
-        $student = Student::findOrFail($id);
+        $students = Student::with(['registration', 'strand', 'section'])->findOrFail($id);
         $strands = Strand::all();
-        $students = Student::findOrFail($id);
         $sections = Section::all();
 
         return view('students.edit', compact('students', 'strands', 'sections'));
@@ -77,19 +84,26 @@ class StudentController extends Controller
 
         $validated = $request->validate([
             'RegistrationID' => 'required|exists:student_registration,RegistrationID',
-            'DOB' => 'required|date',
-            'Gender' => 'required|in:Male,Female,Other',
-            'Address' => 'required|string|max:255',
-            'ContactNo' => 'required|string|max:255',
-            'Email' => [
+            'DOB'            => 'required|date',
+            'Gender'         => 'required|in:Male,Female,Other',
+            'Address'        => 'required|string|max:255',
+            'ContactNo'      => 'required|string|max:255',
+            'Email'          => [
                 'required',
                 'email',
                 Rule::unique('students', 'Email')->ignore($id, 'StudentID'),
             ],
-            'StrandID' => 'required|exists:strands,StrandID',
-            'GradeLevel' => 'required|in:Grade 11,Grade 12',
-            'SectionID' => 'required|string|max:255',
+            'StrandID'       => 'required|exists:strands,StrandID',
+            'GradeLevel'     => 'required|in:Grade 11,Grade 12',
+            'SectionID'      => 'required|exists:sections,SectionID',
+            'Password'       => 'nullable|string|min:8|confirmed',
         ]);
+
+        if (!empty($validated['Password'])) {
+            $validated['Password'] = Hash::make($validated['Password']);
+        } else {
+            unset($validated['Password']);
+        }
 
         $student->update($validated);
 
@@ -114,7 +128,7 @@ class StudentController extends Controller
                 ->where('GradeLevel', 'Grade 11')
                 ->first();
 
-            if (! $student) {
+            if (!$student) {
                 return back()->with('error', 'Student not found or not in Grade 11');
             }
 
@@ -127,25 +141,24 @@ class StudentController extends Controller
 
     public function studentDashboard()
     {
-        $student = Auth::guard('students')->user();
+        $student = Auth::user(); // FIXED
 
         return view('student.dashboard', compact('student'));
     }
 
     public function subjects(Request $request)
     {
-        Log::info('STUDENT CONTROLLER - SCHEDULE');
+        Log::info('STUDENT CONTROLLER - SUBJECTS');
 
-        $student = Auth::guard('students')->user();
+        $student = Auth::user(); // FIXED
 
-        if (! $student) {
+        if (!$student) {
             return redirect()->back()->with('error', 'Student information not found');
         }
 
         $currentMonth = now()->month;
         $currentSemester = $currentMonth >= 8 || $currentMonth <= 3 ? '1st Semester' : '2nd Semester';
 
-        // Get subjects based on the student's strand, grade level
         $subjects = Subject::where('StrandID', $student->StrandID)
             ->where('Grade_Level', $student->GradeLevel)
             ->orderBy('name')
@@ -158,10 +171,10 @@ class StudentController extends Controller
     {
         Log::info('STUDENT CONTROLLER - SCHEDULE');
 
-        $student = Auth::guard('students')->user();
+        $student = Auth::user(); // FIXED
         Log::info($student);
 
-        if (! $student) {
+        if (!$student) {
             return redirect()->back()->with('error', 'You do not have permission to access this page');
         }
 
@@ -179,9 +192,9 @@ class StudentController extends Controller
     {
         Log::info('STUDENT CONTROLLER - ENROLLMENT STATUS');
 
-        $student = Auth::guard('students')->user();
+        $student = Auth::user(); // FIXED
 
-        if (! $student) {
+        if (!$student) {
             return redirect()->back()->with('error', 'Student information not found');
         }
 

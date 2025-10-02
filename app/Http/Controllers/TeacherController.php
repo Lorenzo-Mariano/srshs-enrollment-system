@@ -10,16 +10,16 @@ class TeacherController extends Controller
     public function index(Request $request)
     {
         $query = Teacher::query();
-
+        
         if ($request->has('search')) {
             $search = $request->get('search');
             $query->where('FirstName', 'LIKE', "%{$search}%")->orWhere('LastName', 'LIKE', "%{$search}%");
         }
-
+        
         $teachers = $query->get();
-
         return view('teachers.teacher_list', compact('teachers'));
     }
+      
 
     public function create()
     {
@@ -40,26 +40,24 @@ class TeacherController extends Controller
         ]);
 
         Teacher::create($validated);
-
         return redirect()->route('teachers.index')->with('success', 'Teacher added successfully');
     }
 
     public function edit($id)
     {
         $teacher = Teacher::findOrFail($id);
-
         return view('teachers.edit', compact('teacher'));
     }
 
     public function update(Request $request, $id)
     {
         $teacher = Teacher::findOrFail($id);
-
+        
         $validated = $request->validate([
             'FirstName' => 'required|string|max:255',
             'MiddleName' => 'nullable|string|max:255',
             'LastName' => 'required|string|max:255',
-            'Email' => 'required|email|unique:teachers,Email,'.$id.',TeacherID',
+            'Email' => 'required|email|unique:teachers,Email,' . $id . ',TeacherID',
             'Contact_Number' => 'required|string|max:20',
             'Address' => 'required|string',
             'DOB' => 'required|date',
@@ -68,16 +66,14 @@ class TeacherController extends Controller
         ]);
 
         $teacher->update($validated);
+        return redirect()->route('teachers.index')->with('success', 'Teacher updated successfully.');
 
-        return redirect()->route('teachers.teacher_list')->with('success', 'Teacher updated successfully');
     }
 
     public function destroy($id)
     {
         $teacher = Teacher::findOrFail($id);
         $teacher->delete();
-
-        return redirect('/admin/teachers')->with('success', 'Teacher deleted successfully');
+        return redirect()->route('teachers.index')->with('success', 'Teacher deleted successfully');
     }
 }
-

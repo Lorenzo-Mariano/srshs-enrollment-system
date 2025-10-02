@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-bs-theme="dark">
+<html lang="en" data-bs-theme="light">
 
 <head>
     <meta charset="UTF-8">
@@ -10,7 +10,7 @@
     <script src="https://kit.fontawesome.com/ae360af17e.js" crossorigin="anonymous"></script>
     <link rel="stylesheet" href="{{ asset('css/style.css') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
-    <link rel="icon" type="image/png" href="{{ asset('images/Um logo.png') }}">
+    <link rel="icon" type="image/png" href="{{ asset('images/logo.png') }}">
 </head>
 
 <body>
@@ -29,36 +29,36 @@
                         <h4>Room List</h4>
                     </div>
                     <div class="row">
-                    </div>
+                    </div>       
                     <!-- Table Element -->
                     <div class="card border-0">
                         <div class="card-header">
                             <div class="navbar bg-body-light">
                                 <div class="container-fluid">
-                                    <form class="d-flex justify-content-between align-items-center w-100" role="search" method="GET" action="{{ route('rooms.index') }}">
+                                    <form class="d-flex justify-content-between align-items-center w-100" role="search" method="GET" action="{{ route('room.index') }}">
                     <div class="d-flex">
-                        <input class="form-control me-2" type="search" name="search"
-                             placeholder="Search by Room Number or Building" aria-label="Search"
+                        <input class="form-control me-2" type="search" name="search" 
+                             placeholder="Search by Room Number or Building" aria-label="Search" 
                              value="{{ request('search') }}">
                         <button class="btn btn-outline-success" type="submit">
                              <i class="fa-solid fa-magnifying-glass"></i>
                         </button>
                      </div>
-                        <a href="{{ route('rooms.create') }}" class="btn btn-info">
+                        <a href="{{ route('room.create') }}" class="btn btn-info">
                              <i class="fa-solid fa-plus"></i>Add Room
                         </a>
                             </form>
                                 </div>
                             </div>
                         </div>
-
+                        
                         <div class="card-body">
                             @if(session('success'))
                                 <div class="alert alert-success">
                                     {{ session('success') }}
                                 </div>
                             @endif
-
+                            
                             <div class="table-responsive">
                                 <table class="table">
                                     <thead>
@@ -92,12 +92,12 @@
                                                     </span>
                                                 </td>
                                                 <td>
-                                                    <a href="{{ route('rooms.edit', $room->RoomID) }}"
+                                                    <a href="{{ route('room.edit', $room->RoomID) }}" 
                                                       class="btn btn-outline-primary btn-sm">
                                                         <i class="fa-solid fa-pen"></i> Edit
                                                     </a>
-                                                    <form action="{{ route('rooms.destroy', $room->RoomID) }}"
-                                                          method="POST"
+                                                    <form action="{{ route('room.destroy', $room->RoomID) }}" 
+                                                          method="POST" 
                                                           class="d-inline"
                                                           onsubmit="return confirm('Are you sure you want to delete this room?')">
                                                         @csrf

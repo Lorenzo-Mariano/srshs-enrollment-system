@@ -25,9 +25,8 @@
         </ul>
 
         <p style="color:#555555; line-height:1.6;">
-            Your student account has been activated. You can now log in using the email and password that were sent to you when you submitted your application.
+            Your student account has been created. You can now log in using the following credentials:
         </p>
-
         <ul style="list-style-type:disc; padding-left:20px; color:#555555; line-height:1.6;">
             <li><strong>Email:</strong> {{ $registration->Email }}</li>
             <li><strong>Password:</strong> <em>{{ $password }}</em></li>

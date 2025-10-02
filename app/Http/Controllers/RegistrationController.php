@@ -2,15 +2,20 @@
 
 namespace App\Http\Controllers;
 
-use App\Mail\ApprovalMail;
-use App\Models\Student;
+use App\Mail\TestMail;
 use App\Models\StudentRegistration;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
+
+// Exports
+use Maatwebsite\Excel\Facades\Excel;
+use App\Exports\RegistrationsExport;
+use Barryvdh\DomPDF\Facade\Pdf;
+use PhpOffice\PhpWord\PhpWord;
 
 class RegistrationController extends Controller
 {
@@ -45,26 +50,40 @@ class RegistrationController extends Controller
         return view('students_registration.create');
     }
 
+    // ✅ Save new registration
     public function store(Request $request)
     {
         try {
             $data = $request->validate([
-                'FirstName' => 'required|string|max:50',
-                'MiddleName' => 'nullable|string|max:50',
-                'LastName' => 'required|string|max:50',
-                'DOB' => 'required|date',
-                'Gender' => 'required|string|in:Male,Female,Other',
-                'Address' => 'required|string',
-                'ContactNo' => 'required|string|max:15',
-                'Email' => 'required|string|email|max:100|unique:student_registration',
-                'Strand' => 'required|string|in:STEM,ABM,HUMSS',
-                'GradeLevel' => 'required|string|in:Grade 11,Grade 12',
-                'FatherFullName' => 'required|string|max:100',
-                'MotherFullName' => 'required|string|max:100',
-                'FatherContactNo' => 'required|string|max:15',
-                'MotherContactNo' => 'required|string|max:15',
-                'Form138' => 'required|file|max:10240', // any file type, max 10MB
+                // Names only letters
+                'FirstName'       => ['required', 'string', 'max:50', 'regex:/^[A-Za-z\s\-]+$/'],
+                'MiddleName'      => ['nullable', 'string', 'max:50', 'regex:/^[A-Za-z\s\-]+$/'],
+                'LastName'        => ['required', 'string', 'max:50', 'regex:/^[A-Za-z\s\-]+$/'],
+
+                // Date & Gender
+                'DOB'             => 'required|date',
+                'Gender'          => 'required|string|in:Male,Female,Other',
+                'Address'         => 'required|string',
+
+                // PH numbers only
+                'ContactNo'       => ['required', 'regex:/^(09\d{9}|\+639\d{9})$/'],
+                'Email'           => 'required|string|email|max:100|unique:student_registration,Email',
+
+                // Academic
+                'Strand'          => 'required|string|in:Techpro Clusters,Academic Clusters',
+                'GradeLevel'      => 'required|string|in:Grade 11,Grade 12',
+
+                // Parents
+                'FatherFullName'  => ['required', 'string', 'max:100', 'regex:/^[A-Za-z\s\-]+$/'],
+                'MotherFullName'  => ['required', 'string', 'max:100', 'regex:/^[A-Za-z\s\-]+$/'],
+                'FatherContactNo' => ['required', 'regex:/^(09\d{9}|\+639\d{9})$/'],
+                'MotherContactNo' => ['required', 'regex:/^(09\d{9}|\+639\d{9})$/'],
+
+                // Files
+                'Form138'         => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:5120',
+                'PSA'             => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:5120',
             ]);
+
 
             if ($request->hasFile('Form138')) {
                 $filePath = $request->file('Form138')->store('form138', 'public');
@@ -73,7 +92,15 @@ class RegistrationController extends Controller
                 $data['Form138'] = null;
             }
 
-            $data['Status'] = 'Pending';
+            if ($request->hasFile('PSA')) {
+                $filePath = $request->file('PSA')->store('psa', 'public');
+                $data['PSA'] = $filePath;
+            } else {
+                $data['PSA'] = null;
+            }
+
+            // default status
+            $data['current_status'] = 'Pending';
 
             StudentRegistration::create($data);
 
@@ -93,24 +120,114 @@ class RegistrationController extends Controller
 
     public function update(Request $request, $id)
     {
-        Log::info('Updating registration data');
-        Log::info($request->all());
-
         try {
             $registration = StudentRegistration::findOrFail($id);
-            $isStatusUpdate = $request->has('current_status') && $request->current_status != $registration->current_status;
 
-            if ($isStatusUpdate) {
-                $this->handleStatusUpdate($request, $registration);
+            // Status update: Approve/Reject
+            if ($request->has('current_status')) {
+                $status = $request->current_status;
+                $data = ['current_status' => $status];
+
+                switch ($status) {
+                    case 'Approved':
+                        $data['approved_date'] = now();
+                        $data['rejected_date'] = null;
+
+                        $plainPassword = Str::random(8);
+                        $hashedPassword = Hash::make($plainPassword);
+
+                        // create or find user
+                        $user = User::firstOrCreate(
+                            ['email' => $registration->Email],
+                            [
+                                'name' => $registration->FirstName.' '.$registration->LastName,
+                                'password' => $hashedPassword,
+                                'role' => 'Students',
+                            ]
+                        );
+
+                        // send email only if user is new
+                        if ($user->wasRecentlyCreated) {
+                            try {
+                                Mail::to($registration->Email)
+                                    ->send(new TestMail($registration, $plainPassword));
+                            } catch (\Exception $e) {
+                                return back()->withInput()
+                                    ->withErrors(['error' => 'Email sending failed. '.$e->getMessage()]);
+                            }
+                        }
+                        break;
+
+                    case 'Rejected':
+                        $data['rejected_date'] = now();
+                        $data['approved_date'] = null;
+
+                        User::where('email', $registration->Email)
+                            ->where('role', 'Students')
+                            ->update(['role' => 'Disabled']);
+                        break;
+
+                    default: // Pending
+                        $data['approved_date'] = null;
+                        $data['rejected_date'] = null;
+
+                        User::where('email', $registration->Email)
+                            ->where('role', 'Students')
+                            ->update(['role' => 'Disabled']);
+                        break;
+                }
+
+                $registration->update($data);
+
+                $statusMessage = $status == 'Approved' ? 'approved' : ($status == 'Rejected' ? 'rejected' : 'set to pending');
 
                 return redirect()->route('students_registration.index')
-                    ->with('success', 'Registration has been '.strtolower($request->current_status).' successfully');
-            } else {
-                $this->handleGeneralEdit($request, $registration, $id);
-
-                return redirect()->route('students_registration.index')
-                    ->with('success', 'Registration updated successfully');
+                    ->with('success', "Registration has been {$statusMessage} successfully");
             }
+
+            // General edit
+            $data = $request->validate([
+                'FirstName' => 'required|string|max:50',
+                'MiddleName' => 'nullable|string|max:50',
+                'LastName' => 'required|string|max:50',
+                'DOB' => 'required|date',
+                'Gender' => 'required|string|in:Male,Female,Other',
+                'Address' => 'required|string',
+                'ContactNo' => 'required|string|max:15',
+                'Email' => 'required|string|email|max:100|unique:student_registration,Email,'.$id.',RegistrationID',
+                'GradeLevel' => 'required|string|in:Grade 11,Grade 12',
+                'Strand' => 'required|string|in:STEM,ABM,HUMSS',
+                'FatherFullName' => 'required|string|max:100',
+                'MotherFullName' => 'required|string|max:100',
+                'FatherContactNo' => 'required|string|max:15',
+                'MotherContactNo' => 'required|string|max:15',
+                'Form138' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:5120',
+                'PSA' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:5120',
+            ]);
+
+            if ($request->hasFile('Form138')) {
+                $file = $request->file('Form138');
+                $fileName = time().'_'.$file->getClientOriginalName();
+                $filePath = $file->storeAs('form138', $fileName, 'public');
+                $data['Form138'] = $filePath;
+            } else {
+                unset($data['Form138']);
+            }
+
+            if ($request->hasFile('PSA')) {
+                $file = $request->file('PSA');
+                $fileName = time().'_'.$file->getClientOriginalName();
+                $filePath = $file->storeAs('psa', $fileName, 'public');
+                $data['PSA'] = $filePath;
+            } else {
+                unset($data['PSA']);
+            }
+
+            $registration->update($data);
+
+            return redirect()->route('students_registration.index')
+                ->with('success', 'Registration updated successfully');
+
         } catch (\Exception $e) {
             return back()->withInput()->withErrors(['error' => 'Update failed. '.$e->getMessage()]);
         }
@@ -129,106 +246,41 @@ class RegistrationController extends Controller
         }
     }
 
-    private function handleStatusUpdate(Request $request, StudentRegistration $registration)
+    // ✅ Excel export
+    public function exportExcel()
     {
-        $data = ['Status' => $request->current_status];
-
-        switch ($request->current_status) {
-            case 'Approved':
-                $data['approved_date'] = now();
-                $data['rejected_date'] = null;
-
-                $this->processApproval($registration, $request->current_status);
-                break;
-
-            case 'Rejected':
-                $data['rejected_date'] = now();
-                $data['approved_date'] = null;
-
-                Student::where('Email', $registration->Email)
-                    ->delete();
-                break;
-
-            default: // Pending
-                $data['approved_date'] = null;
-                $data['rejected_date'] = null;
-
-                Student::where('Email', $registration->Email)
-                    ->delete();
-                break;
-        }
-
-        $registration->update($data);
+        return Excel::download(new RegistrationsExport, 'student_registrations.xlsx');
     }
 
-    private function processApproval(StudentRegistration $registration, string $newStatus)
+    // ✅ PDF export
+    public function exportPDF()
     {
-        try {
-            $originalStatus = $registration->getOriginal('Status');
-
-            if ($originalStatus !== 'Approved' && $newStatus === 'Approved') {
-                $existingStudent = Student::where('RegistrationID', $registration->RegistrationID)->first();
-
-                if (! $existingStudent) {
-                    $plainPassword = Str::random(8);
-                    $hashedPassword = Hash::make($plainPassword);
-
-                    Student::create([
-                        'RegistrationID' => $registration->RegistrationID,
-                        'DOB' => $registration->DOB,
-                        'Gender' => $registration->Gender,
-                        'Address' => $registration->Address,
-                        'ContactNo' => $registration->ContactNo,
-                        'Email' => $registration->Email,
-                        'StrandID' => $this->getStrandIDByName($registration->Strand),
-                        'GradeLevel' => $registration->GradeLevel,
-                        'SectionID' => null,
-                        'password' => $hashedPassword,
-                    ]);
-
-                    Mail::to($registration->Email)->send(new ApprovalMail($registration));
-                }
-            }
-        } catch (\Exception $e) {
-            throw new \Exception('Email sending failed: '.$e->getMessage());
-        }
+        $registrations = StudentRegistration::all();
+        $pdf = Pdf::loadView('students_registration.report_pdf', compact('registrations'));
+        return $pdf->download('student_registrations.pdf');
     }
 
-    private function handleGeneralEdit(Request $request, StudentRegistration $registration, $id)
+    // ✅ Word export
+    public function exportDoc()
     {
-        $data = $request->validate([
-            'FirstName' => 'required|string|max:50',
-            'MiddleName' => 'nullable|string|max:50',
-            'LastName' => 'required|string|max:50',
-            'DOB' => 'required|date',
-            'Gender' => 'required|string|in:Male,Female,Other',
-            'Address' => 'required|string',
-            'ContactNo' => 'required|string|max:15',
-            'Email' => 'required|string|email|max:100|unique:student_registration,Email,'.$id.',RegistrationID',
-            'GradeLevel' => 'required|string|in:Grade 11,Grade 12',
-            'Strand' => 'required|string|in:STEM,ABM,HUMSS',
-            'FatherFullName' => 'required|string|max:100',
-            'MotherFullName' => 'required|string|max:100',
-            'FatherContactNo' => 'required|string|max:15',
-            'MotherContactNo' => 'required|string|max:15',
-            'Form138' => 'nullable|file|max:10240',
-            'current_status' => 'required|string|in:Pending,Approved,Rejected',
-        ]);
+        $registrations = StudentRegistration::all();
 
-        if ($request->hasFile('Form138')) {
-            $file = $request->file('Form138');
-            $fileName = time().'_'.$file->getClientOriginalName();
-            $filePath = $file->storeAs('form138', $fileName, 'public');
-            $data['Form138'] = $filePath;
+        $phpWord = new PhpWord();
+        $section = $phpWord->addSection();
+        $section->addText("Student Registration Report", ['bold' => true, 'size' => 16]);
+
+        foreach ($registrations as $reg) {
+            $section->addText("ID: {$reg->RegistrationID}");
+            $section->addText("Name: {$reg->FirstName} {$reg->LastName}");
+            $section->addText("Strand: {$reg->Strand}, Grade: {$reg->GradeLevel}");
+            $section->addText("Status: {$reg->current_status}");
+            $section->addTextBreak(1);
         }
 
-        $registration->update($data);
-    }
+        $fileName = "student_registrations.docx";
+        $tempFile = tempnam(sys_get_temp_dir(), $fileName);
+        $phpWord->save($tempFile, 'Word2007');
 
-    private function getStrandIDByName($strandName)
-    {
-        $strand = \App\Models\Strand::where('StrandName', $strandName)->first();
-
-        return $strand ? $strand->StrandID : null;
+        return response()->download($tempFile, $fileName)->deleteFileAfterSend(true);
     }
 }

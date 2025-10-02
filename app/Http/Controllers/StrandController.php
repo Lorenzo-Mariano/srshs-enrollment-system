@@ -10,14 +10,13 @@ class StrandController extends Controller
     public function index(Request $request)
     {
         $query = Strand::query();
-
+        
         if ($request->has('search')) {
             $search = $request->get('search');
             $query->where('Strand_Name', 'LIKE', "%{$search}%");
         }
-
+        
         $strands = $query->paginate(5);
-
         return view('strand.strand_list', compact('strands'));
     }
 
@@ -30,45 +29,42 @@ class StrandController extends Controller
     {
         $validated = $request->validate([
             'Strand_Name' => 'required|unique:strands',
-            'description' => 'required',
+            'description' => 'required'
         ]);
 
         Strand::create($validated);
-
-        return redirect('/admin/strands')->with('success', 'Cluster created successfully');
+        return redirect()->route('strand.index')->with('success', 'Clusters created successfully');
     }
 
     public function edit($id)
     {
         $strand = Strand::findOrFail($id);
-
         return view('strand.edit', compact('strand'));
     }
 
     public function update(Request $request, $id)
     {
         $strand = Strand::findOrFail($id);
-
+        
         $validated = $request->validate([
-            'Strand_Name' => 'required|unique:strands,Strand_Name,'.$id.',StrandID',
-            'description' => 'required',
+            'Strand_Name' => 'required|unique:strands,Strand_Name,' . $id . ',StrandID',
+            'description' => 'required'
         ]);
-
+    
         $strand->update($validated);
-
-        return redirect()->route('strand.strand_list')->with('success', 'Clusters updated successfully');
+        return redirect()->route('strand.index')->with('success', 'Clusters updated successfully');
     }
-
+    
     public function destroy($id)
     {
         try {
             $strand = Strand::findOrFail($id);
             $strand->delete();
-
-            return redirect()->route('strand.strand_list')
+            
+            return redirect()->route('strand.index')
                 ->with('success', 'Clusters deleted successfully');
         } catch (\Exception $e) {
-            return back()->withErrors(['error' => 'Delete failed. '.$e->getMessage()]);
+            return back()->withErrors(['error' => 'Delete failed. ' . $e->getMessage()]);
         }
     }
 }

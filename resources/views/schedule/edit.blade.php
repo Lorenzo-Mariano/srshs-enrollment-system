@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-bs-theme="dark">
+<html lang="en" data-bs-theme="light">
 
 <head>
     <meta charset="UTF-8">
@@ -15,11 +15,13 @@
 
 <body>
     <div class="wrapper">
+        <!-- Sidebar -->
         @include('layouts.sidebar')
-
+        <!-- Sidebar -->
         <div class="main">
+            <!-- Navbar -->
             @include('layouts.navbar')
-
+            <!-- Navbar -->
             <main class="content px-3 py-2">
                 <div class="container-fluid">
                     <div class="mb-3">

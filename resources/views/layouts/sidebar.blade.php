@@ -1,185 +1,259 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-@vite([])
+
+<style>
+/* ================= SIDEBAR BASE ================= */
+#sidebar {
+    width: 230px;
+    height: 100vh;
+    background: rgba(9, 70, 35, 0.95); /* dark green */
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: #a5a5a5ff;
+    border-radius: 20px;
+    margin: 10px;
+    padding-top: 15px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+    transition: all 0.3s ease;
+}
+
+/* Collapsed Sidebar */
+#sidebar.collapsed {
+    width: 75px;
+}
+
+/* ================= LOGO ================= */
+.sidebar-logo {
+    text-align: center;
+    margin-bottom: 10px; /* smaller gap under logo */
+}
+.sidebar-logo img {
+    display: block;
+    margin: 0 auto; /* keep logo centered */
+    max-width: 130px;
+    transition: all 0.3s;
+}
+#sidebar.collapsed .sidebar-logo img {
+    max-width: 40px;
+}
+
+/* ================= NAVIGATION ================= */
+.sidebar-nav {
+    list-style: none;
+    margin: 1px 0 0 0; /* control spacing under logo */
+    padding: 0 10px;
+    flex-grow: 0; /* prevent pushing content down */
+}
+.sidebar-item {
+    margin: 8px 0;
+}
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    padding: 12px 16px;
+    font-size: 15px;
+    color: #fff !important;
+    text-decoration: none;
+    border-radius: 12px;
+    transition: all 0.25s ease;
+    position: relative;
+    margin: 4px 8px;
+}
+.sidebar-link i {
+    font-size: 18px;
+    margin-right: 12px;
+    transition: color 0.3s ease;
+}
+
+/* Hover State */
+.sidebar-link:hover {
+    background-color: #95a5a6 !important; /* lighter grey */
+    color: #fff !important;
+    box-shadow: 0 4px 15px rgba(255,255,255,0.15);
+    transform: translateX(5px);
+}
+
+/* Active State */
+.sidebar-link.active {
+    background-color: #fff !important;
+    color: #094623 !important;
+    font-weight: bold;
+    border-left: none !important;
+    box-shadow: none !important;
+}
+.sidebar-link.active i {
+    color: #094623 !important;
+}
+.sidebar-link.active::before {
+    content: none !important;
+}
+
+/* Focus Fix */
+.sidebar-link:focus {
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+/* Collapsed Text */
+#sidebar.collapsed .sidebar-link span {
+    display: none;
+}
+#sidebar.collapsed .sidebar-link i {
+    margin-right: 0;
+}
+
+/* Submenu links (same as normal links, no grey bg) */
+.sidebar-item ul .sidebar-link {
+    background-color: transparent !important;
+    color: #fff !important;
+    border-radius: 8px;
+    margin: 3px 0;
+}
+.sidebar-item ul .sidebar-link:hover {
+    background-color: #95a5a6 !important;
+    color: #fff !important;
+}
+
+/* ================= MAIN CONTENT ================= */
+#main-content {
+    margin-left: 250px;
+    transition: margin-left 0.3s ease;
+    padding: 20px;
+}
+#sidebar.collapsed ~ #main-content {
+    margin-left: 90px;
+}
+
+</style>
+
 <aside id="sidebar" class="js-sidebar">
     <div class="h-100 d-flex flex-column">
+        
+        <!-- Logo -->
         <div class="sidebar-logo">
             <img src="{{ asset('images/logos/logos.png') }}" alt="SR" style="width: 200px; height: auto;">
         </div>
+
+        <!-- Menu -->
         <ul class="sidebar-nav flex-grow-1">
-            <li class="sidebar-header" style="font-size: 20px; font-weight: bold;">
-             Menu
-            </li>
+            <li class="sidebar-header" style="font-size: 10px; font-weight: bold;">Menu</li>
 
-            @if(Auth::guard('web')->check() && Auth::guard('web')->user()->role === 'Admin')
-                <li class="sidebar-item">
-                    <a href="/admin/dashboard" class="sidebar-link {{ request()->is('/admin/dashboard') ? 'active' : '' }}">
-                        <i class="fa-solid fa-list pe-2"></i>
-                        Dashboard
-                    </a>
-                </li>
-                <li class="sidebar-item">
-                    <a href="/admin/students_registration" class="sidebar-link {{ request()->is('/admin/students_registration') ? 'active' : '' }}">
-                        <i class="fa-solid fa-users pe-2"></i>
-                        Enrollment Requests
-                    </a>
-                </li>
-                <li class="sidebar-item">
-                    <a href="/admin/students" class="sidebar-link {{ request()->is('/admin/students') ? 'active' : '' }}">
-                        <i class="fa-solid fa-users pe-2"></i>
-                        Enrolled Students
-                    </a>
-                </li>
-                <li class="sidebar-item">
-                    <a href="/admin/rooms" class="sidebar-link {{ request()->is('/admin/rooms') ? 'active' : '' }}">
-                        <i class="fa-solid fa-users pe-2"></i>
-                        Room
-                    </a>
-                </li>
-                <li class="sidebar-item">
-                    <a href="/admin/strands" class="sidebar-link {{ request()->is('/admin/strands') ? 'active' : '' }}">
-                        <i class="fa-solid fa-list"></i>
-                        Strand
-                    </a>
-                </li>
-                <li class="sidebar-item">
-                    <a href="/admin/schedule" class="sidebar-link {{ request()->is('/admin/schedule') ? 'active' : '' }}">
-                        <i class="bi bi-calendar-check"></i>
-                        Schedule
-                    </a>
-                </li>
-                <li class="sidebar-item">
-                    <a href="/admin/teachers" class="sidebar-link {{ request()->is('/admin/teachers') ? 'active' : '' }}">
-                        <i class="fa-solid fa-chalkboard-user"></i>
-                        Teachers
-                    </a>
-                </li>
-                <li class="sidebar-item">
-                    <a href="/admin/sections" class="sidebar-link {{ request()->is('/admin/sections') ? 'active' : '' }}">
-                        <i class="fa-solid fa-chalkboard-user"></i>
-                        Section
-                    </a>
-                </li>
-                <li class="sidebar-item">
-                    <a href="/admin/subjects" class="sidebar-link {{ request()->is('/admin/subjects') ? 'active' : '' }}">
-                        <i class="fa-solid fa-chalkboard-user"></i>
-                        Subject
-                    </a>
-                </li>
-            @elseif(Auth::guard('teachers')->check())
+            @if(auth()->user() && auth()->user()->role === 'Admin')
                 <li class="sidebar-item">
                     <a href="{{ route('dashboard') }}" class="sidebar-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
-                        <i class="fa-solid fa-list pe-2"></i>
-                        Dashboard
-                    </a>
-                </li>
-                <li class="sidebar-item">
-                    <a href="{{ route('teacher.subjects') }}" class="sidebar-link {{ request()->routeIs('teacher.subjects') ? 'active' : '' }}">
-                        <i class="fa-solid fa-chalkboard-user"></i>
-                        My Subjects
+                        <i class="fa fa-dashboard"></i> Dashboard
                     </a>
                 </li>
 
-            @elseif(Auth::guard('web')->check() && Auth::guard('web')->user()->role === 'Operator')
+                <!-- Students Dropdown -->
                 <li class="sidebar-item">
-                    <a href="{{ route('dashboard') }}" class="sidebar-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
-                        <i class="fa-solid fa-list pe-2"></i>
-                        Dashboard
+                    <a class="sidebar-link d-flex justify-content-between align-items-center" 
+                       data-bs-toggle="collapse" href="#studentsMenu" role="button" 
+                       aria-expanded="false" aria-controls="studentsMenu">
+                        <div><i class="far fa-smile"></i> <span>Students</span></div>
                     </a>
-                </li>
-                <li class="sidebar-item">
-                    <a href="{{ route('students.index') }}" class="sidebar-link {{ request()->routeIs('students.index') ? 'active' : '' }}">
-                        <i class="fa-solid fa-users pe-2"></i>
-                        Student List
-                    </a>
+                    <ul class="collapse list-unstyled ps-4" id="studentsMenu">
+                        <li>
+                            <a href="{{ route('students_registration.index') }}" 
+                               class="sidebar-link {{ request()->routeIs('students_registration.index') ? 'active' : '' }}">
+                               Enrollment Requests
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('students.index') }}" 
+                               class="sidebar-link {{ request()->routeIs('students.index') ? 'active' : '' }}">
+                               Enrolled Students
+                            </a>
+                        </li>
+                    </ul>
                 </li>
                 <li class="sidebar-item">
                     <a href="{{ route('room.index') }}" class="sidebar-link {{ request()->routeIs('room.index') ? 'active' : '' }}">
-                        <i class="fa-solid fa-users pe-2"></i>
-                        Room List
+                        <i class="fas fa-door-open"></i> Room
                     </a>
                 </li>
                 <li class="sidebar-item">
                     <a href="{{ route('strand.index') }}" class="sidebar-link {{ request()->routeIs('strand.index') ? 'active' : '' }}">
-                        <i class="fa-solid fa-list"></i>
-                        Strand List
+                        <i class="fas fa-diagram-project"></i> Strand 
                     </a>
                 </li>
                 <li class="sidebar-item">
                     <a href="{{ route('schedule.index') }}" class="sidebar-link {{ request()->routeIs('schedule.index') ? 'active' : '' }}">
-                        <i class="bi bi-calendar-check"></i>
-                        Schedule List
+                        <i class="fas fa-calendar-alt"></i> Schedule 
                     </a>
                 </li>
                 <li class="sidebar-item">
                     <a href="{{ route('teachers.index') }}" class="sidebar-link {{ request()->routeIs('teachers.index') ? 'active' : '' }}">
-                        <i class="fa-solid fa-chalkboard-user"></i>
-                        Teachers List
+                        <i class="fa-solid fa-chalkboard-user"></i> Teachers 
                     </a>
                 </li>
                 <li class="sidebar-item">
                     <a href="{{ route('sections.index') }}" class="sidebar-link {{ request()->routeIs('sections.index') ? 'active' : '' }}">
-                        <i class="fa-solid fa-chalkboard-user"></i>
-                        Section List
+                        <i class="fas fa-book-reader"></i> Section 
                     </a>
                 </li>
                 <li class="sidebar-item">
                     <a href="{{ route('subjects.index') }}" class="sidebar-link {{ request()->routeIs('subjects.index') ? 'active' : '' }}">
-                        <i class="fa-solid fa-chalkboard-user"></i>
-                        Subject List
+                        <i class="fas fa-book"></i> Subject 
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="{{ route('users.index') }}" class="sidebar-link {{ request()->routeIs('users.index') ? 'active' : '' }}">
+                        <i class="fas fa-users"></i> Users
                     </a>
                 </li>
 
-            @elseif(Auth::guard('web')->check() && Auth::guard('web')->user()->role === 'Registrar')
+            @elseif(auth()->user() && auth()->user()->role === 'Registrar')
                 <li class="sidebar-item">
                     <a href="{{ route('dashboard') }}" class="sidebar-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
-                        <i class="fa-solid fa-list pe-2"></i>
-                        Dashboard
+                        <i class="fa-solid fa-list pe-2"></i> Dashboard
                     </a>
                 </li>
                 <li class="sidebar-item">
                     <a href="{{ route('students_registration.index') }}" class="sidebar-link {{ request()->routeIs('students_registration.index') ? 'active' : '' }}">
-                        <i class="fa-solid fa-users pe-2"></i>
-                        Student Enroll List
+                        <i class="fa-solid fa-users pe-2"></i> Student Enroll List
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="{{ route('students.index') }}" class="sidebar-link {{ request()->routeIs('students.index') ? 'active' : '' }}">
+                        <i class="fa-solid fa-users pe-2"></i> Enrolled Students
                     </a>
                 </li>
 
-            @elseif(Auth::guard('web')->check() && Auth::guard('web')->user()->role === 'Cashier')
+            @elseif(auth()->user() && auth()->user()->role === 'Academic Head')
                 <li class="sidebar-item">
                     <a href="{{ route('dashboard') }}" class="sidebar-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
-                        <i class="fa-solid fa-list pe-2"></i>
-                        Dashboard
+                        <i class="fa-solid fa-list pe-2"></i> Dashboard
                     </a>
                 </li>
                 <li class="sidebar-item">
                     <a href="{{ route('schedule.index') }}" class="sidebar-link {{ request()->routeIs('schedule.index') ? 'active' : '' }}">
-                        <i class="bi bi-calendar-check"></i>
-                        Manage Schedules
+                        <i class="bi bi-calendar-check"></i> Manage Schedules
                     </a>
                 </li>
                 <li class="sidebar-item">
                     <a href="{{ route('sections.index') }}" class="sidebar-link {{ request()->routeIs('sections.index') ? 'active' : '' }}">
-                        <i class="fa-solid fa-chalkboard-user"></i>
-                        Manage Sections
+                        <i class="fa-solid fa-chalkboard-user"></i> Manage Sections
                     </a>
                 </li>
 
             @elseif(auth()->user() && auth()->user()->role === 'Teacher')
                 <li class="sidebar-item">
                     <a href="{{ route('dashboard') }}" class="sidebar-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
-                        <i class="fa-solid fa-list pe-2"></i>
-                        Dashboard
+                        <i class="fa-solid fa-list pe-2"></i> Dashboard
                     </a>
                 </li>
                 <li class="sidebar-item">
                     <a href="{{ route('subjects.index') }}" class="sidebar-link {{ request()->routeIs('subjects.index') ? 'active' : '' }}">
-                        <i class="fa-solid fa-chalkboard-user"></i>
-                        My Subjects
+                        <i class="fa-solid fa-chalkboard-user"></i> My Subjects
                     </a>
                 </li>
 
-            @elseif(Auth::guard('students')->check())
+            @elseif(auth()->user() && auth()->user()->role === 'Students')
                 <li class="sidebar-item">
-                    <a href="/student/dashboard" class="sidebar-link {{ request()->is('student/dashboard') ? 'active' : '' }}">
+                    <a href="{{ route('student.dashboard') }}" class="sidebar-link {{ request()->routeIs('student.dashboard') ? 'active' : '' }}">
                         <i class="fa-solid fa-home"></i>
                         Home
                     </a>
@@ -197,49 +271,12 @@
                     </a>
                 </li>
                 <li class="sidebar-item">
-                    <a href="{{ route('student.enrollment-status') }}" class="sidebar-link {{ request()->is('student/enrollment-status') ? 'active' : '' }}">
+                    <a href="{{ route('student.enrollment-status') }}" class="sidebar-link {{ request()->routeIs('student.enrollment-status') ? 'active' : '' }}">
                         <i class="fa-solid fa-graduation-cap"></i>
                         Enrollment Status
                     </a>
                 </li>
             @endif
         </ul>
-
-        <!-- User Profile Section at Bottom -->
-        <div class="sidebar-bottom border-top py-2">
-            <div class="dropdown">
-                <a href="#" class="d-flex align-items-center text-decoration-none dropdown-toggle px-3" data-bs-toggle="dropdown">
-                    <img src="{{ asset('images/logos/logos.png') }}" class="rounded-circle me-2" width="32" height="32" alt="Profile">
-                    <span class="text-white">
-                        @if(Auth::guard('web')->check())
-                            {{ Auth::guard('web')->user()->name }}
-                        @elseif(Auth::guard('students')->check())
-                            @php
-                                $student = Auth::guard('students')->user();
-                                $registration = \App\Models\StudentRegistration::find($student->RegistrationID);
-                            @endphp
-                            {{ $registration ? $registration->FirstName . ' ' . $registration->LastName : 'Student' }}
-                        @elseif(Auth::guard('teachers')->check())
-                            {{ Auth::guard('teachers')->user()->name ?? 'Teacher' }}
-                        @else
-                            Guest
-                        @endif
-                    </span>
-                </a>
-                <ul class="dropdown-menu dropdown-menu-dark">
-                    <li><a class="dropdown-item" href="{{ route('profile.edit') }}">Profile</a></li>
-                    <li><hr class="dropdown-divider"></li>
-                    <li>
-                        <form method="POST" action="{{ route('logout') }}">
-                            @csrf
-                            <a href="{{ route('logout') }}" class="dropdown-item"
-                               onclick="event.preventDefault(); this.closest('form').submit();">
-                                Logout
-                            </a>
-                        </form>
-                    </li>
-                </ul>
-            </div>
-        </div>
     </div>
 </aside>

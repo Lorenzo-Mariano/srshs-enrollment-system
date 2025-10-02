@@ -30,23 +30,23 @@ class RegisteredUserController extends Controller
     {
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
+            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:' . User::class],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
             'role' => ['required', 'string', 'in:Admin,Registrar,Academic Head,Teacher,Students'], // validate role
         ]);
 
-        $role = $request->input('role');
-
-        User::create([
+        // Create the user
+        $user = User::create([
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
-            'role' => $role,
+            'role' => $request->role,
         ]);
 
-        event(new Registered(User::class));
+        // Fire registered event
+        event(new Registered($user));
 
-        // Stay on the same page with success message
-        return redirect()->route('register')->with('success', "Account created successfully as {$role}!");
+        // Stay on same page with success message
+        return redirect()->route('register')->with('success', "Account created successfully as {$request->role}!");
     }
 }

@@ -100,11 +100,11 @@
             </table>
         </div>
 
-        <p>Welcome to University of Mindanao! Your enrollment is now complete.</p>
+        <p>Welcome to Santa Rosa! Your enrollment is now complete.</p>
         <p>Please keep this email for your records.</p>
 
         <div class="footer">
-            <p>Best regards,<br>University of Mindanao</p>
+            <p>Best regards,<br>Santa Rosa Senior High School</p>
         </div>
     </div>
 </body>

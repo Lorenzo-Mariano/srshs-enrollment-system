@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-bs-theme="dark">
+<html lang="en" data-bs-theme="light">
 
 <head>
     <meta charset="UTF-8">
@@ -15,18 +15,20 @@
 
 <body>
     <div class="wrapper">
-
+        <!-- Sidebar -->
+        @include('layouts.sidebar')
+        <!-- Sidebar -->
         <div class="main">
-            @include('layouts.pub_navbar')
-
+            <!-- Navbar -->
+            @include('layouts.navbar')
+            <!-- Navbar -->
             <main class="content px-3 py-2">
                 <div class="container-fluid">
                     <div class="mb-3">
-                        <h4>Strand</h4>
+                        <h4>Edit Section</h4>
                     </div>
                     <div class="card border-0">
                         <div class="card-header">
-                            <h5 class="card-title">Register New Strand</h5>
                         </div>
                         <div class="card normal-card">
                             <form action="{{ route('sections.update', $section->SectionID) }}" method="POST">
@@ -64,7 +66,7 @@
                                     </div>
                                     <div class="row">
                                         <div class="col-12">
-                                            <button type="submit" class="btn btn-outline-primary me-2">Update Section</button>
+                                            <button type="submit" class="btn btn-outline-success me-2">Update Section</button>
                                             <a href="{{ route('sections.index') }}" class="btn btn-outline-secondary">Cancel</a>
                                         </div>
                                     </div>

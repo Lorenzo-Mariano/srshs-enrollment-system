@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-bs-theme="dark">
+<html lang="en" data-bs-theme="light">
 
 <head>
     <meta charset="UTF-8">
@@ -14,7 +14,7 @@
 </head>
 
 <body>
-    <div class="wrapper schedule-list-shite">
+    <div class="wrapper">
         <!-- Sidebar -->
         @include('layouts.sidebar')
         <!-- Sidebar -->
@@ -35,8 +35,8 @@
                                 <div class="container-fluid">
                                     <form class="d-flex justify-content-between align-items-center w-100" role="search" method="GET" action="{{ route('schedule.index') }}">
                     <div class="d-flex">
-                        <input class="form-control me-2" type="search" name="search"
-                             placeholder="Search by Schedule Name" aria-label="Search"
+                        <input class="form-control me-2" type="search" name="search" 
+                             placeholder="Search by Schedule Name" aria-label="Search" 
                              value="{{ request('search') }}">
                         <button class="btn btn-outline-success" type="submit">
                              <i class="fa-solid fa-magnifying-glass"></i>
@@ -54,14 +54,14 @@
                                     </div>
                                 @endif
                         </div>
-
+                        
                         <div class="card-body">
                             @if(session('success'))
                                 <div class="alert alert-success">
                                     {{ session('success') }}
                                 </div>
                             @endif
-
+                            
                             <div class="table-responsive">
                                 <table class="table">
                                     <thead>
@@ -85,28 +85,28 @@
                                                 <td>{{ $schedule->subject->name }}</td>
                                                 <td>{{ $schedule->section->Section_Name }}</td>
                                                 <td>{{ $schedule->Day }}</td>
-                                                <td>{{ date('h:i A', strtotime($schedule->Start_Time)) }} -
+                                                <td>{{ date('h:i A', strtotime($schedule->Start_Time)) }} - 
                                                     {{ date('h:i A', strtotime($schedule->End_Time)) }}</td>
                                                 <td>
-                                                    <a href="{{ route('schedule.edit', $schedule->ScheduleID) }}"
+                                                    <a href="{{ route('schedule.edit', $schedule->ScheduleID) }}" 
                                                        class="btn btn-outline-primary btn-sm">
                                                         <i class="fa-solid fa-pen"></i> Edit
                                                     </a>
-                                                    <form action="{{ route('schedule.destroy', $schedule->ScheduleID) }}"
-                                                        method="POST"
+                                                    <form action="{{ route('schedule.destroy', $schedule->ScheduleID) }}" 
+                                                        method="POST" 
                                                         style="display:inline">
                                                       @csrf
                                                       @method('DELETE')
-                                                      <button type="button" class="btn btn-outline-danger btn-sm"
+                                                      <button type="button" class="btn btn-outline-danger btn-sm" 
                                                               onclick="showDeleteConfirmation({{ $schedule->ScheduleID }})">
                                                               <i class="fa-regular fa-trash-can"></i> Delete
                                                       </button>
-
-                                                      <div class="toast position-fixed top-0 start-50 translate-middle-x"
-                                                           style="z-index: 1000;"
-                                                           id="deleteToast{{ $schedule->ScheduleID }}"
-                                                           role="alert"
-                                                           aria-live="assertive"
+                                                      
+                                                      <div class="toast position-fixed top-0 start-50 translate-middle-x" 
+                                                           style="z-index: 1000;" 
+                                                           id="deleteToast{{ $schedule->ScheduleID }}" 
+                                                           role="alert" 
+                                                           aria-live="assertive" 
                                                            aria-atomic="true">
                                                           <div class="toast-body">
                                                               Are you sure you want to delete this Schedule?
@@ -116,14 +116,14 @@
                                                               </div>
                                                           </div>
                                                       </div>
-
+                                                      
                                                       <script>
                                                           function showDeleteConfirmation(id) {
                                                               const toast = new bootstrap.Toast(document.getElementById('deleteToast' + id));
                                                               toast.show();
                                                           }
                                                       </script>
-
+                                                      
                                                   </form>
                                                 </td>
                                             </tr>

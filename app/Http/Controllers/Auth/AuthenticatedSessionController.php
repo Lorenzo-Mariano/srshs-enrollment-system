@@ -7,7 +7,6 @@ use App\Http\Requests\Auth\LoginRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
 
 class AuthenticatedSessionController extends Controller
@@ -25,40 +24,24 @@ class AuthenticatedSessionController extends Controller
      */
     public function store(LoginRequest $request): RedirectResponse
     {
-        Log::info($request);
+        $request->authenticate();
+        $request->session()->regenerate();
 
-        // Try to authenticate against the users table first (admin)
-        if (Auth::guard('web')->attempt($request->only('email', 'password'))) {
-            $request->session()->regenerate();
+        $user = Auth::user();
 
-            return redirect('/admin/dashboard')
-                ->with('status', 'Login successful! Welcome back.');
+        // Role-based redirect
+        if ($user->role === 'Students') {
+            return redirect()->route('student.dashboard');
+        } elseif ($user->role === 'Cashier') {
+            return redirect()->route('students_payment.Payment_list');
+        } elseif ($user->role === 'Registrar') {
+            return redirect()->route('students_registration.index');
+        } elseif ($user->role === 'Operator') {
+            return redirect()->route('room.index');
         }
 
-        if (Auth::guard('students')->attempt($request->only('email', 'password'))) {
-            $request->session()->regenerate();
-            $student = Auth::guard('students')->user();
-            Log::info('User authenticated via students guard', [
-                'id' => $student->StudentID,
-                'email' => $student->Email,
-                'name' => $student->FirstName.' '.$student->LastName,
-            ]);
-
-            return redirect('/student/dashboard')
-                ->with('status', 'Login successful! Welcome back.');
-        }
-
-        if (Auth::guard('teachers')->attempt($request->only('email', 'password'))) {
-            $request->session()->regenerate();
-
-            return redirect()->intended(route('teacher.dashboard'))
-                ->with('status', 'Login successful! Welcome back.');
-        }
-
-        // Authentication failed
-        return back()->withErrors([
-            'email' => 'The provided credentials do not match our records.',
-        ])->onlyInput('email');
+        // Default kung walang role matched
+        return redirect()->route('dashboard');
     }
 
     /**
@@ -66,15 +49,7 @@ class AuthenticatedSessionController extends Controller
      */
     public function destroy(Request $request): RedirectResponse
     {
-        Log::info('Logging out.');
-
-        foreach (['web', 'students', 'teachers'] as $guard) {
-            if (Auth::guard($guard)->check()) {
-                Log::info(Auth::user());
-                Auth::guard($guard)->logout();
-                break;
-            }
-        }
+        Auth::guard('web')->logout();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();

@@ -47,11 +47,6 @@ class User extends Authenticatable
         ];
     }
 
-    public function isCashier()
-    {
-        return $this->role === 'Cashier';
-    }
-
     public function isAdmin()
     {
         return $this->role === 'Admin';
@@ -64,6 +59,6 @@ class User extends Authenticatable
 
     public function isStudent()
     {
-        return $this->role === 'Student';
+        return $this->role === 'Students';
     }
 }

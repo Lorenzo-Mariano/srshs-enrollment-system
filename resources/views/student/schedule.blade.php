@@ -1,4 +1,4 @@
-<html lang="en" data-bs-theme="dark">
+<html lang="en" data-bs-theme="light">
 
 <head>
     <meta charset="UTF-8">
@@ -34,11 +34,12 @@
                             <h5 class="card-title">Student Information</h5>
                             <div class="row">
                                 <div class="col-md-6">
-                                    <p><strong>Name:</strong> {{ $student->registration->FirstName }} {{ $student->registration->LastName }}</p>
-                                    <p><strong>ID Number:</strong> {{ $student->StudentID }}</p>
-                                </div>
-                                <div class="col-md-6">
-                                    <p><strong>Grade Level:</strong> {{ $student->GradeLevel }}</p>
+                                    <p><strong>Name:</strong>
+                                        {{ $student->registration->FirstName ?? 'N/A' }}
+                                        {{ $student->registration->LastName ?? '' }}
+                                    </p>
+                                    <p><strong>ID Number:</strong> {{ $student->StudentID ?? 'N/A' }}</p>
+                                    <p><strong>Grade Level:</strong> {{ $student->GradeLevel ?? 'N/A' }}</p>
                                     <p><strong>Section:</strong> {{ $student->section->Section_Name ?? 'Not assigned' }}</p>
                                 </div>
                             </div>

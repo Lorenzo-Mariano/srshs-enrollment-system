@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-bs-theme="dark">
+<html lang="en" data-bs-theme="light">
 
 <head>
     <meta charset="UTF-8">
@@ -38,7 +38,7 @@
                                 <div class="card-body text-center">
                                     <i class="fa-solid fa-clipboard-check fa-2x text-primary mb-2"></i>
                                     <h5 class="card-title fw-bold">Enrollment Status</h5>
-                                    <p class="h4 text-dark">{{ $student->registration->current_status ?? 'No submission' }}</p>
+                                    <p class="h4 text-muted">{{ $student->registration->current_status ?? 'No submission' }}</p>
                                 </div>
                             </div>
                         </div>

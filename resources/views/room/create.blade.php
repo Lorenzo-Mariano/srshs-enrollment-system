@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-bs-theme="dark">
+<html lang="en" data-bs-theme="light">
 
 <head>
     <meta charset="UTF-8">
@@ -39,59 +39,59 @@
                                     </ul>
                                 </div>
                             @endif
-
-                            <form method="POST" action="{{ route('rooms.store') }}" enctype="multipart/form-data" class="row g-3">
+                            
+                            <form method="POST" action="{{ route('room.store') }}" enctype="multipart/form-data" class="row g-3">
                                 @csrf
+                                
+                                                                <div class="col-md-4">
+                                    <label class="form-label">Room Number</label>
+                                    <input type="text" name="Room_Number" class="form-control" required>
+                                </div>
 
-                                    <div class="col-md-4">
-        <label class="form-label">Room Number</label>
-        <input type="text" name="Room_Number" class="form-control" required>
-    </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Building</label>
+                                    <input type="text" name="Building" class="form-control" required>
+                                </div>
 
-    <div class="col-md-4">
-        <label class="form-label">Building</label>
-        <input type="text" name="Building" class="form-control" required>
-    </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Floor</label>
+                                    <input type="text" name="Floor" class="form-control" required>
+                                </div>
 
-    <div class="col-md-4">
-        <label class="form-label">Floor</label>
-        <input type="text" name="Floor" class="form-control" required>
-    </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Room Type</label>
+                                    <select name="Room_Type" class="form-control" required>
+                                        <option value="">Select Room Type</option>
+                                        <option value="Classroom">Classroom</option>
+                                        <option value="Laboratory">Laboratory</option>
+                                        <option value="Office">Office</option>
+                                        <option value="Auditorium">Auditorium</option>
+                                    </select>
+                                </div>
 
-    <div class="col-md-4">
-        <label class="form-label">Room Type</label>
-        <select name="Room_Type" class="form-control" required>
-            <option value="">Select Room Type</option>
-            <option value="Classroom">Classroom</option>
-            <option value="Laboratory">Laboratory</option>
-            <option value="Office">Office</option>
-            <option value="Auditorium">Auditorium</option>
-        </select>
-    </div>
+                                <div class="col-md-4">
+                                    <label class="form-label" for="StrandID">Strand</label>
+                                    <select class="form-control" name="StrandID" required>
+                                        <option value="">Select a Strand</option>
+                                        @foreach ($strands as $strand)
+                                            <option value="{{ $strand->StrandID }}">{{ $strand->Strand_Name }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
 
-    <div class="col-md-4">
-        <label class="form-label" for="StrandID">Strand</label>
-        <select class="form-control" name="StrandID" required>
-            <option value="">Select a Strand</option>
-            @foreach ($strands as $strand)
-                <option value="{{ $strand->StrandID }}">{{ $strand->Strand_Name }}</option>
-            @endforeach
-        </select>
-    </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Grade Level</label>
+                                    <select name="Grade_Level" class="form-control" required>
+                                        <option value="">Select Grade</option>
+                                        <option value="Grade 11">Grade 11</option>
+                                        <option value="Grade 12">Grade 12</option>
+                                    </select>
+                                </div>
 
-    <div class="col-md-4">
-        <label class="form-label">Grade Level</label>
-        <select name="Grade_Level" class="form-control" required>
-            <option value="">Select Grade</option>
-            <option value="Grade 11">Grade 11</option>
-            <option value="Grade 12">Grade 12</option>
-        </select>
-    </div>
-
-    <div class="col-md-4">
-        <label class="form-label">Capacity</label>
-        <input type="number" name="Capacity" class="form-control" required>
-    </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Capacity</label>
+                                    <input type="number" name="Capacity" class="form-control" required>
+                                </div>
 
                                 <div class="col-md-4">
                                     <label class="form-label">Available</label>
@@ -104,7 +104,7 @@
 
                                 <div class="col-12">
                                     <button type="submit" class="btn btn-outline-success">Submit Registration</button>
-                                    <a href="{{ route('sections.index') }}" class="btn btn-outline-secondary">Cancel</a>
+                                    <a href="{{ route('room.index') }}" class="btn btn-outline-secondary">Cancel</a>
                                 </div>
                             </form>
 
@@ -130,12 +130,12 @@
                     </div>
                 </div>
             </main>
-
+            
             <a href="#" class="theme-toggle">
                 <i class="fa-regular fa-moon"></i>
                 <i class="fa-regular fa-sun"></i>
             </a>
-
+            
             <!-- Footer -->
             @include('layouts.footer')
             <!-- Footer -->

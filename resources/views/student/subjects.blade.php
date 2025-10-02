@@ -1,4 +1,4 @@
-<html lang="en" data-bs-theme="dark">
+<html lang="en" data-bs-theme="light">
 
 <head>
     <meta charset="UTF-8">
@@ -36,8 +36,12 @@
                             <nav class="navbar bg-body-light">
                                 <div class="container-fluid">
                                     <div class="d-flex justify-content-between align-items-center w-100">
-                                        <h6>{{ $student->registration->FirstName }} {{ $student->registration->LastName }} - {{ $student->GradeLevel }}</h6>
-                                        <h6>Strand: {{ $student->strand->Strand_Name ?? 'N/A' }}</h6>
+                                        <h6>
+                                            {{ optional($student->registration)->FirstName ?? '' }}
+                                            {{ optional($student->registration)->LastName ?? '' }}
+                                            - {{ $student->GradeLevel ?? '' }}
+                                        </h6>
+                                        <h6>Strand: {{ optional($student->strand)->Strand_Name ?? 'N/A' }}</h6>
                                     </div>
                                 </div>
                             </nav>

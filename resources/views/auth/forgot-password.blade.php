@@ -9,7 +9,7 @@
     <style>
         body {
             font-family: 'Noto Sans', sans-serif;
-            background: linear-gradient(135deg, #ffffff 0%, #043b1b 100%);
+            background: linear-gradient(135deg, #115b2fff 0%, #09776aff 100%);
             display: flex;
             justify-content: center;
             align-items: center;
@@ -121,7 +121,7 @@
             @csrf
             <input type="email" name="email" placeholder="Enter your registered email" required
                 autocomplete="email" />
-            <button type="submit">Send OTP</button>
+            <button type="submit">Send to Email</button>
         </form>
 
         <a href="{{ route('login') }}">Back to Login</a>
