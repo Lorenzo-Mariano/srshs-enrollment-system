@@ -52,10 +52,9 @@ class StudentRegistration extends Model
         return null;
     }
 
-    public $timestamps = false;
-
     public function public_registration()
     {
         return $this->belongsTo(StudentRegistration::class, 'RegistrationID');
     }
 }
+

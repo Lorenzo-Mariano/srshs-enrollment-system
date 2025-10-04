@@ -7,8 +7,8 @@ use Illuminate\Database\Eloquent\Model;
 class Schedule extends Model
 {
     protected $table = 'schedules';
+
     protected $primaryKey = 'ScheduleID';
-    public $timestamps = false;
 
     protected $fillable = [
         'SubjectID',
@@ -17,7 +17,7 @@ class Schedule extends Model
         'RoomID',
         'Day',
         'Start_Time',
-        'End_Time'
+        'End_Time',
     ];
 
     public function subject()
@@ -40,3 +40,4 @@ class Schedule extends Model
         return $this->belongsTo(Room::class, 'RoomID', 'RoomID');
     }
 }
+

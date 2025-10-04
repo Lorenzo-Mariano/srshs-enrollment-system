@@ -3,14 +3,12 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use App\Models\Schedule;
 
 class Room extends Model
 {
     protected $table = 'rooms';
-    protected $primaryKey = 'RoomID';
-    public $timestamps = false; 
 
+    protected $primaryKey = 'RoomID';
 
     protected $fillable = [
         'Room_Number',
@@ -20,7 +18,7 @@ class Room extends Model
         'StrandID',
         'Grade_Level',
         'Capacity',
-        'is_available'
+        'is_available',
     ];
 
     public function schedules()
@@ -37,5 +35,5 @@ class Room extends Model
     {
         return $this->hasMany(students::class, 'RoomID', 'RoomID');
     }
-
 }
+

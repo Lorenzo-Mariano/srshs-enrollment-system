@@ -4,11 +4,11 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-class student extends Model
+class Student extends Model
 {
     protected $table = 'students';
+
     protected $primaryKey = 'StudentID';
-    public $timestamps = false;
 
     protected $fillable = [
         'RegistrationID',
@@ -20,7 +20,11 @@ class student extends Model
         'StrandID',
         'GradeLevel',
         'SectionID',
-        
+        'password',
+    ];
+
+    protected $hidden = [
+        'password',
     ];
 
     public function registration()

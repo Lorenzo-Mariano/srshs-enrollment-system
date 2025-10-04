@@ -7,8 +7,8 @@ use Illuminate\Database\Eloquent\Model;
 class Subject extends Model
 {
     protected $table = 'subjects';
+
     protected $primaryKey = 'SubjectID';
-    public $timestamps = false;
 
     protected $fillable = [
         'name',
@@ -16,7 +16,7 @@ class Subject extends Model
         'Semester',
         'School_Year',
         'Grade_Level',
-        'description'
+        'description',
     ];
 
     public function strand()
@@ -29,3 +29,4 @@ class Subject extends Model
         return $this->hasMany(Schedule::class, 'SubjectID');
     }
 }
+

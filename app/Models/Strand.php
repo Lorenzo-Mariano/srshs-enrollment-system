@@ -7,12 +7,12 @@ use Illuminate\Database\Eloquent\Model;
 class Strand extends Model
 {
     protected $table = 'strands';
+
     protected $primaryKey = 'StrandID';
-    public $timestamps = false;
 
     protected $fillable = [
         'Strand_Name',
-        'description'
+        'description',
     ];
 
     public function students()
@@ -20,3 +20,4 @@ class Strand extends Model
         return $this->hasMany(students::class, 'Strand', 'Strand_Name');
     }
 }
+
