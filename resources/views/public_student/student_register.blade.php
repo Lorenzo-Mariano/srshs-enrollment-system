@@ -52,44 +52,44 @@
         <!-- Name Fields -->
         <div class="col-md-4">
           <label class="form-label">First Name</label>
-          <input type="text" name="FirstName" class="form-control capitalize-name" placeholder="Daniel" required>
+          <input type="text" name="FirstName" value="{{old('FirstName')}}" class="form-control capitalize-name" placeholder="Daniel" required>
         </div>
         <div class="col-md-4">
           <label class="form-label">Middle Name</label>
-          <input type="text" name="MiddleName" class="form-control capitalize-name" placeholder="Zabat">
+          <input type="text" name="MiddleName" value="{{old('MiddleName')}}" class="form-control capitalize-name" placeholder="Zabat">
         </div>
         <div class="col-md-4">
           <label class="form-label">Last Name</label>
-          <input type="text" name="LastName" class="form-control capitalize-name" placeholder="Moreno" required>
+          <input type="text" name="LastName" value="{{old('LastName')}}" class="form-control capitalize-name" placeholder="Moreno" required>
         </div>
 
         <!-- Personal Info -->
         <div class="col-md-4">
           <label class="form-label">Date of Birth</label>
-          <input type="date" name="DOB" class="form-control" required>
+          <input type="date" name="DOB" value="{{old('DOB')}}" class="form-control" required>
         </div>
         <div class="col-md-4">
           <label class="form-label">Gender</label>
           <select name="Gender" class="form-select" required>
             <option value="">Select...</option>
-            <option>Male</option>
-            <option>Female</option>
+            <option value="Male" {{ old('Gender') == 'Male' ? 'selected' : '' }}>Male</option>
+            <option value="Female" {{ old('Gender') == 'Female' ? 'selected' : '' }}>Female</option>
           </select>
         </div>
         <div class="col-md-4">
           <label class="form-label">Full Address</label>
-          <input type="text" name="Address" class="form-control" placeholder="Bongabon, Nueva Ecija" required>
+          <input type="text" name="Address" value="{{ old("Address") }}" class="form-control" placeholder="Bongabon, Nueva Ecija" required>
         </div>
 
         <!-- Contacts -->
         <div class="col-md-4">
           <label class="form-label">Student Contact No.</label>
-          <input type="text" name="ContactNo" id="ContactNo" class="form-control" placeholder="09XXXXXXXXX" required>
+          <input type="text" name="ContactNo" value="{{ old("ContactNo") }}" id="ContactNo" class="form-control" placeholder="09XXXXXXXXX" required>
           <div class="invalid-feedback" id="contactError"></div>
         </div>
         <div class="col-md-4">
           <label class="form-label">Email</label>
-          <input type="email" name="Email" id="Email" class="form-control" placeholder="name@phinmaed.com" required>
+          <input type="email" name="Email" value="{{ old("Email") }}"id="Email" class="form-control" placeholder="name@phinmaed.com" required>
           <div class="invalid-feedback" id="emailError"></div>
         </div>
         <div class="col-md-4">
@@ -102,28 +102,29 @@
           <label class="form-label">Strand</label>
           <select name="Strand" class="form-select" required>
             <option value="">Select...</option>
-            <option>Techpro Clusters</option>
-            <option>Academic Clusters</option>
+                @foreach(App\Models\Strand::all() as $strand)
+                  <option value="{{ $strand->StrandID }}" {{ old('Strand') == $strand->StrandID ? 'selected' : '' }}>{{ $strand->Strand_Name }}</option>
+                @endforeach
           </select>
         </div>
         <div class="col-md-4">
           <label class="form-label">Father Full Name</label>
-          <input type="text" name="FatherFullName" class="form-control capitalize-name" required>
+          <input type="text" name="FatherFullName" value="{{ old("FatherFullName") }}" class="form-control capitalize-name" required>
         </div>
         <div class="col-md-4">
           <label class="form-label">Father Contact No.</label>
-          <input type="text" name="FatherContactNo" class="form-control" placeholder="09XXXXXXXXX" 
-            maxlength="11" pattern="^09\d{9}$" 
+          <input type="text" name="FatherContactNo" value="{{ old("FatherContactNo") }}" class="form-control" placeholder="09XXXXXXXXX"
+            maxlength="11" pattern="^09\d{9}$"
             oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,11)" required>
         </div>
         <div class="col-md-4">
           <label class="form-label">Mother Full Name</label>
-          <input type="text" name="MotherFullName" class="form-control capitalize-name" required>
+          <input type="text" name="MotherFullName" value="{{ old("MotherFullName") }}" class="form-control capitalize-name" required>
         </div>
         <div class="col-md-4">
           <label class="form-label">Mother Contact No.</label>
-          <input type="text" name="MotherContactNo" class="form-control" placeholder="09XXXXXXXXX" 
-            maxlength="11" pattern="^09\d{9}$" 
+          <input type="text" name="MotherContactNo" value="{{ old("MotherContactNo") }}" class="form-control" placeholder="09XXXXXXXXX"
+            maxlength="11" pattern="^09\d{9}$"
             oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,11)" required>
         </div>
 

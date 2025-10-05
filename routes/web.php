@@ -99,6 +99,8 @@ require __DIR__.'/auth.php';
 // public new student and old student can access
 Route::get('/public_student/student_register', [PublicStudentRegistrationController::class, 'student_register'])->name('student_register.form');
 Route::post('/public_student/store', [PublicStudentRegistrationController::class, 'store'])->name('students_register.store');
+Route::post('/check-email', [PublicStudentRegistrationController::class, 'checkEmail'])
+    ->name('check.email');
 
 // public student payment form
 Route::get('/public_payment/create', [PublicPaymentController::class, 'public_create'])->name('students_payment.create');
