@@ -37,8 +37,8 @@
                                     <div class="container-fluid">
                                         <form class="d-flex justify-content-between align-items-center w-100" role="search" method="GET" action="{{ route('teachers.index') }}">
                                             <div class="d-flex">
-                                                <input class="form-control me-2 py-2" type="search" name="search" 
-                                                    placeholder="Search by Subject Name" aria-label="Search" 
+                                                <input class="form-control me-2 py-2" type="search" name="search"
+                                                    placeholder="Search by Subject Name" aria-label="Search"
                                                     value="{{ request('search') }}">
                                                 <button class="btn btn-outline-success py-2" type="submit">
                                                     <i class="fa-solid fa-magnifying-glass"></i>
@@ -56,14 +56,14 @@
                                 </div>
                             @endif
                         </div>
-                        
+
                         <div class="card-body">
                             @if(session('success'))
                                 <div class="alert alert-success">
                                     {{ session('success') }}
                                 </div>
                             @endif
-                            
+
                             <div class="table-responsive">
                                 <table class="table">
                                     <thead>
@@ -93,44 +93,44 @@
                                                 <td>{{ $teacher->Gender }}</td>
                                                 <td>{{ $teacher->Subject_Specialization }}</td>
 
-                                                
+
                                                 <td>
-                                                    <a href="{{ route('teachers.edit', $teacher->TeacherID) }}" 
+                                                    <a href="{{ route('teachers.edit', $teacher->TeacherID) }}"
                                                        class="btn btn-outline-primary btn-sm">
                                                         <i class="fa-solid fa-pen"></i> Edit
                                                     </a>
-                                                    <form action="{{ route('teachers.destroy', $teacher->TeacherID) }}" 
-                                                        method="POST" 
+                                                    <form action="{{ route('teachers.destroy', $teacher->TeacherID) }}"
+                                                        method="POST"
                                                         style="display:inline">
                                                       @csrf
                                                       @method('DELETE')
-                                                      <button type="button" class="btn btn-outline-danger btn-sm" 
+                                                      <button type="button" class="btn btn-outline-danger btn-sm"
                                                               onclick="showDeleteConfirmation({{ $teacher->TeacherID }})">
                                                               <i class="fa-regular fa-trash-can"></i> Delete
                                                       </button>
-                                                      
-                                                      <div class="toast position-fixed top-0 start-50 translate-middle-x" 
-                                                           style="z-index: 1000;" 
-                                                           id="deleteToast{{ $teacher->TeacherID }}" 
-                                                           role="alert" 
-                                                           aria-live="assertive" 
+
+                                                      <div class="toast position-fixed top-0 start-50 translate-middle-x"
+                                                           style="z-index: 1000;"
+                                                           id="deleteToast{{ $teacher->TeacherID }}"
+                                                           role="alert"
+                                                           aria-live="assertive"
                                                            aria-atomic="true">
                                                           <div class="toast-body">
-                                                              Are you sure you want to delete this Teachers Information?
+                                                              Are you sure you want to delete this Teacher?
                                                               <div class="mt-2 pt-2 border-top">
                                                                   <button type="submit" class="btn btn-danger btn-sm">Delete</button>
                                                                   <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="toast">Cancel</button>
                                                               </div>
                                                           </div>
                                                       </div>
-                                                      
+
                                                       <script>
                                                           function showDeleteConfirmation(id) {
                                                               const toast = new bootstrap.Toast(document.getElementById('deleteToast' + id));
                                                               toast.show();
                                                           }
                                                       </script>
-                                                      
+
                                                   </form>
                                                 </td>
                                             </tr>

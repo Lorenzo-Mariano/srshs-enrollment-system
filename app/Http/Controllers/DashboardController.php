@@ -2,18 +2,17 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Student;
-use App\Models\Teacher;
+use App\Models\Room;
 use App\Models\Section;
 use App\Models\Strand;
-use App\Models\Room;
-use App\Models\User;
-use App\Models\Subject;
+use App\Models\Student;
 use App\Models\StudentRegistration;
-use Illuminate\Http\Request;
+use App\Models\Subject;
+use App\Models\Teacher;
+use App\Models\User;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-
 
 class DashboardController extends Controller
 {
@@ -26,7 +25,7 @@ class DashboardController extends Controller
 
         // School year: June 1 → May 31 next year
         $syStart = Carbon::createFromDate($startYear, 6, 1)->startOfDay();
-        $syEnd   = Carbon::createFromDate($startYear + 1, 5, 31)->endOfDay();
+        $syEnd = Carbon::createFromDate($startYear + 1, 5, 31)->endOfDay();
 
         /** ---------------------------
          *  Strand Counts (filtered by school year)
@@ -38,67 +37,65 @@ class DashboardController extends Controller
             ->pluck('total', 'Strand_Name')
             ->toArray();
 
-        $stemCount  = $strandCounts['STEM']  ?? 0;
-        $abmCount   = $strandCounts['ABM']   ?? 0;
+        $stemCount = $strandCounts['STEM'] ?? 0;
+        $abmCount = $strandCounts['ABM'] ?? 0;
         $humssCount = $strandCounts['HUMSS'] ?? 0;
-        $tvlCount   = $strandCounts['TVL']   ?? 0;
-        $ictCount   = $strandCounts['ICT']   ?? 0;
+        $tvlCount = $strandCounts['TVL'] ?? 0;
+        $ictCount = $strandCounts['ICT'] ?? 0;
 
         // Grouped totals
         $totalAcademics = $stemCount + $abmCount + $humssCount;
-        $totalTechpro  = $tvlCount + $ictCount;
+        $totalTechpro = $tvlCount + $ictCount;
 
         /** ---------------------------
          *  Enrollment Request Status
          * -------------------------- */
-        $pendingCount  = StudentRegistration::where('current_status', 'Pending')
-                            ->whereBetween('application_date', [$syStart, $syEnd])
-                            ->count();
+        $pendingCount = StudentRegistration::where('current_status', 'Pending')
+            ->whereBetween('application_date', [$syStart, $syEnd])
+            ->count();
         $approvedCount = StudentRegistration::where('current_status', 'Approved')
-                            ->whereBetween('application_date', [$syStart, $syEnd])
-                            ->count();
+            ->whereBetween('application_date', [$syStart, $syEnd])
+            ->count();
         $rejectedCount = StudentRegistration::where('current_status', 'Rejected')
-                            ->whereBetween('application_date', [$syStart, $syEnd])
-                            ->count();
+            ->whereBetween('application_date', [$syStart, $syEnd])
+            ->count();
 
         /** ---------------------------
          *  Totals (filtered by school year)
          * -------------------------- */
         $totalStudents = Student::whereBetween('created_at', [$syStart, $syEnd])->count();
         $totalTeachers = Teacher::whereBetween('created_at', [$syStart, $syEnd])->count();
-        $totalSection  = Section::whereBetween('created_at', [$syStart, $syEnd])->count();
+        $totalSection = Section::whereBetween('created_at', [$syStart, $syEnd])->count();
         $totalSubjects = Subject::whereBetween('created_at', [$syStart, $syEnd])->count();
-        $totalRooms    = Room::whereBetween('created_at', [$syStart, $syEnd])->count();
-        $totalStrands  = Strand::whereBetween('created_at', [$syStart, $syEnd])->count();
-        $totalUsers    = User::whereBetween('created_at', [$syStart, $syEnd])->count();
-        $totalRequest  = StudentRegistration::whereBetween('application_date', [$syStart, $syEnd])->count();
-        $totalStrands  = Strand::whereBetween('created_at', [$syStart, $syEnd])->count();
-        $totalBoys     = Student::where('Gender', 'Male')
-                                 ->whereBetween('created_at', [$syStart, $syEnd])
-                                 ->count();
-        $totalGirls    = Student::where('Gender', 'Female')
-                                 ->whereBetween('created_at', [$syStart, $syEnd])
-                                 ->count();
+        $totalRooms = Room::whereBetween('created_at', [$syStart, $syEnd])->count();
+        $totalStrands = Strand::whereBetween('created_at', [$syStart, $syEnd])->count();
+        $totalUsers = User::whereBetween('created_at', [$syStart, $syEnd])->count();
+        $totalRequest = StudentRegistration::whereBetween('application_date', [$syStart, $syEnd])->count();
+        $totalStrands = Strand::whereBetween('created_at', [$syStart, $syEnd])->count();
+        $totalBoys = Student::where('Gender', 'Male')
+            ->whereBetween('created_at', [$syStart, $syEnd])
+            ->count();
+        $totalGirls = Student::where('Gender', 'Female')
+            ->whereBetween('created_at', [$syStart, $syEnd])
+            ->count();
 
         /** ---------------------------
          *  Enrollment Trend (Yearly/Monthly)
          * -------------------------- */
-                    $trendData = Student::select(
-                    DB::raw("YEAR(created_at) as year"),
-                    DB::raw("MONTH(created_at) as month"),
-                    DB::raw("COUNT(*) as total")
-                )
-                ->whereBetween('created_at', [$syStart, $syEnd])
-                ->groupBy('year', 'month')
-                ->orderBy('year')
-                ->orderBy('month')
-                ->get();
+        $trendData = Student::select(
+            DB::raw('YEAR(created_at) as year'),
+            DB::raw('MONTH(created_at) as month'),
+            DB::raw('COUNT(*) as total')
+        )->whereBetween('created_at', [$syStart, $syEnd])
+            ->groupBy('year', 'month')
+            ->orderBy('year')
+            ->orderBy('month')
+            ->get();
 
-            $enrollmentTrend = [];
-            foreach ($trendData as $row) {
-                $enrollmentTrend[$row->year][$row->month] = $row->total;
-            }
-
+        $enrollmentTrend = [];
+        foreach ($trendData as $row) {
+            $enrollmentTrend[$row->year][$row->month] = $row->total;
+        }
 
         /** ---------------------------
          *  Return View

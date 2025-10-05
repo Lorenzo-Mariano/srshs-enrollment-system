@@ -29,7 +29,6 @@ class Section extends Model
 
     public function students()
     {
-        return $this->hasMany(students::class, 'SectionID', 'SectionID')->with('registration');
+        return $this->hasMany(Student::class, 'SectionID', 'SectionID')->with('registration');
     }
 }
-

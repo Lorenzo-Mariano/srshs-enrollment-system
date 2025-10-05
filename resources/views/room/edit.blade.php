@@ -41,10 +41,10 @@
                             <h5 class="card-title">Update Student Information</h5>
                         </div>
                         <div class="card-body">
-                            <form action="{{ route('room.update', $room->RoomID) }}" method="POST">
+                            <form action="{{ route('rooms.update', $room->RoomID) }}" method="POST">
                                 @csrf
                                 @method('PUT')
-                                
+
 				                <div class="row">
                                 <div class="col-md-4 mb-3">
                                     <label class="form-label">Room Number</label>
@@ -70,7 +70,7 @@
                                     <label class="form-label">Strand</label>
                                     <select name="StrandID" class="form-control" required>
                                         @foreach($strands as $strand)
-                                            <option value="{{ $strand->StrandID }}" 
+                                            <option value="{{ $strand->StrandID }}"
                                                 {{ $room->StrandID == $strand->StrandID ? 'selected' : '' }}>
                                                 {{ $strand->Strand_Name }}
                                             </option>
@@ -100,7 +100,7 @@
                                 </div>
 				                <div class="col-12 mt-3">
                                 <button type="submit" class="btn btn-outline-success">Update Room</button>
-                                <a href="{{ route('room.index') }}" class="btn btn-outline-secondary">Cancel</a>
+                                <a href="{{ route('rooms.index') }}" class="btn btn-outline-secondary">Cancel</a>
 				                </div>
                             </form>
                         </div>
@@ -112,7 +112,7 @@
                 <i class="fa-regular fa-moon"></i>
                 <i class="fa-regular fa-sun"></i>
             </a>
-            
+
             <!-- Footer -->
             @include('layouts.footer')
             <!-- Footer -->

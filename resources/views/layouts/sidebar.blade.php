@@ -130,7 +130,7 @@
 
 <aside id="sidebar" class="js-sidebar">
     <div class="h-100 d-flex flex-column">
-        
+
         <!-- Logo -->
         <div class="sidebar-logo">
             <img src="{{ asset('images/logos/logos.png') }}" alt="SR" style="width: 200px; height: auto;">
@@ -142,27 +142,27 @@
 
             @if(auth()->user() && auth()->user()->role === 'Admin')
                 <li class="sidebar-item">
-                    <a href="{{ route('dashboard') }}" class="sidebar-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
+                    <a href="{{ route('admin.dashboard') }}" class="sidebar-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
                         <i class="fa fa-dashboard"></i> Dashboard
                     </a>
                 </li>
 
                 <!-- Students Dropdown -->
                 <li class="sidebar-item">
-                    <a class="sidebar-link d-flex justify-content-between align-items-center" 
-                       data-bs-toggle="collapse" href="#studentsMenu" role="button" 
+                    <a class="sidebar-link d-flex justify-content-between align-items-center"
+                       data-bs-toggle="collapse" href="#studentsMenu" role="button"
                        aria-expanded="false" aria-controls="studentsMenu">
                         <div><i class="far fa-smile"></i> <span>Students</span></div>
                     </a>
                     <ul class="collapse list-unstyled ps-4" id="studentsMenu">
                         <li>
-                            <a href="{{ route('students_registration.index') }}" 
+                            <a href="{{ route('students_registration.index') }}"
                                class="sidebar-link {{ request()->routeIs('students_registration.index') ? 'active' : '' }}">
                                Enrollment Requests
                             </a>
                         </li>
                         <li>
-                            <a href="{{ route('students.index') }}" 
+                            <a href="{{ route('students.index') }}"
                                class="sidebar-link {{ request()->routeIs('students.index') ? 'active' : '' }}">
                                Enrolled Students
                             </a>
@@ -170,33 +170,33 @@
                     </ul>
                 </li>
                 <li class="sidebar-item">
-                    <a href="{{ route('room.index') }}" class="sidebar-link {{ request()->routeIs('room.index') ? 'active' : '' }}">
+                    <a href="{{ route('rooms.index') }}" class="sidebar-link {{ request()->routeIs('rooms.index') ? 'active' : '' }}">
                         <i class="fas fa-door-open"></i> Room
                     </a>
                 </li>
                 <li class="sidebar-item">
-                    <a href="{{ route('strand.index') }}" class="sidebar-link {{ request()->routeIs('strand.index') ? 'active' : '' }}">
-                        <i class="fas fa-diagram-project"></i> Strand 
+                    <a href="{{ route('strands.index') }}" class="sidebar-link {{ request()->routeIs('strands.index') ? 'active' : '' }}">
+                        <i class="fas fa-diagram-project"></i> Strand
                     </a>
                 </li>
                 <li class="sidebar-item">
                     <a href="{{ route('schedule.index') }}" class="sidebar-link {{ request()->routeIs('schedule.index') ? 'active' : '' }}">
-                        <i class="fas fa-calendar-alt"></i> Schedule 
+                        <i class="fas fa-calendar-alt"></i> Schedule
                     </a>
                 </li>
                 <li class="sidebar-item">
                     <a href="{{ route('teachers.index') }}" class="sidebar-link {{ request()->routeIs('teachers.index') ? 'active' : '' }}">
-                        <i class="fa-solid fa-chalkboard-user"></i> Teachers 
+                        <i class="fa-solid fa-chalkboard-user"></i> Teachers
                     </a>
                 </li>
                 <li class="sidebar-item">
                     <a href="{{ route('sections.index') }}" class="sidebar-link {{ request()->routeIs('sections.index') ? 'active' : '' }}">
-                        <i class="fas fa-book-reader"></i> Section 
+                        <i class="fas fa-book-reader"></i> Section
                     </a>
                 </li>
                 <li class="sidebar-item">
                     <a href="{{ route('subjects.index') }}" class="sidebar-link {{ request()->routeIs('subjects.index') ? 'active' : '' }}">
-                        <i class="fas fa-book"></i> Subject 
+                        <i class="fas fa-book"></i> Subject
                     </a>
                 </li>
                 <li class="sidebar-item">
@@ -251,7 +251,7 @@
                     </a>
                 </li>
 
-            @elseif(auth()->user() && auth()->user()->role === 'Students')
+            @elseif(auth('students')->check())
                 <li class="sidebar-item">
                     <a href="{{ route('student.dashboard') }}" class="sidebar-link {{ request()->routeIs('student.dashboard') ? 'active' : '' }}">
                         <i class="fa-solid fa-home"></i>

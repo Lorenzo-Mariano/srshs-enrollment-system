@@ -2,9 +2,9 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
-use App\Models\Subject;
 use App\Models\Strand;
+use App\Models\Subject;
+use Illuminate\Database\Seeder;
 
 class SubjectSeeder extends Seeder
 {
@@ -13,6 +13,7 @@ class SubjectSeeder extends Seeder
         // Check if strands exist
         if (Strand::count() == 0) {
             $this->command->info('Please seed strands first!');
+
             return;
         }
 
@@ -26,7 +27,7 @@ class SubjectSeeder extends Seeder
                     'Semester' => '1st Semester',  // ✅ must match ENUM
                     'School_Year' => '2025-2026',
                     'Grade_Level' => 'Grade 11',
-                    'description' => 'Basic English Communication Skills'
+                    'description' => 'Basic English Communication Skills',
                 ],
                 [
                     'name' => 'Mathematics',
@@ -34,7 +35,7 @@ class SubjectSeeder extends Seeder
                     'Semester' => '1st Semester',
                     'School_Year' => '2025-2026',
                     'Grade_Level' => 'Grade 11',
-                    'description' => 'General Mathematics'
+                    'description' => 'General Mathematics',
                 ],
                 [
                     'name' => 'Science',
@@ -42,7 +43,7 @@ class SubjectSeeder extends Seeder
                     'Semester' => '2nd Semester',
                     'School_Year' => '2025-2026',
                     'Grade_Level' => 'Grade 11',
-                    'description' => 'Earth and Life Science'
+                    'description' => 'Earth and Life Science',
                 ],
 
                 [
@@ -51,7 +52,7 @@ class SubjectSeeder extends Seeder
                     'Semester' => '1st Semester',
                     'School_Year' => '2025-2026',
                     'Grade_Level' => 'Grade 12',
-                    'description' => 'Basic English Communication Skills'
+                    'description' => 'Basic English Communication Skills',
                 ],
                 [
                     'name' => 'Mathematics 2',
@@ -59,16 +60,16 @@ class SubjectSeeder extends Seeder
                     'Semester' => '1st Semester',
                     'School_Year' => '2025-2026',
                     'Grade_Level' => 'Grade 12',
-                    'description' => 'General Mathematics'
+                    'description' => 'General Mathematics',
                 ],
                 [
                     'name' => 'Science 2',
                     'StrandID' => $strand->StrandID,
-                    'Semester' => '1nd Semester',
+                    'Semester' => '1st Semester',
                     'School_Year' => '2025-2026',
                     'Grade_Level' => 'Grade 12',
-                    'description' => 'Earth and Life Science'
-                ]
+                    'description' => 'Earth and Life Science',
+                ],
             ];
 
             foreach ($subjects as $subject) {

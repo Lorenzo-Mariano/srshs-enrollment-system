@@ -51,7 +51,7 @@
                                         <label class="form-label">Room</label>
                                         <select name="RoomID" class="form-control" required>
                                             @foreach($rooms as $room)
-                                                <option value="{{ $room->RoomID }}" 
+                                                <option value="{{ $room->RoomID }}"
                                                     {{ $schedule->RoomID == $room->RoomID ? 'selected' : '' }}>
                                                     {{ $room->Room_Number }}
                                                 </option>
@@ -62,7 +62,7 @@
                                         <label class="form-label">Teacher</label>
                                         <select name="TeacherID" class="form-control" required>
                                             @foreach($teachers as $teacher)
-                                                <option value="{{ $teacher->TeacherID }}" 
+                                                <option value="{{ $teacher->TeacherID }}"
                                                     {{ $schedule->TeacherID == $teacher->TeacherID ? 'selected' : '' }}>
                                                     {{ $teacher->FirstName }} {{ $teacher->LastName }}
                                                 </option>
@@ -73,7 +73,7 @@
                                         <label class="form-label">Subject</label>
                                         <select name="SubjectID" class="form-control" required>
                                             @foreach($subjects as $subject)
-                                                <option value="{{ $subject->SubjectID }}" 
+                                                <option value="{{ $subject->SubjectID }}"
                                                     {{ $schedule->SubjectID == $subject->SubjectID ? 'selected' : '' }}>
                                                     {{ $subject->name }}
                                                 </option>
@@ -102,7 +102,7 @@
                                         <label class="form-label">Section</label>
                                         <select name="SectionID" class="form-control" required>
                                             @foreach($sections as $section)
-                                                <option value="{{ $section->SectionID }}" 
+                                                <option value="{{ $section->SectionID }}"
                                                     {{ $schedule->SectionID == $section->SectionID ? 'selected' : '' }}>
                                                     {{ $section->Section_Name }}
                                                 </option>
@@ -124,7 +124,7 @@
                 <i class="fa-regular fa-moon"></i>
                 <i class="fa-regular fa-sun"></i>
             </a>
-            
+
             <!-- Footer -->
             @include('layouts.footer')
             <!-- Footer -->

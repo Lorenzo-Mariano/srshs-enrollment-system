@@ -17,16 +17,39 @@
             <!-- User dropdown -->
             <div class="dropdown">
                 <button class="btn btn-user d-flex align-items-center gap-2" data-bs-toggle="dropdown" aria-expanded="false">
-                    <img
-                        src="{{ Auth::user()->profile_photo_url ?? 'https://ui-avatars.com/api/?name='.urlencode(Auth::user()->name).'&background=09776a&color=ffffff' }}"
-                        alt="Avatar" class="avatar-sm rounded-circle">
-                    <span class="small d-none d-sm-inline">{{ Auth::user()->name }}</span>
+                    @if(auth('students')->check())
+                        <img
+                            src="{{ 'https://ui-avatars.com/api/?name='.urlencode(auth('students')->user()->registration->FirstName.' '.auth('students')->user()->registration->LastName).'&background=09776a&color=ffffff' }}"
+                            alt="Avatar" class="avatar-sm rounded-circle"
+                        >
+                        <span class="small d-none d-sm-inline">{{ auth('students')->user()->registration->FirstName }} {{ auth('students')->user()->registration->LastName }}</span>
+                    @elseif(auth('teachers')->check())
+                        <img
+                            src="{{ 'https://ui-avatars.com/api/?name='.urlencode(auth('teachers')->user()->FirstName.' '.auth('teachers')->user()->LastName).'&background=09776a&color=ffffff' }}"
+                            alt="Avatar" class="avatar-sm rounded-circle"
+                        >
+                        <span class="small d-none d-sm-inline">{{ auth('teachers')->user()->FirstName }} {{ auth('teachers')->user()->LastName }}</span>
+                    @elseif(Auth::check())
+                        <img
+                            src="{{ Auth::user()->profile_photo_url ?? 'https://ui-avatars.com/api/?name='.urlencode(Auth::user()->name).'&background=09776a&color=ffffff' }}"
+                            alt="Avatar" class="avatar-sm rounded-circle"
+                        >
+                        <span class="small d-none d-sm-inline">{{ Auth::user()->name }}</span>
+                    @endif
                     <i class="fa-solid fa-chevron-down small text-muted d-none d-sm-inline"></i>
                 </button>
                 <ul class="dropdown-menu dropdown-menu-end shadow-sm">
                     <li class="dropdown-header">
                         <div class="text-muted xsmall">Signed in as</div>
-                        <div class="fw-semibold">{{ Auth::user()->role }}</div>
+                        <div class="fw-semibold">
+                            @if(auth('students')->check())
+                                Student
+                            @elseif(auth('teachers')->check())
+                                Teacher
+                            @elseif(Auth::check())
+                                {{ Auth::user()->role }}
+                            @endif
+                        </div>
                     </li>
                     <li>
                         <a class="dropdown-item" href="#"><i class="fa-regular fa-user me-2 text-muted"></i> Profile</a>

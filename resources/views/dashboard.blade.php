@@ -227,7 +227,7 @@
                 <div class="page-header mb-4">
                     <h3 class="fw-bold">Admin Dashboard</h3>
 
-                    <form method="GET" action="{{ route('dashboard') }}" class="header-controls">
+                    <form method="GET" action="{{ route('admin.dashboard') }}" class="header-controls">
                         <label for="start_year" class="fw-semibold">School Year</label>
                         <select id="start_year"
                                 name="start_year"
