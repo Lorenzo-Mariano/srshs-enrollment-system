@@ -2,10 +2,11 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration {
+return new class extends Migration
+{
     public function up()
     {
         Schema::create('student_registration', function (Blueprint $table) {
@@ -18,7 +19,7 @@ return new class extends Migration {
             $table->text('Address');
             $table->string('ContactNo', 15);
             $table->string('Email', 100)->unique();
-            $table->enum('Strand', ['TECHPRO CLUSTERS', 'ACADEMIC CLUSTERS']);
+            $table->foreignId('Strand')->constrained('strands', 'StrandID');
             $table->string('GradeLevel'); // Added GradeLevel
             $table->string('Form138')->nullable(); // Optional Form138
             $table->string('PSA')->nullable();
@@ -31,7 +32,7 @@ return new class extends Migration {
             $table->timestamp('approved_date')->nullable();
             $table->timestamp('rejected_date')->nullable();
             $table->enum('current_status', ['Pending', 'Approved', 'Rejected'])
-                  ->default('Pending');
+                ->default('Pending');
             $table->timestamp('created_at')->useCurrent();
             $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();
 

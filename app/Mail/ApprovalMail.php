@@ -16,12 +16,15 @@ class ApprovalMail extends Mailable
 
     public $registration;
 
+    public $password;
+
     /**
      * Create a new message instance.
      */
-    public function __construct(StudentRegistration $registration)
+    public function __construct(StudentRegistration $registration, string $password)
     {
         $this->registration = $registration;
+        $this->password = $password;
     }
 
     /**
@@ -45,6 +48,7 @@ class ApprovalMail extends Mailable
             with: [
                 'studentName' => $this->registration->FirstName,
                 'registration' => $this->registration,
+                'password' => $this->password,
                 'missing' => $this->registration->missing ?? [],  // always an array
             ]
         );

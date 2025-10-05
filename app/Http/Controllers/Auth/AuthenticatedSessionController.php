@@ -31,8 +31,18 @@ class AuthenticatedSessionController extends Controller
         if (Auth::guard('web')->attempt($request->only('email', 'password'))) {
             $request->session()->regenerate();
 
-            return redirect('/admin/dashboard')
-                ->with('status', 'Login successful! Welcome back.');
+            // during beta testing, users are able to access the admin's dashboard
+            // by resetting the password, then logging in. This happened cuz older
+            // version made a User record instead of a Student record. The latter is
+            // something I implemented but was not merged to the code that got
+            // deployed. Because the students are stored in the users table, this
+            // triggers, not the if clause below.
+            // Solution: make sure that we update the password in the right table ig
+
+            if (Auth::user()->role == 'Admin') {
+                return redirect('/admin/dashboard')
+                    ->with('status', 'Login successful! Welcome back.');
+            }
         }
 
         if (Auth::guard('students')->attempt($request->only('email', 'password'))) {

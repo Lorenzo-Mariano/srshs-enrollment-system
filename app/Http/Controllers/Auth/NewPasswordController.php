@@ -36,12 +36,10 @@ class NewPasswordController extends Controller
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
 
-        // Here we will attempt to reset the user's password. If it is successful we
-        // will update the password on an actual user model and persist it to the
-        // database. Otherwise we will parse the error and return the response.
-        $status = Password::reset(
+        // Try to reset password for users first
+        $status = Password::broker('users')->reset(
             $request->only('email', 'password', 'password_confirmation', 'token'),
-            function (User $user) use ($request) {
+            function ($user) use ($request) {
                 $user->forceFill([
                     'password' => Hash::make($request->password),
                     'remember_token' => Str::random(60),
@@ -50,6 +48,21 @@ class NewPasswordController extends Controller
                 event(new PasswordReset($user));
             }
         );
+
+        // If user not found, try students
+        if ($status === Password::INVALID_USER) {
+            $status = Password::broker('students')->reset(
+                $request->only('email', 'password', 'password_confirmation', 'token'),
+                function ($student) use ($request) {
+                    $student->forceFill([
+                        'password' => Hash::make($request->password),
+                        'remember_token' => Str::random(60),
+                    ])->save();
+
+                    event(new PasswordReset($student));
+                }
+            );
+        }
 
         // If the password was successfully reset, we will redirect the user back to
         // the application's home authenticated view. If there is an error we can

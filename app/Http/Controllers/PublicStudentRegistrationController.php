@@ -61,7 +61,7 @@ class PublicStudentRegistrationController extends Controller
                 'Email' => 'required|string|email|max:100|unique:student_registration,Email',
 
                 // Academic
-                'Strand' => 'required|string|in:Techpro Clusters,Academic Clusters',
+                'Strand' => 'required|integer|exists:strands,StrandID', // strands table, see StrandID
                 'GradeLevel' => 'required|string|in:Grade 11,Grade 12',
 
                 // Parents

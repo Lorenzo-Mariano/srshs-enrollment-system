@@ -44,7 +44,7 @@
                             <form method="POST" action="{{ route('students_registration.update', $registration->RegistrationID) }}" enctype="multipart/form-data" class="row g-3">
                                 @csrf
                                 @method('PUT')
-                                
+
                                 <div class="col-md-4">
                                     <label class="form-label">First Name</label>
                                     <input type="text" name="FirstName" value="{{ $registration->FirstName }}" class="form-control" required>
@@ -104,19 +104,19 @@
                                         <p>No file uploaded</p>
                                     @endif
                                 </div>
-                                
+
                                 <div class="col-md-4">
                                     <label class="form-label">Upload New Form 138</label>
                                     <input type="file" name="Form138" class="form-control" accept=".pdf,.jpg,.png,.jpeg">
                                 </div>
-                                
+
 
                                 <div class="col-md-4">
                                     <label class="form-label">Strand</label>
                                     <select name="Strand" class="form-control" required>
-                                        <option value="STEM" {{ $registration->Strand == 'STEM' ? 'selected' : '' }}>STEM</option>
-                                        <option value="ABM" {{ $registration->Strand == 'ABM' ? 'selected' : '' }}>ABM</option>
-                                        <option value="HUMSS" {{ $registration->Strand == 'HUMSS' ? 'selected' : '' }}>HUMSS</option>
+                                        @foreach(App\Models\Strand::all() as $strand)
+                                            <option value="{{ $strand->StrandID }}" {{ $registration->Strand == $strand->StrandID ? 'selected' : '' }}>{{ $strand->Strand_Name }}</option>
+                                        @endforeach
                                     </select>
                                 </div>
 
@@ -149,7 +149,7 @@
                                     </select>
                                 </div>
 
-                               
+
                                 <div class="col-md-4">
                                     <label class="form-label">Application Date</label>
                                     <input type="text" class="form-control" value="{{ $registration->application_date }}" readonly>
@@ -174,7 +174,7 @@
                 <i class="fa-regular fa-moon"></i>
                 <i class="fa-regular fa-sun"></i>
             </a>
-            
+
             <!-- Footer -->
             @include('layouts.footer')
             <!-- Footer -->

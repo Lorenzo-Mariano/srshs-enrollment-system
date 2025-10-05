@@ -2,10 +2,15 @@
 
 namespace App\Models;
 
+use Illuminate\Auth\Passwords\CanResetPassword as CanResetPasswordTrait;
+use Illuminate\Contracts\Auth\CanResetPassword;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
 
-class Student extends Authenticatable
+class Student extends Authenticatable implements CanResetPassword
 {
+    use CanResetPasswordTrait, Notifiable;
+
     protected $table = 'students';
 
     protected $primaryKey = 'StudentID';
@@ -45,5 +50,15 @@ class Student extends Authenticatable
     public function room()
     {
         return $this->belongsTo(Room::class, 'RoomID', 'RoomID');
+    }
+
+    public function getEmailForPasswordReset()
+    {
+        return $this->Email;
+    }
+
+    public function routeNotificationForMail()
+    {
+        return $this->Email;
     }
 }

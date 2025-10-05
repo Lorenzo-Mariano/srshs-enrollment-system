@@ -17,7 +17,6 @@ class Strand extends Model
 
     public function students()
     {
-        return $this->hasMany(students::class, 'Strand', 'Strand_Name');
+        return $this->hasMany(Student::class, 'Strand', 'Strand_Name');
     }
 }
-

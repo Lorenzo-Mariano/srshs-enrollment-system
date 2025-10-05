@@ -52,9 +52,13 @@ class StudentRegistration extends Model
         return null;
     }
 
+    public function chosen_strand()
+    {
+        return $this->belongsTo(Strand::class, 'Strand', 'StrandID');
+    }
+
     public function public_registration()
     {
         return $this->belongsTo(StudentRegistration::class, 'RegistrationID');
     }
 }
-
