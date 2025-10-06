@@ -80,6 +80,9 @@ class StudentController extends Controller
 
     public function update(Request $request, $id)
     {
+        Log::info('Updating student thingy');
+        Log::info($request);
+
         $student = Student::findOrFail($id);
 
         $validated = $request->validate([
@@ -96,7 +99,7 @@ class StudentController extends Controller
             'StrandID' => 'required|exists:strands,StrandID',
             'GradeLevel' => 'required|in:Grade 11,Grade 12',
             'SectionID' => 'required|exists:sections,SectionID',
-            'Password' => 'nullable|string|min:8|confirmed',
+            // 'Password' => 'nullable|string|min:8|confirmed',
         ]);
 
         if (! empty($validated['Password'])) {

@@ -44,10 +44,12 @@
                             <form method="POST" action="{{ route('students.update', $students->StudentID) }}" enctype="multipart/form-data" class="row g-3">
                                 @csrf
                                 @method('PUT')
-                                
+
+                                <input type="hidden" name="RegistrationID" value="{{$students->registration->RegistrationID}}">
+
                                 <div class="col-md-4 mb-3">
                                     <label class="form-label">Student Name</label>
-                                    <input type="text" name="RegistrationID" value="{{ $students->registration->RegistrationID }} {{ $students->registration->FirstName }} {{ $students->registration->LastName }}" class="form-control" required>
+                                    <input type="text" name="StudentName" value="{{ $students->registration->FirstName }} {{ $students->registration->LastName }}" class="form-control" required>
                                 </div>
 
                                 <div class="col-md-4 mb-3">
@@ -73,10 +75,10 @@
                                     <label class="form-label">Contact Number</label>
                                     <input type="text" name="ContactNo" value="{{ $students->ContactNo }}" class="form-control" required>
                                 </div>
-                                
+
                                 <div class="col-md-4 mb-3">
                                     <label class="form-label">Email</label>
-                                    <input type="email" name="email" class="form-control" value="{{ old('email', $students->Email) }}" required>
+                                    <input type="email" name="Email" class="form-control" value="{{ old('Email', $students->Email) }}" required>
                                 </div>
 
                                 <div class="col-md-4 mb-3">
@@ -100,11 +102,21 @@
 
                                 <div class="col-md-4 mb-3">
                                     <label class="form-label">Section</label>
-                                    <input type="text" class="form-control" value="{{ $students->Section->Section_Name }}" name="SectionID" required>
+                                    <select name="SectionID" class="form-control" required>
+                                        <option value="">-- Select Section --</option>
+                                        @foreach($sections->where('StrandID', $students->StrandID) as $section)
+                                            <option value="{{ $section->SectionID }}" {{ ($students->SectionID == $section->SectionID) ? 'selected' : '' }}>
+                                                {{ $section->Section_Name }}
+                                            </option>
+                                        @endforeach
+                                        @if($sections->where('StrandID', $students->StrandID)->count() == 0)
+                                            <option value="" disabled>No sections available for this strand</option>
+                                        @endif
+                                    </select>
                                 </div>
 
                                 <div class="col-12 mt-3">
-                                    <button type="submit" class="btn btn-outline-success">Update Subject</button>
+                                    <button type="submit" class="btn btn-outline-success">Update Student</button>
                                     <a href="{{ route('students.index') }}" class="btn btn-outline-secondary">Cancel</a>
                                 </div>
                             </form>
@@ -117,7 +129,7 @@
                 <i class="fa-regular fa-moon"></i>
                 <i class="fa-regular fa-sun"></i>
             </a>
-            
+
             <!-- Footer -->
             @include('layouts.footer')
             <!-- Footer -->

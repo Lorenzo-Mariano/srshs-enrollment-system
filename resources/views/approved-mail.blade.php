@@ -20,7 +20,7 @@
         <ul style="list-style-type:disc; padding-left:20px; color:#555555; line-height:1.6;">
             <li><strong>Registration ID:</strong> {{ $registration->RegistrationID }}</li>
             <li><strong>Name:</strong> {{ $registration->FirstName }} {{ $registration->MiddleName }} {{ $registration->LastName }}</li>
-            <li><strong>Strand:</strong> {{ $registration->Strand }}</li>
+            <li><strong>Strand:</strong> {{ $registration->chosen_strand->Strand_Name }}</li>
             <li><strong>Grade Level:</strong> {{ $registration->GradeLevel }}</li>
         </ul>
 

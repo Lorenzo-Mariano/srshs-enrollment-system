@@ -29,7 +29,7 @@
                         <h4>Students List</h4>
                     </div>
                     <div class="row">
-                    </div>       
+                    </div>
                     <!-- Table Element -->
                     <div class="card border-0">
                         <div class="card-header">
@@ -40,8 +40,8 @@
                                     <div class="container-fluid">
                                         <form class="d-flex justify-content-between align-items-center w-100" role="search" method="GET" action="{{ route('students.index') }}">
                     <div class="d-flex">
-                        <input class="form-control me-2" type="search" name="search" 
-                             placeholder="Search by Student ID" aria-label="Search" 
+                        <input class="form-control me-2" type="search" name="search"
+                             placeholder="Search by Student ID" aria-label="Search"
                              value="{{ request('search') }}">
                         <button class="btn btn-outline-success" type="submit">
                              <i class="fa-solid fa-magnifying-glass"></i>
@@ -80,29 +80,29 @@
                                             <tr>
                                                 <td>{{ $student->StudentID }}</td>
                                                 <td>
-                                                    {{ $student->registration->FirstName }} 
-                                                    {{ $student->registration->MiddleName }} 
+                                                    {{ $student->registration->FirstName }}
+                                                    {{ $student->registration->MiddleName }}
                                                     {{ $student->registration->LastName }}
                                                 </td>
                                                 <td>{{ $student->ContactNo }}</td>
                                                 <td>{{ $student->GradeLevel }}</td>
                                                 <td>{{ $student->strand->Strand_Name }}</td>
-                                                <td>{{ $student->section->Section_Name }}</td>
+                                                <td>{{ $student->section ? $student->section->Section_Name : 'None' }}</td>
                                                 <td>
-                                                    <button type="button" class="btn btn-info btn-sm" data-bs-toggle="modal" 
+                                                    <button type="button" class="btn btn-info btn-sm" data-bs-toggle="modal"
                                                             data-bs-target="#detailsModal{{ $student->StudentID }}">
                                                         <i class="fa-solid fa-eye"></i> View Details
                                                     </button>
                                                 </td>
                                                 <td>
-                                                    <a href="{{ route('students.edit', $student->StudentID) }}" 
+                                                    <a href="{{ route('students.edit', $student->StudentID) }}"
                                                        class="btn btn-outline-primary btn-sm">
                                                         <i class="fa-solid fa-edit"></i> Edit
                                                     </a>
-                                                    
-                                                    <form action="{{ route('students.destroy', $student->StudentID) }}" 
-                                                    method="POST" 
-                                                    style="display:inline;" 
+
+                                                    <form action="{{ route('students.destroy', $student->StudentID) }}"
+                                                    method="POST"
+                                                    style="display:inline;"
                                                     onsubmit="return confirm('Are you sure you want to delete this student?');">
                                                     @csrf
                                     @method('DELETE')
@@ -114,7 +114,7 @@
                                             </tr>
 
                                             <!-- Details Modal -->
-                                            <div class="modal fade" id="detailsModal{{ $student->StudentID }}" tabindex="-1" 
+                                            <div class="modal fade" id="detailsModal{{ $student->StudentID }}" tabindex="-1"
                                                  aria-labelledby="detailsModalLabel{{ $student->StudentID }}" aria-hidden="true">
                                                 <div class="modal-dialog modal-lg">
                                                     <div class="modal-content">
@@ -129,8 +129,8 @@
                                                                 <div class="col-md-6">
                                                                     <h6>Personal Information</h6>
                                                                     <p><strong>Student ID:</strong> {{ $student->StudentID }}</p>
-                                                                    <p><strong>Full Name:</strong> {{ $student->registration->FirstName }} 
-                                                                        {{ $student->registration->MiddleName }} 
+                                                                    <p><strong>Full Name:</strong> {{ $student->registration->FirstName }}
+                                                                        {{ $student->registration->MiddleName }}
                                                                         {{ $student->registration->LastName }}</p>
                                                                     <p><strong>Date of Birth:</strong> {{ $student->DOB }}</p>
                                                                     <p><strong>Gender:</strong> {{ $student->Gender }}</p>
@@ -142,7 +142,7 @@
                                                                     <h6>Academic Information</h6>
                                                                     <p><strong>Grade Level:</strong> {{ $student->GradeLevel }}</p>
                                                                     <p><strong>Strand:</strong> {{ $student->strand->Strand_Name }}</p>
-                                                                    <p><strong>Section:</strong> {{ $student->section->Section_Name }}</p>
+                                                                    <p><strong>Section:</strong> {{ $student->section ? $student->section->Section_Name : 'None' }}</p>
                                                                 </div>
                                                             </div>
                                                         </div>
