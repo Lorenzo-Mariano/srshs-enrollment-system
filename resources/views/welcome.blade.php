@@ -195,12 +195,20 @@ main section h2 {
   </a>
   <div class="hamburger" onclick="toggleMenu()"><span></span><span></span><span></span></div>
   <div class="navbar-links" id="navbarMenu">
-    @if(Auth::check())
-      <a href="{{ route('logout') }}" onclick="event.preventDefault();document.getElementById('logout-form').submit();">Log Out</a>
-      <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display:none;">@csrf</form>
+    @if(Auth::check() || Auth::guard('students')->check())
+      @if(Auth::check())
+        <a href="/admin/dashboard">Admin Dashboard</a>
+      @elseif(Auth::guard('students')->check())
+        <a href="/student/dashboard">Student Dashboard</a>
+      @endif
+      <a href="/logout" onclick="event.preventDefault();document.getElementById('logout-form').submit();">Log Out</a>
+      <form id="logout-form" action="/logout" method="POST" style="display:none;">
+        @csrf
+        <input type="hidden" name="guard" value="{{ Auth::check() ? 'web' : 'students' }}">
+      </form>
     @else
-      <a href="{{ route('login') }}">Log In</a>
-      <a href="{{ route('student_register.form') }}">Enroll Now</a>
+      <a href="/login">Log In</a>
+      <a href="/public_student/student_register">Enroll Now</a>
     @endif
   </div>
 </nav>
