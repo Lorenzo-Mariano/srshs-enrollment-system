@@ -13,14 +13,13 @@ return new class extends Migration
             $table->string('Room_Number')->unique();
             $table->string('Building')->nullable();
             $table->string('Floor')->nullable();
-            $table->enum('Room_Type', ['Classroom', 'Laboratory', 'Faculty Room', 'Other']);
+            $table->enum('Room_Type', ['Classroom', 'Computer Lab', 'Agri Lab', 'Workshop', 'Kitchen Lab', 'Faculty Room', 'Other']);
             $table->foreignId('StrandID');
             $table->enum('Grade_Level', ['Grade 11', 'Grade 12']);
             $table->integer('Capacity')->nullable();
             $table->boolean('is_available')->default(true);
             $table->timestamp('created_at')->useCurrent();
             $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();
-
 
             $table->foreign('StrandID')->references('StrandID')->on('strands');
         });

@@ -2,9 +2,9 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
 use App\Models\Room;
 use App\Models\Strand;
+use Illuminate\Database\Seeder;
 
 class RoomSeeder extends Seeder
 {
@@ -13,6 +13,9 @@ class RoomSeeder extends Seeder
      */
     public function run(): void
     {
+        $academicCluster = Strand::where('Strand_Name', 'Academic Clusters')->first();
+        $techproCluster = Strand::where('Strand_Name', 'Techpro Clusters')->first();
+
         // Academic cluster (seed first)
         $academicRooms = [
             [
@@ -20,80 +23,80 @@ class RoomSeeder extends Seeder
                 'Building' => 'Basic ED Building',
                 'Floor' => '1st Floor',
                 'Room_Type' => 'Classroom',
-                'Strand_Name' => 'STEM',
+                'StrandID' => $academicCluster->StrandID,
                 'Grade_Level' => 'Grade 11',
                 'Capacity' => 40,
-                'is_available' => true
+                'is_available' => true,
             ],
             [
                 'Room_Number' => 'A102',
                 'Building' => 'Basic ED Building',
                 'Floor' => '1st Floor',
                 'Room_Type' => 'Classroom',
-                'Strand_Name' => 'STEM',
+                'StrandID' => $academicCluster->StrandID,
                 'Grade_Level' => 'Grade 12',
                 'Capacity' => 40,
-                'is_available' => true
+                'is_available' => true,
             ],
             [
                 'Room_Number' => 'B201',
                 'Building' => 'Basic ED Building',
                 'Floor' => '2nd Floor',
                 'Room_Type' => 'Classroom',
-                'Strand_Name' => 'ABM',
+                'StrandID' => $academicCluster->StrandID,
                 'Grade_Level' => 'Grade 11',
                 'Capacity' => 40,
-                'is_available' => true
+                'is_available' => true,
             ],
             [
                 'Room_Number' => 'B202',
                 'Building' => 'Basic ED Building',
                 'Floor' => '2nd Floor',
                 'Room_Type' => 'Classroom',
-                'Strand_Name' => 'ABM',
+                'StrandID' => $academicCluster->StrandID,
                 'Grade_Level' => 'Grade 12',
                 'Capacity' => 40,
-                'is_available' => true
+                'is_available' => true,
             ],
             [
                 'Room_Number' => 'C301',
                 'Building' => 'Basic ED Building',
                 'Floor' => '3rd Floor',
                 'Room_Type' => 'Classroom',
-                'Strand_Name' => 'HUMSS',
+                'StrandID' => $academicCluster->StrandID,
                 'Grade_Level' => 'Grade 11',
                 'Capacity' => 40,
-                'is_available' => true
+                'is_available' => true,
             ],
             [
                 'Room_Number' => 'C302',
                 'Building' => 'Basic ED Building',
                 'Floor' => '3rd Floor',
                 'Room_Type' => 'Classroom',
-                'Strand_Name' => 'HUMSS',
+                'StrandID' => $academicCluster->StrandID,
                 'Grade_Level' => 'Grade 12',
                 'Capacity' => 40,
-                'is_available' => true
+                'is_available' => true,
             ],
             [
                 'Room_Number' => 'D401',
                 'Building' => 'Basic ED Building',
                 'Floor' => '4th Floor',
                 'Room_Type' => 'Classroom',
-                'Strand_Name' => 'GAS',
+                'StrandID' => $academicCluster->StrandID,
                 'Grade_Level' => 'Grade 11',
                 'Capacity' => 40,
-                'is_available' => true
+                'is_available' => true,
             ],
             [
                 'Room_Number' => 'D402',
                 'Building' => 'Basic ED Building',
                 'Floor' => '4th Floor',
                 'Room_Type' => 'Classroom',
-                'Strand_Name' => 'GAS',
+                'StrandID' => $academicCluster->StrandID,
                 'Grade_Level' => 'Grade 12',
                 'Capacity' => 40,
-                'is_available' => true
+                'is_available' => true,
             ],
         ];
 
@@ -104,81 +107,73 @@ class RoomSeeder extends Seeder
                 'Building' => 'Tech-Voc Building',
                 'Floor' => '1st Floor',
                 'Room_Type' => 'Computer Lab',
-                'Strand_Name' => 'ICT',
+                'StrandID' => $techproCluster->StrandID,
                 'Grade_Level' => 'Grade 11',
                 'Capacity' => 35,
-                'is_available' => true
+                'is_available' => true,
             ],
             [
                 'Room_Number' => 'T402',
                 'Building' => 'Tech-Voc Building',
                 'Floor' => '1st Floor',
                 'Room_Type' => 'Computer Lab',
-                'Strand_Name' => 'ICT',
+                'StrandID' => $techproCluster->StrandID,
                 'Grade_Level' => 'Grade 12',
                 'Capacity' => 35,
-                'is_available' => true
+                'is_available' => true,
             ],
             [
                 'Room_Number' => 'W501',
                 'Building' => 'Tech-Voc Building',
                 'Floor' => '2nd Floor',
                 'Room_Type' => 'Workshop',
-                'Strand_Name' => 'IA',
+                'StrandID' => $techproCluster->StrandID,
                 'Grade_Level' => 'Grade 11',
                 'Capacity' => 30,
-                'is_available' => true
+                'is_available' => true,
             ],
             [
                 'Room_Number' => 'W502',
                 'Building' => 'Tech-Voc Building',
                 'Floor' => '2nd Floor',
                 'Room_Type' => 'Workshop',
-                'Strand_Name' => 'IA',
+                'StrandID' => $techproCluster->StrandID,
                 'Grade_Level' => 'Grade 12',
                 'Capacity' => 30,
-                'is_available' => true
+                'is_available' => true,
             ],
             [
                 'Room_Number' => 'H601',
                 'Building' => 'Tech-Voc Building',
                 'Floor' => '3rd Floor',
                 'Room_Type' => 'Kitchen Lab',
-                'Strand_Name' => 'HE',
+                'StrandID' => $techproCluster->StrandID,
                 'Grade_Level' => 'Grade 11',
                 'Capacity' => 25,
-                'is_available' => true
+                'is_available' => true,
             ],
             [
                 'Room_Number' => 'A701',
                 'Building' => 'Agri Building',
                 'Floor' => 'Ground Floor',
                 'Room_Type' => 'Agri Lab',
-                'Strand_Name' => 'AFA',
+                'StrandID' => $techproCluster->StrandID,
                 'Grade_Level' => 'Grade 11',
                 'Capacity' => 30,
-                'is_available' => true
+                'is_available' => true,
             ],
         ];
 
         // Merge so academic rooms are created first, then techpro
         $rooms = array_merge($academicRooms, $techproRooms);
-
         foreach ($rooms as $room) {
-            $strand = Strand::where('Strand_Name', $room['Strand_Name'])->first();
-
-            if (! $strand) {
-                $this->command->info("Strand '{$room['Strand_Name']}' not found. Skipping room '{$room['Room_Number']}'.");
-                continue;
-            }
-
             Room::firstOrCreate(
                 ['Room_Number' => $room['Room_Number']],
                 [
                     'Building' => $room['Building'],
                     'Floor' => $room['Floor'],
                     'Room_Type' => $room['Room_Type'],
-                    'StrandID' => $strand->StrandID,
+                    'StrandID' => $room['StrandID'],
                     'Grade_Level' => $room['Grade_Level'],
                     'Capacity' => $room['Capacity'],
                     'is_available' => $room['is_available'],

@@ -33,7 +33,6 @@ class Room extends Model
 
     public function students()
     {
-        return $this->hasMany(students::class, 'RoomID', 'RoomID');
+        return $this->hasMany(Student::class, 'RoomID', 'RoomID');
     }
 }
-

@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -14,14 +13,14 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             SuperAdminSeeder::class,
+            AdminSeeder::class,
             TeacherSeeder::class,
-            SectionSeeder::class,
+            EmployeeSeeder::class,
             StrandSeeder::class,
+            SectionSeeder::class,
             RoomSeeder::class,
             SubjectSeeder::class,
             ScheduleSeeder::class,
-            employee_seeder::class,
-            AdminSeeder::class,
         ]);
     }
 }

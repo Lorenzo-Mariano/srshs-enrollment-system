@@ -2,12 +2,11 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
-use App\Models\User;
 
-class OperatorSeeder extends Seeder
+class AdminSeeder extends Seeder
 {
     /**
      * Run the database seeds.
@@ -16,12 +15,12 @@ class OperatorSeeder extends Seeder
     {
         $registrar = User::where('email', 'admin@santarosa.edu.ph')->first();
 
-        if (!$registrar) {
+        if (! $registrar) {
             User::create([
                 'name' => 'Admin',
                 'email' => 'admin@santarosa.edu.ph',
                 'password' => Hash::make('Daniel Admin'),
-                'role' => 'Admin'
+                'role' => 'Admin',
             ]);
 
             $this->command->info('Admin created successfully!');
