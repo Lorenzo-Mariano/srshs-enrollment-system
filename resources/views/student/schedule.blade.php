@@ -78,7 +78,7 @@
                                         <tbody>
                                             @foreach($schedules as $schedule)
                                                 <tr>
-                                                    <td>{{ $schedule->DayOfWeek }}</td>
+                                                    <td>{{ $schedule->Day }}</td>
                                                     <td>{{ date('h:i A', strtotime($schedule->StartTime)) }} - {{ date('h:i A', strtotime($schedule->EndTime)) }}</td>
                                                     <td>
                                                         {{ $schedule->subject->name ?? 'N/A' }}
@@ -86,12 +86,12 @@
                                                     </td>
                                                     <td>
                                                         @if($schedule->teacher)
-                                                            {{ $schedule->teacher->first_name }} {{ $schedule->teacher->last_name }}
+                                                            {{ $schedule->teacher->FirstName }} {{ $schedule->teacher->LastName }}
                                                         @else
                                                             N/A
                                                         @endif
                                                     </td>
-                                                    <td>{{ $schedule->room->RoomNumber ?? 'N/A' }}</td>
+                                                    <td>{{ $schedule->room->Room_Number ?? 'N/A' }}</td>
                                                 </tr>
                                             @endforeach
                                         </tbody>
