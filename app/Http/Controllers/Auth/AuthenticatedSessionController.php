@@ -27,6 +27,13 @@ class AuthenticatedSessionController extends Controller
     {
         Log::info($request);
 
+        foreach (['web', 'students', 'teachers'] as $guard) {
+            if (Auth::guard($guard)->check()) {
+                Auth::guard($guard)->logout();
+            }
+        }
+        $request->session()->regenerate();
+
         // Try to authenticate against the users table first (admin)
         if (Auth::guard('web')->attempt($request->only('email', 'password'))) {
             $request->session()->regenerate();
