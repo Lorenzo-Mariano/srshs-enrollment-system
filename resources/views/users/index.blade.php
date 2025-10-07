@@ -33,14 +33,14 @@
 
                                 <nav class="navbar bg-body-light">
                                     <div class="container-fluid">
-                                        <form id="filterForm" 
-                                            class="d-flex justify-content-between align-items-center w-100 flex-wrap gap-2" 
+                                        <form id="filterForm"
+                                            class="d-flex justify-content-between align-items-center w-100 flex-wrap gap-2"
                                             method="GET" action="{{ route('users.index') }}">
 
                                             <div class="d-flex gap-2">
                                                 <!-- Search box -->
-                                                <input class="form-control py-2" type="search" name="search" 
-                                                    placeholder="Search by Name or Email" aria-label="Search" 
+                                                <input class="form-control py-2" type="search" name="search"
+                                                    placeholder="Search by Name or Email" aria-label="Search"
                                                     value="{{ request('search') }}"
                                                     onkeyup="debouncedSubmit()" />
 
@@ -63,7 +63,7 @@
 
                                                 <!-- Export Dropdown -->
                                                 <div class="btn-group">
-                                                    <button type="button" class="btn btn-success dropdown-toggle" 
+                                                    <button type="button" class="btn btn-success dropdown-toggle"
                                                             data-bs-toggle="dropdown" aria-expanded="false">
                                                         <i class="fa-solid fa-download"></i>
                                                     </button>
@@ -86,7 +86,7 @@
                                                     </ul>
                                                 </div>
                                             </div>
-                                        </form>  
+                                        </form>
                                     </div>
                                 </nav>
                             @if(isset($users) && count($users) == 0)
@@ -126,16 +126,16 @@
                                                 <form action="{{ route('users.destroy', $user->id) }}" method="POST" style="display:inline">
                                                     @csrf
                                                     @method('DELETE')
-                                                    <button type="button" class="btn btn-outline-danger btn-sm" 
+                                                    <button type="button" class="btn btn-outline-danger btn-sm"
                                                             onclick="showDeleteConfirmation({{ $user->id }})">
                                                         <i class="fa-regular fa-trash-can"></i> Delete
                                                     </button>
 
-                                                    <div class="toast position-fixed top-0 start-50 translate-middle-x" 
-                                                         style="z-index: 1000;" 
-                                                         id="deleteToast{{ $user->id }}" 
-                                                         role="alert" 
-                                                         aria-live="assertive" 
+                                                    <div class="toast position-fixed top-0 start-50 translate-middle-x"
+                                                         style="z-index: 1000;"
+                                                         id="deleteToast{{ $user->id }}"
+                                                         role="alert"
+                                                         aria-live="assertive"
                                                          aria-atomic="true">
                                                         <div class="toast-body">
                                                             Are you sure you want to delete this user?
@@ -177,15 +177,20 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha2/dist/js/bootstrap.bundle.min.js"></script>
     <script src="{{ asset('js/script.js') }}"></script>
-<script>
-let typingTimer;
-function debouncedSubmit() {
-    clearTimeout(typingTimer);
-    typingTimer = setTimeout(() => {
-        document.getElementById('filterForm').submit();
-    }, 500); // 0.5 second after stop typing
-}
-</script>
+    <script>
+    let typingTimer;
+    function debouncedSubmit() {
+        clearTimeout(typingTimer);
+        typingTimer = setTimeout(() => {
+            document.getElementById('filterForm').submit();
+        }, 500); // 0.5 second after stop typing
+    }
+
+    function showDeleteConfirmation(userId) {
+        const toast = new bootstrap.Toast(document.getElementById(`deleteToast${userId}`));
+        toast.show();
+    }
+    </script>
 
 </body>
 </html>

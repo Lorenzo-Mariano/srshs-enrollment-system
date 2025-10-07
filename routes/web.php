@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\MailController;
 // use App\Http\Controllers\OldStudentController;
@@ -16,6 +15,7 @@ use App\Http\Controllers\StrandController;
 use App\Http\Controllers\StudentController;
 use App\Http\Controllers\SubjectController;
 use App\Http\Controllers\TeacherController;
+use App\Http\Controllers\UserController;
 use App\Http\Middleware\CheckUserRole;
 use Illuminate\Support\Facades\Route;
 
@@ -71,13 +71,17 @@ Route::prefix('admin')->middleware([CheckUserRole::class.':web'])->group(functio
     Route::resource('sections', SectionController::class);
     Route::resource('subjects', SubjectController::class);
 
-    Route::get('users', [RegisteredUserController::class, 'index'])->name('users.index');
-});
+    Route::get('users', [UserController::class, 'index'])->name('users.index');
+    Route::post('users', [UserController::class, 'store'])->name('users.store');
+    Route::get('users/create', [UserController::class, 'create'])->name('users.create');
+    Route::get('users/{user}/edit', [UserController::class, 'edit'])->name('users.edit');
+    Route::put('users/{user}', [UserController::class, 'update'])->name('users.update');
+    Route::delete('/users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
 
-// Route::get('/public_student/old_student_registration', [PublicStudentRegistrationController::class, 'showOldRegistrationForm'])
-//     ->name('public_student.old_student_registration');
-// Route::post('/search-student', [OldStudentController::class, 'searchStudent'])->name('search.student');
-// Route::post('/old-student-register', [OldStudentController::class, 'registerStudent'])->name('old.student.register');
+    Route::get('/users/report/excel', [UserController::class, 'reportExcel'])->name('users.report.excel');
+    Route::get('/users/report/pdf', [UserController::class, 'reportPdf'])->name('users.report.pdf');
+    Route::get('/users/report/word', [UserController::class, 'reportCsv'])->name('users.report.word');
+});
 
 Route::middleware(['auth'])->group(function () {
     Route::get('/Payment', [PaymentController::class, 'Payment_list'])->name('students_payment.Payment_list');
