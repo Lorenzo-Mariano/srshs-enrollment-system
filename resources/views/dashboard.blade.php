@@ -353,12 +353,36 @@
                 <!-- Enrollment Trends Chart -->
                 <div class="row mt-4">
                     <div class="col-md-12 mb-4">
+                        <div class="col-md-12 mb-4">
                         <div class="card shadow-sm border-0 h-100">
-                            <div class="card-header bg-secondary text-white fw-bold">Enrolled Students</div>
+                            <div class="card-header bg-secondary text-white fw-bold d-flex justify-content-between align-items-center">
+                                <span>Enrolled Students</span>
+                                <div class="d-flex gap-2 align-items-center">
+                                    <select id="trendYearFilter" class="form-select form-select-sm w-auto select-designed select-compact">
+                                        <option value="all" selected>All Years</option>
+                                        @foreach(array_keys($enrollmentTrend) as $year)
+                                            <option value="{{ $year }}">{{ $year }}</option>
+                                        @endforeach
+                                    </select>
+                                    <span class="text-white small me-1">Period:</span>
+                                    <select id="trendStartMonthFilter" class="form-select form-select-sm w-auto select-designed select-compact">
+                                        @foreach(['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'] as $index => $month)
+                                            <option value="{{ $index + 1 }}" {{ $index == 0 ? 'selected' : '' }}>{{ $month }}</option>
+                                        @endforeach
+                                    </select>
+                                    <span class="text-white mx-1">-</span>
+                                    <select id="trendEndMonthFilter" class="form-select form-select-sm w-auto select-designed select-compact">
+                                        @foreach(['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'] as $index => $month)
+                                            <option value="{{ $index + 1 }}" {{ $index == 11 ? 'selected' : '' }}>{{ $month }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                            </div>
                             <div class="card-body chart-container">
                                 <canvas id="trendChart"></canvas>
                             </div>
                         </div>
+                    </div>
                     </div>
                 </div>
 
@@ -395,6 +419,43 @@
                     </div>
                 </div>
 
+                <!-- Active Users Chart -->
+                <div class="row mt-4">
+                    <div class="col-md-12 mb-4">
+                        <div class="card shadow-sm border-0 h-100">
+                            <div class="card-header bg-info text-white fw-bold d-flex justify-content-between align-items-center">
+                                <span>Active Users</span>
+                                <div class="d-flex gap-2">
+                                    <select id="activeUsersTimeRange" class="form-select form-select-sm w-auto select-designed select-compact">
+                                        <option value="7">Last Week</option>
+                                        <option value="14">Last 2 Weeks</option>
+                                        <option value="30" selected>Last Month</option>
+                                    </select>
+                                    <select id="activeUsersRoleFilter" class="form-select form-select-sm w-auto select-designed select-compact">
+                                        <option value="all">All Users</option>
+                                        <option value="Admin">Admins</option>
+                                        <option value="Students">Students</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="card-body chart-container">
+                                <canvas id="activeUsersChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Age Distribution -->
+                <div class="row mt-4">
+                    <div class="col-md-12 mb-4">
+                        <div class="card shadow-sm border-0 h-100">
+                            <div class="card-header bg-success text-white fw-bold">Student Age & Gender Distribution</div>
+                            <div class="card-body chart-container">
+                                <canvas id="ageChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </main>
 
@@ -409,11 +470,6 @@
 <script src="{{ asset('js/script.js') }}"></script>
 
 <script>
-    const stemCount = {{ $stemCount }};
-    const abmCount = {{ $abmCount }};
-    const humssCount = {{ $humssCount }};
-    const tvlCount = {{ $tvlCount }};
-    const ictCount = {{ $ictCount }};
     const totalAcademics = {{ $totalAcademics }};
     const totalTechpro = {{ $totalTechpro }};
     const totalBoys = {{ $totalBoys }};
@@ -481,33 +537,81 @@
         }
     });
 
+    const trendColor = 'rgba(46, 204, 113, 1)';     // border
+    const trendBgColor = 'rgba(46, 204, 113, 0.2)'; // fill
+
     const enrollmentTrend = @json($enrollmentTrend);
+    const ageDistribution = @json($ageDistribution);
 
     const monthLabels = [
         'January','February','March','April','May','June',
         'July','August','September','October','November','December'
     ];
 
-    const trendColor = 'rgba(46, 204, 113, 1)';     // border
-    const trendBgColor = 'rgba(46, 204, 113, 0.2)'; // fill
+    // Colors for different years
+    const yearColors = [
+        { border: 'rgba(46, 204, 113, 1)', bg: 'rgba(46, 204, 113, 0.2)' },  // green
+        { border: 'rgba(52, 152, 219, 1)', bg: 'rgba(52, 152, 219, 0.2)' },  // blue
+        { border: 'rgba(155, 89, 182, 1)', bg: 'rgba(155, 89, 182, 0.2)' },  // purple
+        { border: 'rgba(230, 126, 34, 1)', bg: 'rgba(230, 126, 34, 0.2)' },  // orange
+        { border: 'rgba(231, 76, 60, 1)', bg: 'rgba(231, 76, 60, 0.2)' }     // red
+    ];
 
-    const datasets = Object.keys(enrollmentTrend).map(year => {
-        const monthlyTotals = monthLabels.map((_, i) => enrollmentTrend[year][i+1] ?? 0);
-        return {
-            label: year,
-            data: monthlyTotals,
-            borderColor: trendColor,
-            backgroundColor: trendBgColor,
-            fill: true,
-            tension: 0.3
-        };
-    });
+    // Function to update the chart based on selected filters
+    function updateTrendChart() {
+        // Get selected filters
+        const yearFilter = document.getElementById('trendYearFilter').value;
+        const startMonthIdx = parseInt(document.getElementById('trendStartMonthFilter').value) - 1;
+        const endMonthIdx = parseInt(document.getElementById('trendEndMonthFilter').value) - 1;
 
-    new Chart(document.getElementById('trendChart'), {
+        // Validate month range
+        if (startMonthIdx > endMonthIdx) {
+            alert('Start month cannot be after end month');
+            document.getElementById('trendStartMonthFilter').value = '1';
+            document.getElementById('trendEndMonthFilter').value = '12';
+            return;
+        }
+
+        // Get visible month labels based on selection
+        const visibleMonthLabels = monthLabels.slice(startMonthIdx, endMonthIdx + 1);
+
+        // Get visible years based on selection
+        const years = yearFilter === 'all' ?
+            Object.keys(enrollmentTrend).sort() :
+            [yearFilter];
+
+        // Create datasets for visible years and months
+        const datasets = years.map((year, index) => {
+            const colorIdx = index % yearColors.length;
+
+            // Filter data for selected months only
+            const filteredData = [];
+            for (let i = startMonthIdx; i <= endMonthIdx; i++) {
+                filteredData.push(enrollmentTrend[year][i+1] ?? 0);
+            }
+
+            return {
+                label: year,
+                data: filteredData,
+                borderColor: yearColors[colorIdx].border,
+                backgroundColor: yearColors[colorIdx].bg,
+                fill: true,
+                tension: 0.3
+            };
+        });
+
+        // Update chart data
+        trendChart.data.labels = visibleMonthLabels;
+        trendChart.data.datasets = datasets;
+        trendChart.update();
+    }
+
+    // Initialize trend chart
+    const trendChart = new Chart(document.getElementById('trendChart'), {
         type: 'line',
         data: {
             labels: monthLabels,
-            datasets: datasets
+            datasets: []  // Will be populated by updateTrendChart
         },
         options: {
             responsive: true,
@@ -534,9 +638,218 @@
             }
         }
     });
-        setInterval(() => {
-        location.reload();
-    }, 10000); // 5000ms = 5 seconds
+
+    // Initial chart update
+    updateTrendChart();
+
+    // Add event listeners for all filters
+    document.getElementById('trendYearFilter').addEventListener('change', updateTrendChart);
+    document.getElementById('trendStartMonthFilter').addEventListener('change', updateTrendChart);
+    document.getElementById('trendEndMonthFilter').addEventListener('change', updateTrendChart);
+
+    // setInterval(() => {
+    //     location.reload();
+    // }, 10000); // 5000ms = 5 seconds
+
+    // Age Distribution Chart
+    new Chart(document.getElementById('ageChart'), {
+        type: 'bar',
+        data: {
+            labels: Object.keys(ageDistribution).map(age => age + ' years'),
+            datasets: [
+                {
+                    label: 'Male',
+                    data: Object.values(ageDistribution).map(data => data.male || 0),
+                    backgroundColor: '#3498db',
+                    borderColor: '#2980b9',
+                    borderWidth: 1,
+                    barPercentage: 0.1,
+                    categoryPercentage: 0.8
+                },
+                {
+                    label: 'Female',
+                    data: Object.values(ageDistribution).map(data => data.female || 0),
+                    backgroundColor: '#e73cbcff',
+                    borderColor: '#c2185b',
+                    borderWidth: 1,
+                    barPercentage: 0.6,
+                    categoryPercentage: 0.8
+                }
+            ]
+        },
+        options: {
+            indexAxis: 'y',  // Makes the chart horizontal
+            responsive: true,
+            scales: {
+                x: {
+                    beginAtZero: true,
+                    stacked: true,
+                    ticks: {
+                        precision: 0
+                    }
+                },
+                y: {
+                    stacked: true
+                }
+            },
+            plugins: {
+                legend: {
+                    position: 'top',
+                    labels: {
+                        usePointStyle: true,
+                        pointStyle: 'circle'
+                    }
+                },
+                tooltip: {
+                    callbacks: {
+                        title: function(tooltipItems) {
+                            return tooltipItems[0].label;
+                        },
+                        label: function(context) {
+                            const label = context.dataset.label;
+                            const value = context.raw || 0;
+                            return `${label}: ${value} student${value !== 1 ? 's' : ''}`;
+                        },
+                        footer: function(tooltipItems) {
+                            const idx = tooltipItems[0].dataIndex;
+                            const age = Object.keys(ageDistribution)[idx];
+                            const total = ageDistribution[age].total;
+                            return `Total: ${total} student${total !== 1 ? 's' : ''}`;
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+    // Active Users Chart
+    const fullActiveUsersData = @json($activeUsersData);
+    let activeUsersData = fullActiveUsersData.slice(-30); // Default to last 30 days
+
+    // Function to update dates array
+    function updateDatesArray() {
+        return activeUsersData.map(item => {
+            const date = new Date(item.date);
+            return `${date.getDate()}/${date.getMonth()+1}`;
+        });
+    }
+
+    // Initialize dates array
+    let dates = updateDatesArray();
+
+    // Create the active users chart
+    const activeUsersChart = new Chart(document.getElementById('activeUsersChart'), {
+        type: 'line',
+        data: {
+            labels: dates,
+            datasets: [{
+                label: 'All Users',
+                data: activeUsersData.map(item => item.all),
+                borderColor: '#3498db',
+                backgroundColor: 'rgba(52, 152, 219, 0.2)',
+                fill: true,
+                tension: 0.3
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'top' },
+                tooltip: {
+                    callbacks: {
+                        title: function(tooltipItems) {
+                            const idx = tooltipItems[0].dataIndex;
+                            return `Date: ${activeUsersData[idx].date}`;
+                        },
+                        label: function(context) {
+                            const value = context.raw || 0;
+                            return `Active users: ${value}`;
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: { precision: 0 }
+                },
+                x: {
+                    title: {
+                        display: true,
+                        text: 'Day/Month'
+                    }
+                }
+            }
+        }
+    });
+
+    // Get current role selection
+    function getCurrentRole() {
+        return document.getElementById('activeUsersRoleFilter').value;
+    }
+
+    // Update chart based on role
+    function updateChartForRole(role) {
+        // Update chart data based on selected role
+        activeUsersChart.data.datasets[0].data = activeUsersData.map(item => item[role]);
+
+        // Update chart label and colors based on role
+        if (role === 'all') {
+            activeUsersChart.data.datasets[0].label = 'All Users';
+            activeUsersChart.data.datasets[0].borderColor = '#3498db';
+            activeUsersChart.data.datasets[0].backgroundColor = 'rgba(52, 152, 219, 0.2)';
+        } else if (role === 'Admin') {
+            activeUsersChart.data.datasets[0].label = 'Admins';
+            activeUsersChart.data.datasets[0].borderColor = '#e74c3c';
+            activeUsersChart.data.datasets[0].backgroundColor = 'rgba(231, 76, 60, 0.2)';
+        } else { // Students
+            activeUsersChart.data.datasets[0].label = 'Students';
+            activeUsersChart.data.datasets[0].borderColor = '#2ecc71';
+            activeUsersChart.data.datasets[0].backgroundColor = 'rgba(46, 204, 113, 0.2)';
+        }
+
+        // Update the chart
+        activeUsersChart.update();
+    }
+
+    // Handle time range filter change
+    document.getElementById('activeUsersTimeRange').addEventListener('change', function() {
+        const days = parseInt(this.value);
+
+        // Update data based on selected time range
+        activeUsersData = fullActiveUsersData.slice(-days);
+
+        // Update labels
+        dates = updateDatesArray();
+        activeUsersChart.data.labels = dates;
+
+        // Update data points
+        const currentRole = getCurrentRole();
+        activeUsersChart.data.datasets[0].data = activeUsersData.map(item => item[currentRole]);
+
+        // Update chart
+        activeUsersChart.update();
+    });
+
+    // Handle role filter change
+    document.getElementById('activeUsersRoleFilter').addEventListener('change', function() {
+        updateChartForRole(this.value);
+    });
+
+    // Reset the filters of the active users chart on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        document.getElementById('activeUsersTimeRange').value = '30';
+        document.getElementById('activeUsersRoleFilter').value = 'all';
+
+        // Set default values for trend filters
+        document.getElementById('trendYearFilter').value = 'all';
+        document.getElementById('trendStartMonthFilter').value = '1';
+        document.getElementById('trendEndMonthFilter').value = '12';
+
+        // Initial chart updates
+        updateTrendChart();
+    });
 </script>
 
 </body>
