@@ -41,6 +41,11 @@ class StudentRegistration extends Model
         'rejected_date',
     ];
 
+    public function student()
+    {
+        return $this->hasOne(Student::class, 'RegistrationID', 'RegistrationID');
+    }
+
     public static function validateFields($data)
     {
         foreach (self::$fillable as $field) {

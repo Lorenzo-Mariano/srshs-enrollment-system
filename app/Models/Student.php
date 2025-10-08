@@ -4,12 +4,13 @@ namespace App\Models;
 
 use Illuminate\Auth\Passwords\CanResetPassword as CanResetPasswordTrait;
 use Illuminate\Contracts\Auth\CanResetPassword;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 class Student extends Authenticatable implements CanResetPassword
 {
-    use CanResetPasswordTrait, Notifiable;
+    use CanResetPasswordTrait, HasFactory, Notifiable;
 
     protected $table = 'students';
 
