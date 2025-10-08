@@ -22,6 +22,7 @@ class User extends Authenticatable
         'email',
         'password',
         'role',
+        'last_active_at',
     ];
 
     /**
@@ -62,3 +63,4 @@ class User extends Authenticatable
         return $this->role === 'Students';
     }
 }
+

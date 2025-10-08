@@ -26,6 +26,7 @@ class Student extends Authenticatable implements CanResetPassword
         'GradeLevel',
         'SectionID',
         'password',
+        'last_active_at',
     ];
 
     protected $hidden = [
