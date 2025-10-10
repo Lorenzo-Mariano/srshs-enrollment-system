@@ -181,6 +181,6 @@ class RoomSeeder extends Seeder
             );
         }
 
-        $this->command->info('Rooms seeded successfully (Academic cluster first, then TechPro).');
+        $this->command->info('  Rooms seeded successfully (Academic cluster first, then TechPro).');
     }
 }

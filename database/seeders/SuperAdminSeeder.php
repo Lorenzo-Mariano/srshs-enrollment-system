@@ -24,11 +24,11 @@ class SuperAdminSeeder extends Seeder
                 'role' => 'Admin'
             ]);
 
-            $this->command->info('Admin created successfully!');
+            $this->command->info('  Admin created successfully!');
         } else {
-            $this->command->info('Admin already exists!');
+            $this->command->info('  Admin already exists!');
         }
 
-        
+
     }
 }

@@ -21,6 +21,9 @@ class DatabaseSeeder extends Seeder
             RoomSeeder::class,
             SubjectSeeder::class,
             ScheduleSeeder::class,
+            ProvinceSeeder::class,
+            CitySeeder::class,
+            BarangaySeeder::class,
         ]);
     }
 }

@@ -23,7 +23,7 @@ class EmployeeSeeder extends Seeder
                 'role' => 'Registrar',
             ]);
 
-            $this->command->info('Registrar created successfully!');
+            $this->command->info('  Registrar created successfully!');
         } else {
             $this->command->info('Registrar already exists!');
         }

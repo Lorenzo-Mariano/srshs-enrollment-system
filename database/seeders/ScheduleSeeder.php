@@ -14,7 +14,7 @@ class ScheduleSeeder extends Seeder
     public function run(): void
     {
         // Check if required data exists
-        if (Subject::count() == 0 || Teacher::count() == 0 || 
+        if (Subject::count() == 0 || Teacher::count() == 0 ||
             Section::count() == 0 || Room::count() == 0) {
             $this->command->info('Please seed subjects, teachers, sections, and rooms first!');
             return;
@@ -81,6 +81,6 @@ class ScheduleSeeder extends Seeder
             Schedule::create($schedule);
         }
 
-        $this->command->info('Sample schedules seeded successfully!');
+        $this->command->info('  Sample schedules seeded successfully!');
     }
 }
