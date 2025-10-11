@@ -19,7 +19,7 @@ class SchoolSeeder extends Seeder
             return;
         }
 
-        $this->command->info('🚀 Importing schools from SQL dump...');
+        $this->command->info('  🚀 Importing schools from SQL dump...');
 
         DB::statement('SET FOREIGN_KEY_CHECKS=0;');
         DB::table('schools')->truncate();

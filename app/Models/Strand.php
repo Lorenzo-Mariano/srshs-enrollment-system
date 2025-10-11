@@ -13,6 +13,7 @@ class Strand extends Model
     protected $fillable = [
         'Strand_Name',
         'description',
+        'cluster',
     ];
 
     public function students()

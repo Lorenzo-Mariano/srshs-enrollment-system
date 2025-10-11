@@ -13,8 +13,12 @@ class RoomSeeder extends Seeder
      */
     public function run(): void
     {
-        $academicCluster = Strand::where('Strand_Name', 'Academic Clusters')->first();
-        $techproCluster = Strand::where('Strand_Name', 'Techpro Clusters')->first();
+        $stem = Strand::where('Strand_Name', 'STEM')->first();
+        $abm = Strand::where('Strand_Name', 'ABM')->first();
+        $humss = Strand::where('Strand_Name', 'HUMSS')->first();
+        $gas = Strand::where('Strand_Name', 'GAS')->first();
+        $he = Strand::where('Strand_Name', 'HE')->first();
+        $ict = Strand::where('Strand_Name', 'ICT')->first();
 
         // Academic cluster (seed first)
         $academicRooms = [
@@ -23,7 +27,7 @@ class RoomSeeder extends Seeder
                 'Building' => 'Basic ED Building',
                 'Floor' => '1st Floor',
                 'Room_Type' => 'Classroom',
-                'StrandID' => $academicCluster->StrandID,
+                'StrandID' => $stem->StrandID,
                 'Grade_Level' => 'Grade 11',
                 'Capacity' => 40,
                 'is_available' => true,
@@ -33,7 +37,7 @@ class RoomSeeder extends Seeder
                 'Building' => 'Basic ED Building',
                 'Floor' => '1st Floor',
                 'Room_Type' => 'Classroom',
-                'StrandID' => $academicCluster->StrandID,
+                'StrandID' => $stem->StrandID,
                 'Grade_Level' => 'Grade 12',
                 'Capacity' => 40,
                 'is_available' => true,
@@ -43,7 +47,7 @@ class RoomSeeder extends Seeder
                 'Building' => 'Basic ED Building',
                 'Floor' => '2nd Floor',
                 'Room_Type' => 'Classroom',
-                'StrandID' => $academicCluster->StrandID,
+                'StrandID' => $abm->StrandID,
                 'Grade_Level' => 'Grade 11',
                 'Capacity' => 40,
                 'is_available' => true,
@@ -53,7 +57,7 @@ class RoomSeeder extends Seeder
                 'Building' => 'Basic ED Building',
                 'Floor' => '2nd Floor',
                 'Room_Type' => 'Classroom',
-                'StrandID' => $academicCluster->StrandID,
+                'StrandID' => $abm->StrandID,
                 'Grade_Level' => 'Grade 12',
                 'Capacity' => 40,
                 'is_available' => true,
@@ -63,7 +67,7 @@ class RoomSeeder extends Seeder
                 'Building' => 'Basic ED Building',
                 'Floor' => '3rd Floor',
                 'Room_Type' => 'Classroom',
-                'StrandID' => $academicCluster->StrandID,
+                'StrandID' => $humss->StrandID,
                 'Grade_Level' => 'Grade 11',
                 'Capacity' => 40,
                 'is_available' => true,
@@ -73,7 +77,7 @@ class RoomSeeder extends Seeder
                 'Building' => 'Basic ED Building',
                 'Floor' => '3rd Floor',
                 'Room_Type' => 'Classroom',
-                'StrandID' => $academicCluster->StrandID,
+                'StrandID' => $humss->StrandID,
                 'Grade_Level' => 'Grade 12',
                 'Capacity' => 40,
                 'is_available' => true,
@@ -83,7 +87,7 @@ class RoomSeeder extends Seeder
                 'Building' => 'Basic ED Building',
                 'Floor' => '4th Floor',
                 'Room_Type' => 'Classroom',
-                'StrandID' => $academicCluster->StrandID,
+                'StrandID' => $gas->StrandID,
                 'Grade_Level' => 'Grade 11',
                 'Capacity' => 40,
                 'is_available' => true,
@@ -93,7 +97,7 @@ class RoomSeeder extends Seeder
                 'Building' => 'Basic ED Building',
                 'Floor' => '4th Floor',
                 'Room_Type' => 'Classroom',
-                'StrandID' => $academicCluster->StrandID,
+                'StrandID' => $gas->StrandID,
                 'Grade_Level' => 'Grade 12',
                 'Capacity' => 40,
                 'is_available' => true,
@@ -107,7 +111,7 @@ class RoomSeeder extends Seeder
                 'Building' => 'Tech-Voc Building',
                 'Floor' => '1st Floor',
                 'Room_Type' => 'Computer Lab',
-                'StrandID' => $techproCluster->StrandID,
+                'StrandID' => $ict->StrandID,
                 'Grade_Level' => 'Grade 11',
                 'Capacity' => 35,
                 'is_available' => true,
@@ -117,7 +121,7 @@ class RoomSeeder extends Seeder
                 'Building' => 'Tech-Voc Building',
                 'Floor' => '1st Floor',
                 'Room_Type' => 'Computer Lab',
-                'StrandID' => $techproCluster->StrandID,
+                'StrandID' => $ict->StrandID,
                 'Grade_Level' => 'Grade 12',
                 'Capacity' => 35,
                 'is_available' => true,
@@ -127,7 +131,7 @@ class RoomSeeder extends Seeder
                 'Building' => 'Tech-Voc Building',
                 'Floor' => '2nd Floor',
                 'Room_Type' => 'Workshop',
-                'StrandID' => $techproCluster->StrandID,
+                'StrandID' => $ict->StrandID,
                 'Grade_Level' => 'Grade 11',
                 'Capacity' => 30,
                 'is_available' => true,
@@ -137,7 +141,7 @@ class RoomSeeder extends Seeder
                 'Building' => 'Tech-Voc Building',
                 'Floor' => '2nd Floor',
                 'Room_Type' => 'Workshop',
-                'StrandID' => $techproCluster->StrandID,
+                'StrandID' => $ict->StrandID,
                 'Grade_Level' => 'Grade 12',
                 'Capacity' => 30,
                 'is_available' => true,
@@ -147,7 +151,7 @@ class RoomSeeder extends Seeder
                 'Building' => 'Tech-Voc Building',
                 'Floor' => '3rd Floor',
                 'Room_Type' => 'Kitchen Lab',
-                'StrandID' => $techproCluster->StrandID,
+                'StrandID' => $he->StrandID,
                 'Grade_Level' => 'Grade 11',
                 'Capacity' => 25,
                 'is_available' => true,
@@ -157,7 +161,7 @@ class RoomSeeder extends Seeder
                 'Building' => 'Agri Building',
                 'Floor' => 'Ground Floor',
                 'Room_Type' => 'Agri Lab',
-                'StrandID' => $techproCluster->StrandID,
+                'StrandID' => $he->StrandID,
                 'Grade_Level' => 'Grade 11',
                 'Capacity' => 30,
                 'is_available' => true,
@@ -181,6 +185,6 @@ class RoomSeeder extends Seeder
             );
         }
 
-        $this->command->info('  Rooms seeded successfully (Academic cluster first, then TechPro).');
+        $this->command->info('  Rooms seeded successfully (assigned to specific strands based on room type).');
     }
 }
