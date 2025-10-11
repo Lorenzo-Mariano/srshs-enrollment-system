@@ -33,33 +33,34 @@
                     <!-- Table Element -->
                     <div class="card border-0">
                         <div class="card-header">
-                            <h5 class="card-title">Electives List</h5>
+                            <h5 class="card-title">Strands List</h5>
                             <nav class="navbar bg-body-light">
                                 <div class="container-fluid">
-                                    <form class="d-flex justify-content-between align-items-center w-100" role="search" method="GET" action="{{ route('strands.index') }}">
-                    <div class="d-flex">
-                        <input class="form-control me-2" type="search" name="search"
-                             placeholder="Search by Clusters Name" aria-label="Search"
-                             value="{{ request('search') }}">
-                        <button class="btn btn-outline-success" type="submit">
-                             <i class="fa-solid fa-magnifying-glass"></i>
-                        </button>
-                     </div>
-                        <a href="{{ route('strands.create') }}" class="btn btn-info">
-                             <i class="fa-solid fa-plus"></i>Add Clusters
-                        </a>
-                            </form>
+                                    <form class="d-flex justify-content-between align-items-center w-100" role="search"
+                                        method="GET" action="{{ route('strands.index') }}">
+                                        <div class="d-flex">
+                                            <input class="form-control me-2" type="search" name="search"
+                                                placeholder="Search by Clusters Name" aria-label="Search"
+                                                value="{{ request('search') }}">
+                                            <button class="btn btn-outline-success" type="submit">
+                                                <i class="fa-solid fa-magnifying-glass"></i>
+                                            </button>
+                                        </div>
+                                        <a href="{{ route('strands.create') }}" class="btn btn-info">
+                                            <i class="fa-solid fa-plus"></i>Add Clusters
+                                        </a>
+                                    </form>
                                 </div>
                             </nav>
-                            @if(isset($strands) && count($strands) == 0)
-                                    <div class="alert alert-danger m-2" style="width: 170px">
-                                        No results found.
-                                    </div>
-                                @endif
+                            @if (isset($strands) && count($strands) == 0)
+                                <div class="alert alert-danger m-2" style="width: 170px">
+                                    No results found.
+                                </div>
+                            @endif
                         </div>
 
                         <div class="card-body">
-                            @if(session('success'))
+                            @if (session('success'))
                                 <div class="alert alert-success">
                                     {{ session('success') }}
                                 </div>
@@ -69,56 +70,58 @@
                                 <table class="table">
                                     <thead>
                                         <tr>
-                                            <th>Cluster ID</th>
-                                            <th>Clusters Name</th>
+                                            <th>Strand ID</th>
+                                            <th>Cluster</th>
+                                            <th>Strand Name</th>
                                             <th>Description</th>
                                             <th>Actions</th>
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        @foreach($strands as $strand)
+                                        @foreach ($strands as $strand)
                                             <tr>
                                                 <td>{{ $strand->StrandID }}</td>
+                                                <td>{{ $strand->cluster }}</td>
                                                 <td>{{ $strand->Strand_Name }}</td>
                                                 <td>{{ $strand->description }}</td>
                                                 <td>
                                                     <a href="{{ route('strands.edit', $strand->StrandID) }}"
-                                                       class="btn btn-outline-primary btn-sm">
+                                                        class="btn btn-outline-primary btn-sm">
                                                         <i class="fa-solid fa-pen"></i> Edit
                                                     </a>
                                                     <form action="{{ route('strands.destroy', $strand->StrandID) }}"
-                                                        method="POST"
-                                                        style="display:inline">
-                                                      @csrf
-                                                      @method('DELETE')
-                                                      <button type="button" class="btn btn-outline-danger btn-sm"
-                                                              onclick="showDeleteConfirmation({{ $strand->StrandID }})">
-                                                              <i class="fa-regular fa-trash-can"></i> Delete
-                                                      </button>
+                                                        method="POST" style="display:inline">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <button type="button" class="btn btn-outline-danger btn-sm"
+                                                            onclick="showDeleteConfirmation({{ $strand->StrandID }})">
+                                                            <i class="fa-regular fa-trash-can"></i> Delete
+                                                        </button>
 
-                                                      <div class="toast position-fixed top-0 start-50 translate-middle-x"
-                                                           style="z-index: 1000;"
-                                                           id="deleteToast{{ $strand->StrandID }}"
-                                                           role="alert"
-                                                           aria-live="assertive"
-                                                           aria-atomic="true">
-                                                          <div class="toast-body">
-                                                              Are you sure you want to delete this Clusters?
-                                                              <div class="mt-2 pt-2 border-top">
-                                                                  <button type="submit" class="btn btn-danger btn-sm">Delete</button>
-                                                                  <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="toast">Cancel</button>
-                                                              </div>
-                                                          </div>
-                                                      </div>
+                                                        <div class="toast position-fixed top-0 start-50 translate-middle-x"
+                                                            style="z-index: 1000;"
+                                                            id="deleteToast{{ $strand->StrandID }}" role="alert"
+                                                            aria-live="assertive" aria-atomic="true">
+                                                            <div class="toast-body">
+                                                                Are you sure you want to delete this Clusters?
+                                                                <div class="mt-2 pt-2 border-top">
+                                                                    <button type="submit"
+                                                                        class="btn btn-danger btn-sm">Delete</button>
+                                                                    <button type="button"
+                                                                        class="btn btn-secondary btn-sm"
+                                                                        data-bs-dismiss="toast">Cancel</button>
+                                                                </div>
+                                                            </div>
+                                                        </div>
 
-                                                      <script>
-                                                          function showDeleteConfirmation(id) {
-                                                              const toast = new bootstrap.Toast(document.getElementById('deleteToast' + id));
-                                                              toast.show();
-                                                          }
-                                                      </script>
+                                                        <script>
+                                                            function showDeleteConfirmation(id) {
+                                                                const toast = new bootstrap.Toast(document.getElementById('deleteToast' + id));
+                                                                toast.show();
+                                                            }
+                                                        </script>
 
-                                                  </form>
+                                                    </form>
                                                 </td>
                                             </tr>
                                         @endforeach
