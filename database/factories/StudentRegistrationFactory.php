@@ -2,6 +2,10 @@
 
 namespace Database\Factories;
 
+use App\Models\Barangay;
+use App\Models\City;
+use App\Models\Province;
+use App\Models\School;
 use App\Models\Strand;
 use App\Models\StudentRegistration;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -10,18 +14,12 @@ class StudentRegistrationFactory extends Factory
 {
     protected $model = StudentRegistration::class;
 
-    /**
-     * Define the model's default state.
-     *
-     * @return array<string, mixed>
-     */
     public function definition(): array
     {
         $gender = $this->faker->randomElement(['Male', 'Female', 'Other']);
         $firstName = $gender === 'Male' ? $this->faker->firstNameMale() : $this->faker->firstNameFemale();
 
         $status = $this->faker->randomElement(['Pending', 'Approved', 'Rejected']);
-
         $applicationDate = $this->faker->dateTimeBetween('-6 months', 'now');
         $approvedDate = null;
         $rejectedDate = null;
@@ -32,39 +30,60 @@ class StudentRegistrationFactory extends Factory
             $rejectedDate = $this->faker->dateTimeBetween($applicationDate, 'now');
         }
 
-        try {
-            $strandId = Strand::inRandomOrder()->first()->StrandID ?? 1;
-        } catch (\Exception $e) {
-            $strandId = 1;
-        }
+        $strandId = Strand::inRandomOrder()->first()->StrandID ?? 1;
+        $province = Province::inRandomOrder()->first();
+        $city = $province ? City::where('province_code', $province->province_code)->inRandomOrder()->first() : null;
+        $barangay = $city ? Barangay::where('city_code', $city->city_code)->inRandomOrder()->first() : null;
+        $lastSchool = School::inRandomOrder()->first();
 
         return [
+            'LRN' => $this->faker->unique()->numerify('1###########'),
             'FirstName' => $firstName,
             'MiddleName' => $this->faker->optional(0.7)->firstName(),
             'LastName' => $this->faker->lastName(),
             'DOB' => $this->faker->dateTimeBetween('-18 years', '-16 years'),
             'Gender' => $gender,
-            'Address' => $this->faker->address(),
             'ContactNo' => $this->faker->numerify('09#########'),
             'Email' => $this->faker->unique()->safeEmail(),
+            'Strand' => $strandId,
             'GradeLevel' => $this->faker->randomElement(['Grade 11', 'Grade 12']),
+            'semester' => $this->faker->randomElement(['1st Semester', '2nd Semester']),
             'Form138' => $this->faker->optional(0.9)->word().'.pdf',
             'PSA' => $this->faker->optional(0.9)->word().'.pdf',
-            'Strand' => $strandId,
-            'FatherFullName' => $this->faker->name('male'),
-            'MotherFullName' => $this->faker->name('female'),
+
+            'father_first_name' => $this->faker->firstNameMale(),
+            'father_middle_name' => $this->faker->optional()->firstNameMale(),
+            'father_last_name' => $this->faker->lastName(),
+            'mother_first_name' => $this->faker->firstNameFemale(),
+            'mother_middle_name' => $this->faker->optional()->firstNameFemale(),
+            'mother_last_name' => $this->faker->lastName(),
+            'guardian_first_name' => $this->faker->optional()->firstName(),
+            'guardian_middle_name' => $this->faker->optional()->firstName(),
+            'guardian_last_name' => $this->faker->optional()->lastName(),
+
             'FatherContactNo' => $this->faker->numerify('09#########'),
             'MotherContactNo' => $this->faker->numerify('09#########'),
+            'GuardianContactNo' => $this->faker->optional()->numerify('09#########'),
+
+            'province_code' => $province->province_code ?? '0000',
+            'city_code' => $city->city_code ?? '000000',
+            'brgy_code' => $barangay->brgy_code ?? '000000000',
+            'house_num' => $this->faker->buildingNumber(),
+            'street' => $this->faker->streetName(),
+
+            'LastGradeLevel' => $this->faker->optional()->randomElement(['Grade 10', 'Grade 11']),
+            'last_sy_attended_start' => $this->faker->optional()->year(),
+            'last_sy_attended_end' => $this->faker->optional()->year(),
+            'last_school_attended' => $lastSchool->beis_id ?? null,
+
             'application_date' => $applicationDate,
             'approved_date' => $approvedDate,
             'rejected_date' => $rejectedDate,
             'current_status' => $status,
+            'is_4ps' => $this->faker->boolean(10),
         ];
     }
 
-    /**
-     * Indicate that the registration is approved.
-     */
     public function approved(): static
     {
         return $this->state(fn (array $attributes) => [
@@ -74,9 +93,6 @@ class StudentRegistrationFactory extends Factory
         ]);
     }
 
-    /**
-     * Indicate that the registration is rejected.
-     */
     public function rejected(): static
     {
         return $this->state(fn (array $attributes) => [
@@ -86,9 +102,6 @@ class StudentRegistrationFactory extends Factory
         ]);
     }
 
-    /**
-     * Indicate that the registration is pending.
-     */
     public function pending(): static
     {
         return $this->state(fn (array $attributes) => [
