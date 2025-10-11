@@ -89,7 +89,6 @@ class StudentController extends Controller
             'RegistrationID' => 'required|exists:student_registration,RegistrationID',
             'DOB' => 'required|date',
             'Gender' => 'required|in:Male,Female,Other',
-            'Address' => 'required|string|max:255',
             'ContactNo' => 'required|string|max:255',
             'Email' => [
                 'required',

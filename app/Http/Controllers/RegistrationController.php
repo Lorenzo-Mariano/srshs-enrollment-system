@@ -364,7 +364,6 @@ class RegistrationController extends Controller
                         'RegistrationID' => $registration->RegistrationID,
                         'DOB' => $registration->DOB,
                         'Gender' => $registration->Gender,
-                        'Address' => $registration->Address,
                         'ContactNo' => $registration->ContactNo,
                         'Email' => $registration->Email,
                         'StrandID' => $registration->Strand,

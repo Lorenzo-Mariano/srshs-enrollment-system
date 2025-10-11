@@ -20,7 +20,6 @@ class Student extends Authenticatable implements CanResetPassword
         'RegistrationID',
         'DOB',
         'Gender',
-        'Address',
         'ContactNo',
         'Email',
         'StrandID',

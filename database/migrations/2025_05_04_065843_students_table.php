@@ -16,7 +16,6 @@ return new class extends Migration
             $table->foreignId('RegistrationID');
             $table->string('DOB');
             $table->enum('Gender', ['Male', 'Female', 'Other']);
-            $table->string('Address')->nullable();
             $table->string('ContactNo');
             $table->string('Email')->unique();
             $table->foreignId('StrandID');

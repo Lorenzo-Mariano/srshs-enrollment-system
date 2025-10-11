@@ -29,104 +29,103 @@
                         <h4>Subject List</h4>
                     </div>
                     <div class="row">
-                    </div>      
+                    </div>
                     <!-- Table Element -->
                     <div class="card border-0">
                         <div class="card-header">
                             <nav class="navbar bg-body-light">
                                 <div class="container-fluid">
-                                    <form class="d-flex justify-content-between align-items-center w-100" role="search" method="GET" action="{{ route('students.index') }}">
-                    <div class="d-flex">
-                        <input class="form-control me-2" type="search" name="search" 
-                             placeholder="Search by Subject Name" aria-label="Search" 
-                             value="{{ request('search') }}">
-                        <button class="btn btn-outline-success" type="submit">
-                             <i class="fa-solid fa-magnifying-glass"></i>
-                        </button>
-                     </div>
-                        <a href="{{ route('subjects.create') }}" class="btn btn-info">
-                             <i class="fa-solid fa-plus"></i>Add Subject
-                        </a>
-                            </form>
+                                    <form class="d-flex justify-content-between align-items-center w-100" role="search"
+                                        method="GET" action="{{ route('students.index') }}">
+                                        <div class="d-flex">
+                                            <input class="form-control me-2" type="search" name="search"
+                                                placeholder="Search by Subject Name" aria-label="Search"
+                                                value="{{ request('search') }}">
+                                            <button class="btn btn-outline-success" type="submit">
+                                                <i class="fa-solid fa-magnifying-glass"></i>
+                                            </button>
+                                        </div>
+                                        <a href="{{ route('subjects.create') }}" class="btn btn-info">
+                                            <i class="fa-solid fa-plus"></i>Add Subject
+                                        </a>
+                                    </form>
                                 </div>
                             </nav>
-                            @if(isset($subjects) && count($subjects) == 0)
+                            @if (isset($subjects) && count($subjects) == 0)
                                 <div class="alert alert-danger m-2" style="width: 170px">
                                     No results found.
                                 </div>
                             @endif
                         </div>
-                        
+
                         <div class="card-body">
-                            @if(session('success'))
+                            @if (session('success'))
                                 <div class="alert alert-success">
                                     {{ session('success') }}
                                 </div>
                             @endif
-                            
+
                             <div class="table-responsive">
                                 <table class="table">
                                     <thead>
                                         <tr>
                                             <th>Subject ID</th>
-                                            <th>Clusters</th>
+                                            <th>Cluster</th>
                                             <th>Subject</th>
                                             <th>Description</th>
                                             <th>Semester</th>
-                                            <th>School Year</th>
                                             <th>Grade Level</th>
                                             <th>Actions</th>
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        @foreach($subjects as $subject)
+                                        @foreach ($subjects as $subject)
                                             <tr>
                                                 <td>{{ $subject->SubjectID }}</td>
-                                                <td>{{ $subject->strand->Strand_Name ?? 'N/A' }} </td>
+                                                <td>{{ $subject->cluster }} </td>
                                                 <td>{{ $subject->name }}</td>
                                                 <td>{{ $subject->description }}</td>
                                                 <td>{{ $subject->Semester }}</td>
-                                                <td>{{ $subject->School_Year }}</td>
                                                 <td>{{ $subject->Grade_Level }}</td>
-                                                                            
+
                                                 <td>
-                                                    <a href="{{ route('subjects.edit', $subject->SubjectID) }}" 
-                                                       class="btn btn-outline-primary btn-sm">
+                                                    <a href="{{ route('subjects.edit', $subject->SubjectID) }}"
+                                                        class="btn btn-outline-primary btn-sm">
                                                         <i class="fa-solid fa-pen"></i> Edit
                                                     </a>
-                                                    <form action="{{ route('subjects.destroy', $subject->SubjectID) }}" 
-                                                        method="POST" 
-                                                        style="display:inline">
-                                                      @csrf
-                                                      @method('DELETE')
-                                                      <button type="button" class="btn btn-outline-danger btn-sm" 
-                                                              onclick="showDeleteConfirmation({{ $subject->SubjectID }})">
-                                                              <i class="fa-regular fa-trash-can"></i> Delete
-                                                      </button>
-                                                      
-                                                      <div class="toast position-fixed top-0 start-50 translate-middle-x" 
-                                                           style="z-index: 1000;" 
-                                                           id="deleteToast{{ $subject->SubjectID }}" 
-                                                           role="alert" 
-                                                           aria-live="assertive" 
-                                                           aria-atomic="true">
-                                                          <div class="toast-body">
-                                                              Are you sure you want to delete this Subject?
-                                                              <div class="mt-2 pt-2 border-top">
-                                                                  <button type="submit" class="btn btn-danger btn-sm">Delete</button>
-                                                                  <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="toast">Cancel</button>
-                                                              </div>
-                                                          </div>
-                                                      </div>
-                                                      
-                                                      <script>
-                                                          function showDeleteConfirmation(id) {
-                                                              const toast = new bootstrap.Toast(document.getElementById('deleteToast' + id));
-                                                              toast.show();
-                                                          }
-                                                      </script>
-                                                      
-                                                  </form>
+                                                    <form action="{{ route('subjects.destroy', $subject->SubjectID) }}"
+                                                        method="POST" style="display:inline">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <button type="button" class="btn btn-outline-danger btn-sm"
+                                                            onclick="showDeleteConfirmation({{ $subject->SubjectID }})">
+                                                            <i class="fa-regular fa-trash-can"></i> Delete
+                                                        </button>
+
+                                                        <div class="toast position-fixed top-0 start-50 translate-middle-x"
+                                                            style="z-index: 1000;"
+                                                            id="deleteToast{{ $subject->SubjectID }}" role="alert"
+                                                            aria-live="assertive" aria-atomic="true">
+                                                            <div class="toast-body">
+                                                                Are you sure you want to delete this Subject?
+                                                                <div class="mt-2 pt-2 border-top">
+                                                                    <button type="submit"
+                                                                        class="btn btn-danger btn-sm">Delete</button>
+                                                                    <button type="button"
+                                                                        class="btn btn-secondary btn-sm"
+                                                                        data-bs-dismiss="toast">Cancel</button>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+
+                                                        <script>
+                                                            function showDeleteConfirmation(id) {
+                                                                const toast = new bootstrap.Toast(document.getElementById('deleteToast' + id));
+                                                                toast.show();
+                                                            }
+                                                        </script>
+
+                                                    </form>
                                                 </td>
                                             </tr>
                                         @endforeach

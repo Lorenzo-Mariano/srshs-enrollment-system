@@ -38,22 +38,23 @@
                             <h6 class="card-subtitle text-muted">
                                 <nav class="navbar bg-body-light">
                                     <div class="container-fluid">
-                                        <form class="d-flex justify-content-between align-items-center w-100" role="search" method="GET" action="{{ route('students.index') }}">
-                    <div class="d-flex">
-                        <input class="form-control me-2" type="search" name="search"
-                             placeholder="Search by Student ID" aria-label="Search"
-                             value="{{ request('search') }}">
-                        <button class="btn btn-outline-success" type="submit">
-                             <i class="fa-solid fa-magnifying-glass"></i>
-                        </button>
-                     </div>
-                        <a href="{{ route('students.create') }}" class="btn btn-info">
-                             <i class="fa-solid fa-plus"></i>Add Student
-                        </a>
-                            </form>
+                                        <form class="d-flex justify-content-between align-items-center w-100"
+                                            role="search" method="GET" action="{{ route('students.index') }}">
+                                            <div class="d-flex">
+                                                <input class="form-control me-2" type="search" name="search"
+                                                    placeholder="Search by Student ID" aria-label="Search"
+                                                    value="{{ request('search') }}">
+                                                <button class="btn btn-outline-success" type="submit">
+                                                    <i class="fa-solid fa-magnifying-glass"></i>
+                                                </button>
+                                            </div>
+                                            <a href="{{ route('students.create') }}" class="btn btn-info">
+                                                <i class="fa-solid fa-plus"></i>Add Student
+                                            </a>
+                                        </form>
                                     </div>
                                 </nav>
-                                @if(isset($students) && count($students) == 0)
+                                @if (isset($students) && count($students) == 0)
                                     <div class="alert alert-danger m-2" style="width: 170px">
                                         No results found.
                                     </div>
@@ -76,7 +77,7 @@
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        @foreach($students as $student)
+                                        @foreach ($students as $student)
                                             <tr>
                                                 <td>{{ $student->StudentID }}</td>
                                                 <td>
@@ -87,70 +88,136 @@
                                                 <td>{{ $student->ContactNo }}</td>
                                                 <td>{{ $student->GradeLevel }}</td>
                                                 <td>{{ $student->strand->Strand_Name }}</td>
-                                                <td>{{ $student->section ? $student->section->Section_Name : 'None' }}</td>
+                                                <td>{{ $student->section ? $student->section->Section_Name : 'None' }}
+                                                </td>
                                                 <td>
-                                                    <button type="button" class="btn btn-info btn-sm" data-bs-toggle="modal"
-                                                            data-bs-target="#detailsModal{{ $student->StudentID }}">
+                                                    <button type="button" class="btn btn-info btn-sm"
+                                                        data-bs-toggle="modal"
+                                                        data-bs-target="#detailsModal{{ $student->StudentID }}">
                                                         <i class="fa-solid fa-eye"></i> View Details
                                                     </button>
                                                 </td>
                                                 <td>
                                                     <a href="{{ route('students.edit', $student->StudentID) }}"
-                                                       class="btn btn-outline-primary btn-sm">
+                                                        class="btn btn-outline-primary btn-sm">
                                                         <i class="fa-solid fa-edit"></i> Edit
                                                     </a>
 
                                                     <form action="{{ route('students.destroy', $student->StudentID) }}"
-                                                    method="POST"
-                                                    style="display:inline;"
-                                                    onsubmit="return confirm('Are you sure you want to delete this student?');">
-                                                    @csrf
-                                    @method('DELETE')
-                                            <button type="submit" class="btn btn-outline-danger btn-sm">
-                                                <i class="fa-regular fa-trash-can"></i> Delete
-                                            </button>
-                                            </form>
+                                                        method="POST" style="display:inline;"
+                                                        onsubmit="return confirm('Are you sure you want to delete this student?');">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <button type="submit" class="btn btn-outline-danger btn-sm">
+                                                            <i class="fa-regular fa-trash-can"></i> Delete
+                                                        </button>
+                                                    </form>
                                                 </td>
                                             </tr>
 
                                             <!-- Details Modal -->
-                                            <div class="modal fade" id="detailsModal{{ $student->StudentID }}" tabindex="-1"
-                                                 aria-labelledby="detailsModalLabel{{ $student->StudentID }}" aria-hidden="true">
+                                            <div class="modal fade" id="detailsModal{{ $student->StudentID }}"
+                                                tabindex="-1"
+                                                aria-labelledby="detailsModalLabel{{ $student->StudentID }}"
+                                                aria-hidden="true">
                                                 <div class="modal-dialog modal-lg">
                                                     <div class="modal-content">
                                                         <div class="modal-header">
-                                                            <h5 class="modal-title" id="detailsModalLabel{{ $student->StudentID }}">
-                                                                Student Details - {{ $student->registration->FirstName }} {{ $student->registration->LastName }}
+                                                            <h5 class="modal-title"
+                                                                id="detailsModalLabel{{ $student->StudentID }}">
+                                                                Student Details -
+                                                                {{ $student->registration->FirstName }}
+                                                                {{ $student->registration->LastName }}
                                                             </h5>
-                                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                            <button type="button" class="btn-close"
+                                                                data-bs-dismiss="modal" aria-label="Close"></button>
                                                         </div>
+
                                                         <div class="modal-body">
-                                                            <div class="row">
-                                                                <div class="col-md-6">
-                                                                    <h6>Personal Information</h6>
-                                                                    <p><strong>Student ID:</strong> {{ $student->StudentID }}</p>
-                                                                    <p><strong>Full Name:</strong> {{ $student->registration->FirstName }}
-                                                                        {{ $student->registration->MiddleName }}
-                                                                        {{ $student->registration->LastName }}</p>
-                                                                    <p><strong>Date of Birth:</strong> {{ $student->DOB }}</p>
-                                                                    <p><strong>Gender:</strong> {{ $student->Gender }}</p>
-                                                                    <p><strong>Address:</strong> {{ $student->Address }}</p>
-                                                                    <p><strong>Contact No:</strong> {{ $student->ContactNo }}</p>
-                                                                    <p><strong>Email:</strong> {{ $student->Email }}</p>
+                                                            <form>
+                                                                <div class="row">
+                                                                    <!-- Personal Information -->
+                                                                    <div class="col-md-6">
+                                                                        <h6 class="fw-bold mb-3">Personal Information
+                                                                        </h6>
+                                                                        <div class="mb-3">
+                                                                            <label class="form-label">Student ID</label>
+                                                                            <input type="text" class="form-control"
+                                                                                value="{{ $student->StudentID }}"
+                                                                                readonly>
+                                                                        </div>
+                                                                        <div class="mb-3">
+                                                                            <label class="form-label">Full Name</label>
+                                                                            <input type="text" class="form-control"
+                                                                                value="{{ $student->registration->FirstName }} {{ $student->registration->MiddleName }} {{ $student->registration->LastName }}"
+                                                                                readonly>
+                                                                        </div>
+                                                                        <div class="mb-3">
+                                                                            <label class="form-label">Date of
+                                                                                Birth</label>
+                                                                            <input type="text" class="form-control"
+                                                                                value="{{ $student->DOB }}" readonly>
+                                                                        </div>
+                                                                        <div class="mb-3">
+                                                                            <label class="form-label">Gender</label>
+                                                                            <input type="text" class="form-control"
+                                                                                value="{{ $student->Gender }}"
+                                                                                readonly>
+                                                                        </div>
+                                                                        <div class="mb-3">
+                                                                            <label class="form-label">Address</label>
+                                                                            <textarea class="form-control" rows="2" readonly>{{ $student->Address }}</textarea>
+                                                                        </div>
+                                                                        <div class="mb-3">
+                                                                            <label class="form-label">Contact
+                                                                                No.</label>
+                                                                            <input type="text" class="form-control"
+                                                                                value="{{ $student->ContactNo }}"
+                                                                                readonly>
+                                                                        </div>
+                                                                        <div class="mb-3">
+                                                                            <label class="form-label">Email</label>
+                                                                            <input type="text" class="form-control"
+                                                                                value="{{ $student->Email }}"
+                                                                                readonly>
+                                                                        </div>
+                                                                    </div>
+
+                                                                    <!-- Academic Information -->
+                                                                    <div class="col-md-6">
+                                                                        <h6 class="fw-bold mb-3">Academic Information
+                                                                        </h6>
+                                                                        <div class="mb-3">
+                                                                            <label class="form-label">Grade
+                                                                                Level</label>
+                                                                            <input type="text" class="form-control"
+                                                                                value="{{ $student->GradeLevel }}"
+                                                                                readonly>
+                                                                        </div>
+                                                                        <div class="mb-3">
+                                                                            <label class="form-label">Strand</label>
+                                                                            <input type="text" class="form-control"
+                                                                                value="{{ $student->strand->Strand_Name }}"
+                                                                                readonly>
+                                                                        </div>
+                                                                        <div class="mb-3">
+                                                                            <label class="form-label">Section</label>
+                                                                            <input type="text" class="form-control"
+                                                                                value="{{ $student->section ? $student->section->Section_Name : 'None' }}"
+                                                                                readonly>
+                                                                        </div>
+                                                                    </div>
                                                                 </div>
-                                                                <div class="col-md-6">
-                                                                    <h6>Academic Information</h6>
-                                                                    <p><strong>Grade Level:</strong> {{ $student->GradeLevel }}</p>
-                                                                    <p><strong>Strand:</strong> {{ $student->strand->Strand_Name }}</p>
-                                                                    <p><strong>Section:</strong> {{ $student->section ? $student->section->Section_Name : 'None' }}</p>
-                                                                </div>
-                                                            </div>
+                                                            </form>
                                                         </div>
+
                                                         <div class="modal-footer">
-                                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                                            <button type="button" class="btn btn-secondary"
+                                                                data-bs-dismiss="modal">Close</button>
                                                         </div>
                                                     </div>
                                                 </div>
+
                                             </div>
                                         @endforeach
                                     </tbody>

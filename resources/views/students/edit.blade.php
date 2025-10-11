@@ -41,51 +41,57 @@
                             <h5 class="card-title">Update Student Information</h5>
                         </div>
                         <div class="card-body">
-                            <form method="POST" action="{{ route('students.update', $students->StudentID) }}" enctype="multipart/form-data" class="row g-3">
+                            <form method="POST" action="{{ route('students.update', $students->StudentID) }}"
+                                enctype="multipart/form-data" class="row g-3">
                                 @csrf
                                 @method('PUT')
 
-                                <input type="hidden" name="RegistrationID" value="{{$students->registration->RegistrationID}}">
+                                <input type="hidden" name="RegistrationID"
+                                    value="{{ $students->registration->RegistrationID }}">
 
                                 <div class="col-md-4 mb-3">
                                     <label class="form-label">Student Name</label>
-                                    <input type="text" name="StudentName" value="{{ $students->registration->FirstName }} {{ $students->registration->LastName }}" class="form-control" required>
+                                    <input type="text" name="StudentName"
+                                        value="{{ $students->registration->FirstName }} {{ $students->registration->LastName }}"
+                                        class="form-control" required>
                                 </div>
 
                                 <div class="col-md-4 mb-3">
                                     <label class="form-label">Date of Birth</label>
-                                    <input type="text" name="DOB" value="{{ $students->DOB }}" class="form-control">
+                                    <input type="text" name="DOB" value="{{ $students->DOB }}"
+                                        class="form-control">
                                 </div>
 
                                 <div class="col-md-4 mb-3">
                                     <label class="form-label">Gender</label>
                                     <select name="Gender" class="form-control" required>
-                                        <option value="Male" {{ $students->Gender == 'Male' ? 'selected' : '' }}>Male</option>
-                                        <option value="Female" {{ $students->Gender == 'Female' ? 'selected' : '' }}>Female</option>
-                                        <option value="Other" {{ $students->Gender == 'Other' ? 'selected' : '' }}>Other</option>
+                                        <option value="Male" {{ $students->Gender == 'Male' ? 'selected' : '' }}>Male
+                                        </option>
+                                        <option value="Female" {{ $students->Gender == 'Female' ? 'selected' : '' }}>
+                                            Female</option>
+                                        <option value="Other" {{ $students->Gender == 'Other' ? 'selected' : '' }}>
+                                            Other</option>
                                     </select>
                                 </div>
 
                                 <div class="col-md-4 mb-3">
-                                    <label class="form-label">Address</label>
-                                    <input type="text" name="Address" value="{{ $students->Address }}" class="form-control" required>
-                                </div>
-
-                                <div class="col-md-4 mb-3">
                                     <label class="form-label">Contact Number</label>
-                                    <input type="text" name="ContactNo" value="{{ $students->ContactNo }}" class="form-control" required>
+                                    <input type="text" name="ContactNo" value="{{ $students->ContactNo }}"
+                                        class="form-control" required>
                                 </div>
 
                                 <div class="col-md-4 mb-3">
                                     <label class="form-label">Email</label>
-                                    <input type="email" name="Email" class="form-control" value="{{ old('Email', $students->Email) }}" required>
+                                    <input type="email" name="Email" class="form-control"
+                                        value="{{ old('Email', $students->Email) }}" required>
                                 </div>
 
                                 <div class="col-md-4 mb-3">
                                     <label class="form-label">Strand</label>
                                     <select name="StrandID" class="form-control" required>
-                                        @foreach($strands as $strand)
-                                            <option value="{{ $strand->StrandID }}" {{ $students->StrandID == $strand->StrandID ? 'selected' : '' }}>
+                                        @foreach ($strands as $strand)
+                                            <option value="{{ $strand->StrandID }}"
+                                                {{ $students->StrandID == $strand->StrandID ? 'selected' : '' }}>
                                                 {{ $strand->Strand_Name }}
                                             </option>
                                         @endforeach
@@ -95,8 +101,12 @@
                                 <div class="col-md-4 mb-3">
                                     <label class="form-label">Grade Level</label>
                                     <select name="GradeLevel" class="form-control" required>
-                                            <option value="Grade 11" {{ $students->GradeLevel == 'Grade 11' ? 'selected' : '' }}>Grade 11</option>
-                                             <option value="Grade 12" {{ $students->GradeLevel == 'Grade 12' ? 'selected' : '' }}>Grade 12</option>
+                                        <option value="Grade 11"
+                                            {{ $students->GradeLevel == 'Grade 11' ? 'selected' : '' }}>Grade 11
+                                        </option>
+                                        <option value="Grade 12"
+                                            {{ $students->GradeLevel == 'Grade 12' ? 'selected' : '' }}>Grade 12
+                                        </option>
                                     </select>
                                 </div>
 
@@ -104,20 +114,23 @@
                                     <label class="form-label">Section</label>
                                     <select name="SectionID" class="form-control" required>
                                         <option value="">-- Select Section --</option>
-                                        @foreach($sections->where('StrandID', $students->StrandID) as $section)
-                                            <option value="{{ $section->SectionID }}" {{ ($students->SectionID == $section->SectionID) ? 'selected' : '' }}>
+                                        @foreach ($sections->where('StrandID', $students->StrandID) as $section)
+                                            <option value="{{ $section->SectionID }}"
+                                                {{ $students->SectionID == $section->SectionID ? 'selected' : '' }}>
                                                 {{ $section->Section_Name }}
                                             </option>
                                         @endforeach
-                                        @if($sections->where('StrandID', $students->StrandID)->count() == 0)
-                                            <option value="" disabled>No sections available for this strand</option>
+                                        @if ($sections->where('StrandID', $students->StrandID)->count() == 0)
+                                            <option value="" disabled>No sections available for this strand
+                                            </option>
                                         @endif
                                     </select>
                                 </div>
 
                                 <div class="col-12 mt-3">
                                     <button type="submit" class="btn btn-outline-success">Update Student</button>
-                                    <a href="{{ route('students.index') }}" class="btn btn-outline-secondary">Cancel</a>
+                                    <a href="{{ route('students.index') }}"
+                                        class="btn btn-outline-secondary">Cancel</a>
                                 </div>
                             </form>
                         </div>
