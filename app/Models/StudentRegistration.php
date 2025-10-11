@@ -131,9 +131,9 @@ class StudentRegistration extends Model
         $parts = array_filter([
             $this->house_num,
             $this->street,
-            optional($this->barangay)->name ?? $this->brgy_code,
-            optional($this->city)->name ?? $this->city_code,
-            optional($this->province)->name ?? $this->province_code,
+            optional($this->barangay)->brgy_name ?? $this->brgy_code,
+            optional($this->city)->city_name ?? $this->city_code,
+            optional($this->province)->province_name ?? $this->province_code,
         ]);
 
         return implode(', ', $parts);

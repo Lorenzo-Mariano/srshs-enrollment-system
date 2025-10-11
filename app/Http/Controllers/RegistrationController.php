@@ -4,6 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Exports\RegistrationsExport;
 use App\Mail\ApprovalMail;
+use App\Models\Barangay;
+use App\Models\City;
+use App\Models\Province;
 use App\Models\Strand;
 use App\Models\Student;
 use App\Models\StudentRegistration;
@@ -13,6 +16,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Maatwebsite\Excel\Facades\Excel;
 use PhpOffice\PhpWord\PhpWord;
@@ -113,20 +117,25 @@ class RegistrationController extends Controller
     public function edit($id)
     {
         $registration = StudentRegistration::findOrFail($id);
+        $provinces = Province::all();
+        $cities = City::where('province_code', $registration->province_code)->get();
+        $barangays = Barangay::where('city_code', $registration->city_code)->get();
 
-        return view('students_registration.edit', compact('registration'));
+        $clusters = Strand::all()->groupBy('cluster');
+
+        return view('students_registration.edit', compact(
+            'registration',
+            'provinces',
+            'cities',
+            'barangays',
+            'clusters'
+        ));
     }
 
     public function update(Request $request, $id)
     {
         Log::info('Updating registration data');
         Log::info($request->all());
-
-        // validate thing, then just update.
-        // if it updates teh status:
-        // approved -> make new account n shi, make mail
-        // pending -> delete the account?
-        // rejected -> delete the accoutn?
 
         try {
             $registration = StudentRegistration::findOrFail($id);
@@ -200,51 +209,107 @@ class RegistrationController extends Controller
         return response()->download($tempFile, $fileName)->deleteFileAfterSend(true);
     }
 
-    // private function getStrandIDByName($strandName)
-    // {
-    //     $strand = Strand::where('StrandName', $strandName)->first();
-    //
-    //     return $strand ? $strand->StrandID : null;
-    // }
-
     private function handleGeneralEdit(Request $request, StudentRegistration $registration)
     {
-        $data = $request->validate([
-            // Names only letters
-            'FirstName' => ['required', 'string', 'max:50', 'regex:/^[A-Za-z\s\-]+$/'],
-            'MiddleName' => ['nullable', 'string', 'max:50', 'regex:/^[A-Za-z\s\-]+$/'],
-            'LastName' => ['required', 'string', 'max:50', 'regex:/^[A-Za-z\s\-]+$/'],
+        $nameRegex = '/^[A-Za-zÑñ\s\'\-]+$/';
 
-            // Date & Gender
-            'DOB' => 'required|date',
-            'Gender' => 'required|string|in:Male,Female,Other',
-            'Address' => 'required|string',
+        $rules = [
+            'LRN' => ['required', 'regex:/^[1-6]\d{5}(1[2-9]|[2-9]\d)\d{4}$/'],
+            'DOB' => ['required', 'date'],
+            'Gender' => ['required', 'in:Male,Female'],
 
-            // PH numbers only
-            'ContactNo' => ['required', 'regex:/^(09\d{9}|\+639\d{9})$/'],
-            'Email' => ['required', 'string', 'email', 'max:100', 'unique:student_registration,Email,'.$registration->RegistrationID.',RegistrationID'],
+            'FirstName' => ['required', 'string', "regex:$nameRegex"],
+            'MiddleName' => ['nullable', 'string', "regex:$nameRegex"],
+            'LastName' => ['required', 'string', "regex:$nameRegex"],
 
-            // Academic
-            'Strand' => 'required|exists:strands,StrandID',
-            'GradeLevel' => 'required|string|in:Grade 11,Grade 12',
+            'GradeLevel' => ['required', 'string', 'in:Grade 11,Grade 12'],
+            'semester' => ['required', 'in:1st Semester,2nd Semester'],
+            'Strand' => ['required', 'exists:strands,StrandID'],
+            'ContactNo' => ['required', 'regex:/^(09|\+639)\d{9}$/'],
 
-            // Parents
-            'FatherFullName' => ['required', 'string', 'max:100', 'regex:/^[A-Za-z\s\-]+$/'],
-            'MotherFullName' => ['required', 'string', 'max:100', 'regex:/^[A-Za-z\s\-]+$/'],
-            'FatherContactNo' => ['required', 'regex:/^(09\d{9}|\+639\d{9})$/'],
-            'MotherContactNo' => ['required', 'regex:/^(09\d{9}|\+639\d{9})$/'],
+            // Unique email, ignore current registration
+            'Email' => ['required', 'email', 'unique:student_registration,Email,'.$registration->RegistrationID.',RegistrationID'],
 
-            // Files
-            'Form138' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:5120',
-            'PSA' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:5120',
-        ]);
+            'father_first_name' => ['nullable', 'string', "regex:$nameRegex"],
+            'father_middle_name' => ['nullable', 'string', "regex:$nameRegex"],
+            'father_last_name' => ['nullable', 'string', "regex:$nameRegex"],
+
+            'mother_first_name' => ['nullable', 'string', "regex:$nameRegex"],
+            'mother_middle_name' => ['nullable', 'string', "regex:$nameRegex"],
+            'mother_last_name' => ['nullable', 'string', "regex:$nameRegex"],
+
+            'guardian_first_name' => ['nullable', 'string', "regex:$nameRegex"],
+            'guardian_middle_name' => ['nullable', 'string', "regex:$nameRegex"],
+            'guardian_last_name' => ['nullable', 'string', "regex:$nameRegex"],
+
+            'province_code' => ['required', 'string', 'size:4', 'exists:provinces,province_code'],
+            'city_code' => ['required', 'string', 'size:6', 'exists:cities,city_code'],
+            'brgy_code' => ['required', 'string', 'size:9', 'exists:barangays,brgy_code'],
+
+            'LastGradeLevel' => ['nullable', 'string', 'in:Grade 10,Grade 11'],
+            'last_sy_attended_start' => ['nullable', 'digits:4'],
+            'last_sy_attended_end' => ['nullable', 'digits:4'],
+            'last_school_attended' => ['nullable', 'string', 'exists:schools,beis_id'],
+
+            'Form138' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png'],
+            'PSA' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png'],
+        ];
+
+        $validator = Validator::make($request->all(), $rules);
+
+        $validator->after(function ($validator) use ($request) {
+            // Parent/guardian check
+            $parentTypes = ['father', 'mother', 'guardian'];
+            $parentOrGuardianFilled = false;
+            foreach ($parentTypes as $type) {
+                if ($request->filled("{$type}_first_name") && $request->filled("{$type}_last_name")) {
+                    $parentOrGuardianFilled = true;
+                    break;
+                }
+            }
+            if (! $parentOrGuardianFilled) {
+                $validator->errors()->add(
+                    'parent_or_guardian',
+                    'You must provide at least one parent or guardian with first and last names.'
+                );
+            }
+
+            // Returning learner school info check
+            $fields = ['LastGradeLevel', 'last_sy_attended_start', 'last_sy_attended_end', 'last_school_attended'];
+            $filledCount = collect($fields)->filter(fn ($field) => $request->filled($field))->count();
+            if ($filledCount > 0 && $filledCount < count($fields)) {
+                $validator->errors()->add(
+                    'last_school_info',
+                    'Returning Learners: All fields must be filled or left completely empty.'
+                );
+            }
+
+            if ($request->filled('last_sy_attended_start') && $request->filled('last_sy_attended_end')) {
+                if ((int) $request->last_sy_attended_end !== (int) $request->last_sy_attended_start + 1) {
+                    $validator->errors()->add(
+                        'last_sy_attended_end',
+                        'Returning Learners: The school years must be one year apart.'
+                    );
+                }
+            }
+        });
+
+        if ($validator->fails()) {
+            return $request->expectsJson()
+                ? response()->json(['status' => 'error', 'errors' => $validator->errors()], 422)
+                : redirect()->back()->withErrors($validator)->withInput();
+        }
+
+        $data = $request->except(['Form138', 'PSA']);
 
         if ($request->hasFile('Form138')) {
-            $file = $request->file('Form138');
-            $fileName = time().'_'.$file->getClientOriginalName();
-            $filePath = $file->storeAs('form138', $fileName, 'public');
-            $data['Form138'] = $filePath;
+            $data['Form138'] = $request->file('Form138')->store('form138', 'public');
         }
+        if ($request->hasFile('PSA')) {
+            $data['PSA'] = $request->file('PSA')->store('psa', 'public');
+        }
+
+        $data['is_4ps'] = $request->has('is_4ps') ? 1 : 0;
 
         $registration->update($data);
     }
