@@ -16,17 +16,15 @@ return new class extends Migration
             $table->string('LastName', 50);
             $table->date('DOB');
             $table->enum('Gender', ['Male', 'Female', 'Other']);
-            $table->text('Address');
             $table->string('ContactNo', 15);
             $table->string('Email', 100)->unique();
             $table->foreignId('Strand')->constrained('strands', 'StrandID');
             $table->string('GradeLevel'); // Added GradeLevel
             $table->string('Form138')->nullable(); // Optional Form138
             $table->string('PSA')->nullable();
-            $table->string('FatherFullName', 100);
-            $table->string('MotherFullName', 100);
-            $table->string('FatherContactNo', 15);
-            $table->string('MotherContactNo', 15);
+            $table->string('FatherContactNo', 15)->nullable();
+            $table->string('MotherContactNo', 15)->nullable();
+            $table->string('GuardianContactNo', 15)->nullable();
 
             $table->timestamp('application_date')->default(DB::raw('CURRENT_TIMESTAMP'));
             $table->timestamp('approved_date')->nullable();

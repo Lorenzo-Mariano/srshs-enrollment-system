@@ -54,12 +54,9 @@ return new class extends Migration
             $table->string('street')->nullable();
 
             // for returning learners
-            $table->boolean('is_returning_learner')->nullable();
-            $table->enum('LastGradeLevel', [10, 11])->nullable();
-            $table->year('school_year_start')->nullable();
-            $table->year('school_year_end')->nullable();
-
-            // school id of last school attended (let's import that too)
+            $table->enum('LastGradeLevel', ['Grade 10', 'Grade 11'])->nullable();
+            $table->year('last_sy_attended_start')->nullable();
+            $table->year('last_sy_attended_end')->nullable();
             $table->foreignId('last_school_attended')->nullable();
             $table->foreign('last_school_attended')->references('beis_id')->on('schools');
         });
@@ -94,10 +91,9 @@ return new class extends Migration
                 'brgy_code',
                 'house_num',
                 'street',
-                'is_returning_learner',
                 'LastGradeLevel',
-                'school_year_start',
-                'school_year_end',
+                'last_sy_attended_start',
+                'last_sy_attended_end',
                 'last_school_attended',
             ]);
         });

@@ -17,6 +17,10 @@ use App\Http\Controllers\SubjectController;
 use App\Http\Controllers\TeacherController;
 use App\Http\Controllers\UserController;
 use App\Http\Middleware\CheckUserRole;
+use App\Models\Barangay;
+use App\Models\City;
+use App\Models\School;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -103,6 +107,51 @@ require __DIR__.'/auth.php';
 // public new student and old student can access
 Route::get('/public_student/student_register', [PublicStudentRegistrationController::class, 'student_register'])->name('student_register.form');
 Route::post('/public_student/store', [PublicStudentRegistrationController::class, 'store'])->name('students_register.store');
+Route::get('/cities/{province_code}', function ($province_code) {
+    return City::where('province_code', $province_code)
+        ->orderBy('city_name')
+        ->get();
+});
+Route::get('/barangays/{city_code}', function ($city_code) {
+    return Barangay::where('city_code', $city_code)
+        ->orderBy('brgy_name')
+        ->get();
+});
+Route::get('/schools/search', function (Request $request) {
+    $term = $request->query('term', '');
+
+    $schools = School::where('school_name', 'like', "%{$term}%")
+        ->whereIn('curricular_offering', [
+            'JHS with SHS',
+            'ES and JHS (K to 10)',
+            'All Offering (K to 12)',
+        ])
+        ->orderBy('school_name')
+        ->limit(20)
+        ->get(['beis_id', 'school_name', 'municipality'])
+        ->map(function ($school) {
+            return [
+                'id' => (string) $school->beis_id,
+                'name' => $school->school_name,
+                'municipality' => $school->municipality,
+            ];
+        });
+
+    return response()->json($schools);
+});
+
+Route::get('/schools/{id}', function ($id) {
+    $school = School::where('beis_id', $id)
+        ->select('beis_id as id', 'school_name as name', 'municipality')
+        ->first();
+
+    if (! $school) {
+        return response()->json(['error' => 'Not found'], 404);
+    }
+
+    return response()->json($school);
+});
+
 Route::post('/check-email', [PublicStudentRegistrationController::class, 'checkEmail'])
     ->name('check.email');
 

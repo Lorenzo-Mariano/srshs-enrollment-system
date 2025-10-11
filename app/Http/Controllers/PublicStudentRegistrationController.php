@@ -3,10 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Mail\EnrollmentConfirmation;
+use App\Models\Province;
+use App\Models\Strand;
 use App\Models\StudentRegistration;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Validator;
 
 class PublicStudentRegistrationController extends Controller
 {
@@ -26,7 +29,10 @@ class PublicStudentRegistrationController extends Controller
 
     public function student_register()
     {
-        return view('public_student.student_register');
+        $provinces = Province::orderBy('province_name')->get();
+        $strands = Strand::all();
+
+        return view('public_student.student_register', compact('provinces', 'strands'));
     }
 
     public function showOldRegistrationForm()
@@ -41,99 +47,120 @@ class PublicStudentRegistrationController extends Controller
         return response()->json(['exists' => $exists]);
     }
 
-    // ✅ Save new registration
     public function store(Request $request)
     {
-        try {
-            $data = $request->validate([
-                // Names only letters
-                'FirstName' => ['required', 'string', 'max:50', 'regex:/^[A-Za-z\s\-]+$/'],
-                'MiddleName' => ['nullable', 'string', 'max:50', 'regex:/^[A-Za-z\s\-]+$/'],
-                'LastName' => ['required', 'string', 'max:50', 'regex:/^[A-Za-z\s\-]+$/'],
+        $nameRegex = '/^[A-Za-zÑñ\s\'\-]+$/';
+        $rules = [
+            'LRN' => ['required', 'regex:/^[1-6]\d{5}(1[2-9]|[2-9]\d)\d{4}$/'],
+            'DOB' => ['required', 'date'],
+            'Gender' => ['required', 'in:Male,Female'],
 
-                // Date & Gender
-                'DOB' => 'required|date',
-                'Gender' => 'required|string|in:Male,Female,Other',
-                'Address' => 'required|string',
+            'FirstName' => ['required', 'string', "regex:$nameRegex"],
+            'MiddleName' => ['nullable', 'string', "regex:$nameRegex"],
+            'LastName' => ['required', 'string', "regex:$nameRegex"],
 
-                // PH numbers only
-                'ContactNo' => ['required', 'regex:/^(09\d{9}|\+639\d{9})$/'],
-                'Email' => 'required|string|email|max:100|unique:student_registration,Email',
+            'GradeLevel' => ['required', 'string', 'in:Grade 11,Grade 12'],
+            'semester' => ['required', 'in:1st Semester,2nd Semester'],
+            'Strand' => ['required', 'exists:strands,StrandID'],
+            'ContactNo' => ['required', 'regex:/^(09|\+639)\d{9}$/'],
+            'Email' => ['required', 'email'],
 
-                // Academic
-                'Strand' => 'required|integer|exists:strands,StrandID', // strands table, see StrandID
-                'GradeLevel' => 'required|string|in:Grade 11,Grade 12',
+            'father_first_name' => ['nullable', 'string', "regex:$nameRegex"],
+            'father_middle_name' => ['nullable', 'string', "regex:$nameRegex"],
+            'father_last_name' => ['nullable', 'string', "regex:$nameRegex"],
 
-                // Parents
-                'FatherFullName' => ['required', 'string', 'max:100', 'regex:/^[A-Za-z\s\-]+$/'],
-                'MotherFullName' => ['required', 'string', 'max:100', 'regex:/^[A-Za-z\s\-]+$/'],
-                'FatherContactNo' => ['required', 'regex:/^(09\d{9}|\+639\d{9})$/'],
-                'MotherContactNo' => ['required', 'regex:/^(09\d{9}|\+639\d{9})$/'],
+            'mother_first_name' => ['nullable', 'string', "regex:$nameRegex"],
+            'mother_middle_name' => ['nullable', 'string', "regex:$nameRegex"],
+            'mother_last_name' => ['nullable', 'string', "regex:$nameRegex"],
 
-                // Files
-                'Form138' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:5120',
-                'PSA' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:5120',
-            ]);
+            'guardian_first_name' => ['nullable', 'string', "regex:$nameRegex"],
+            'guardian_middle_name' => ['nullable', 'string', "regex:$nameRegex"],
+            'guardian_last_name' => ['nullable', 'string', "regex:$nameRegex"],
 
-            // ✅ Handle Form138
-            if ($request->hasFile('Form138')) {
-                $file = $request->file('Form138');
-                $fileName = time().'_'.$file->getClientOriginalName();
-                $filePath = $file->storeAs('form138', $fileName, 'public');
-                $data['Form138'] = $filePath;
-            } else {
-                $data['Form138'] = null;
+            'province_code' => ['required', 'string', 'size:4', 'exists:provinces,province_code'],
+            'city_code' => ['required', 'string', 'size:6', 'exists:cities,city_code'],
+            'brgy_code' => ['required', 'string', 'size:9', 'exists:barangays,brgy_code'],
+
+            'LastGradeLevel' => ['nullable', 'string', 'in:Grade 10,Grade 11'],
+            'last_sy_attended_start' => ['nullable', 'digits:4'],
+            'last_sy_attended_end' => ['nullable', 'digits:4'],
+            'last_school_attended' => ['nullable', 'string', 'exists:schools,beis_id'],
+
+            'Form138' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png'],
+            'PSA' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png'],
+        ];
+
+        $validator = Validator::make($request->all(), $rules);
+
+        $validator->after(function ($validator) use ($request) {
+            $parentTypes = ['father', 'mother', 'guardian'];
+            $parentOrGuardianFilled = false;
+            foreach ($parentTypes as $type) {
+                if ($request->filled("{$type}_first_name") && $request->filled("{$type}_last_name")) {
+                    $parentOrGuardianFilled = true;
+                    break;
+                }
+            }
+            if (! $parentOrGuardianFilled) {
+                $validator->errors()->add(
+                    'parent_or_guardian',
+                    'You must provide at least one parent or guardian with first and last names.'
+                );
             }
 
-            // ✅ Handle PSA
-            if ($request->hasFile('PSA')) {
-                $file = $request->file('PSA');
-                $fileName = time().'_'.$file->getClientOriginalName();
-                $filePath = $file->storeAs('psa', $fileName, 'public');
-                $data['PSA'] = $filePath;
-            } else {
-                $data['PSA'] = null;
+            $fields = ['LastGradeLevel', 'last_sy_attended_start', 'last_sy_attended_end', 'last_school_attended'];
+            $filledCount = collect($fields)->filter(fn ($field) => $request->filled($field))->count();
+            if ($filledCount > 0 && $filledCount < count($fields)) {
+                $validator->errors()->add(
+                    'last_school_info',
+                    'Returning Learners: All fields must be filled or left completely empty.'
+                );
             }
 
-            // ✅ System fields
-            $data['application_date'] = now();
-            $data['current_status'] = 'Pending';
-            $data['Status'] = 'Pending';
+            if ($request->filled('last_sy_attended_start') && $request->filled('last_sy_attended_end')) {
+                if ((int) $request->last_sy_attended_end !== (int) $request->last_sy_attended_start + 1) {
+                    $validator->errors()->add(
+                        'last_sy_attended_end',
+                        'Returning Learners: The school years must be one year apart.'
+                    );
+                }
+            }
+        });
 
-            // ✅ Save
-            $student = StudentRegistration::create($data);
-
-            // ✅ Missing data check
-            $missing = [];
-            if (! $student->Form138) {
-                $missing[] = 'Form 138 not uploaded';
-            }
-            if (! $student->PSA) {
-                $missing[] = 'PSA not uploaded';
-            }
-            if (! $student->GradeLevel) {
-                $missing[] = 'Grade Level missing';
-            }
-            if (! $student->Strand) {
-                $missing[] = 'Strand missing';
-            }
-            if (! $student->FatherContactNo) {
-                $missing[] = 'Father Contact No missing';
-            }
-            if (! $student->MotherContactNo) {
-                $missing[] = 'Mother Contact No missing';
-            }
-
-            // ✅ Send email safely
-            try {
-                Mail::to($student->Email)->send(new EnrollmentConfirmation($student, $missing));
-            } catch (\Exception $mailError) {
-                Log::error('Mail send failed: '.$mailError->getMessage());
-            }
-
-            return back()->with('success', 'Registration submitted successfully!');
-        } catch (\Exception $e) {
-            return back()->withInput()->withErrors(['error' => $e->getMessage()]);
+        if ($validator->fails()) {
+            return $request->expectsJson()
+                ? response()->json(['status' => 'error', 'errors' => $validator->errors()], 422)
+                : redirect()->back()->withErrors($validator)->withInput();
         }
+
+        $data = $request->except(['Form138', 'PSA']);
+        if ($request->hasFile('Form138')) {
+            $data['Form138'] = $request->file('Form138')->store('form138', 'public');
+        }
+        if ($request->hasFile('PSA')) {
+            $data['PSA'] = $request->file('PSA')->store('psa', 'public');
+        }
+
+        $data['is_4ps'] = $request->has('is_4ps') ? 1 : 0;
+        $data['application_date'] = now();
+        $data['current_status'] = 'Pending';
+
+        $student = StudentRegistration::create($data);
+
+        $missing = [];
+        if (! $student->Form138) {
+            $missing[] = 'Form 138 not uploaded';
+        }
+        if (! $student->PSA) {
+            $missing[] = 'PSA not uploaded';
+        }
+
+        try {
+            Mail::to($student->Email)->send(new EnrollmentConfirmation($student, $missing));
+        } catch (\Exception $e) {
+            Log::error('Mail failed: '.$e->getMessage());
+        }
+
+        return redirect()->back()->with('success', 'Registration submitted successfully!')->withInput();
     }
 }
