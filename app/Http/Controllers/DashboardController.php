@@ -100,15 +100,20 @@ class DashboardController extends Controller
         /** ---------------------------
          *  Age Distribution
          * -------------------------- */
-        $ageDistribution = Student::selectRaw('TIMESTAMPDIFF(YEAR, DOB, CURDATE()) as age, Gender, COUNT(*) as count')
-            ->whereBetween('created_at', [$syStart, $syEnd])
-            ->groupBy('age', 'Gender')
+        $strands = Strand::all(['StrandID', 'Strand_Name', 'cluster'])->toArray();
+
+        $ageDistributionData = Student::selectRaw('TIMESTAMPDIFF(YEAR, DOB, CURDATE()) as age, Gender, GradeLevel, strands.StrandID, strands.Strand_Name, strands.cluster, COUNT(*) as count')
+            ->join('strands', 'students.StrandID', '=', 'strands.StrandID')
+            ->whereBetween('students.created_at', [$syStart, $syEnd])
+            ->groupBy('age', 'Gender', 'GradeLevel', 'strands.StrandID', 'strands.Strand_Name', 'strands.cluster')
             ->orderBy('age')
-            ->get()
+            ->get();
+
+        $ageDistribution = $ageDistributionData
             ->groupBy('age')
             ->map(function ($group) {
-                $male = $group->where('Gender', 'Male')->first()->count ?? 0;
-                $female = $group->where('Gender', 'Female')->first()->count ?? 0;
+                $male = $group->where('Gender', 'Male')->sum('count');
+                $female = $group->where('Gender', 'Female')->sum('count');
 
                 return [
                     'male' => $male,
@@ -132,17 +137,93 @@ class DashboardController extends Controller
             $adminUsers = User::where('role', 'Admin')
                 ->whereDate('last_active_at', $date)->count();
 
-            $studentUsers = Student::whereDate('last_active_at', $date)->count() +
-                          User::where('role', 'Students')
-                              ->whereDate('last_active_at', $date)->count();
+            $allStudents = Student::whereDate('last_active_at', $date)->count() +
+                         User::where('role', 'Students')
+                             ->whereDate('last_active_at', $date)->count();
+
+            $grade11Students = Student::where('GradeLevel', 'Grade 11')
+                ->whereDate('last_active_at', $date)->count();
+
+            $grade12Students = Student::where('GradeLevel', 'Grade 12')
+                ->whereDate('last_active_at', $date)->count();
 
             $activeUsersData[] = [
                 'date' => $date,
                 'all' => $allUsers,
                 'Admin' => $adminUsers,
-                'Students' => $studentUsers,
+                'Students' => $allStudents,
+                'Grade11' => $grade11Students,
+                'Grade12' => $grade12Students,
             ];
         }
+
+        /** ---------------------------
+         *  Strand Distribution Data
+         * -------------------------- */
+        $strandDistributionData = Student::selectRaw('
+        strands.StrandID,
+        strands.Strand_Name,
+        strands.cluster,
+        students.Gender,
+        students.GradeLevel,
+        COUNT(*) as count
+    ')
+            ->join('strands', 'students.StrandID', '=', 'strands.StrandID')
+            ->whereBetween('students.created_at', [$syStart, $syEnd])
+            ->groupBy('strands.StrandID', 'strands.Strand_Name', 'strands.cluster', 'students.Gender', 'students.GradeLevel')
+            ->get();
+
+        // Create initial strand distribution data (all students)
+        $initialStrandDistribution = [];
+        foreach ($strands as $strand) {
+            $initialStrandDistribution[$strand['StrandID']] = [
+                'id' => $strand['StrandID'],
+                'name' => $strand['Strand_Name'],
+                'cluster' => $strand['cluster'],
+                'count' => 0,
+            ];
+        }
+
+        foreach ($strandDistributionData as $data) {
+            if (isset($initialStrandDistribution[$data->StrandID])) {
+                $initialStrandDistribution[$data->StrandID]['count'] += $data->count;
+            }
+        }
+
+        // Sort by count (highest first)
+        usort($initialStrandDistribution, function ($a, $b) {
+            return $b['count'] - $a['count'];
+        });
+
+        /** ---------------------------
+         *  Student Addresses Distribution
+         * -------------------------- */
+        $addressDistribution = StudentRegistration::select(
+            'student_registration.province_code',
+            'student_registration.city_code',
+            'provinces.province_name',
+            'cities.city_name',
+            DB::raw('COUNT(*) as count')
+        )
+            ->join('provinces', 'student_registration.province_code', '=', 'provinces.province_code')
+            ->join('cities', 'student_registration.city_code', '=', 'cities.city_code')
+            ->whereBetween('application_date', [$syStart, $syEnd])
+            ->groupBy('province_code', 'city_code', 'provinces.province_name', 'cities.city_name')
+            ->orderByDesc('count')
+            ->take(15) // Top 15 locations
+            ->get();
+
+        $topProvinces = StudentRegistration::select(
+            'student_registration.province_code',
+            'provinces.province_name',
+            DB::raw('COUNT(*) as count')
+        )
+            ->join('provinces', 'student_registration.province_code', '=', 'provinces.province_code')
+            ->whereBetween('application_date', [$syStart, $syEnd])
+            ->groupBy('student_registration.province_code', 'provinces.province_name')
+            ->orderByDesc('count')
+            ->take(10) // Top 10 provinces
+            ->get();
 
         /** ---------------------------
          *  Return View
@@ -169,7 +250,13 @@ class DashboardController extends Controller
             'totalUsers',
             'enrollmentTrend',
             'ageDistribution',
+            'ageDistributionData',
             'activeUsersData',
+            'strands',
+            'initialStrandDistribution',
+            'strandDistributionData',
+            'addressDistribution',
+            'topProvinces'
         ));
     }
 }

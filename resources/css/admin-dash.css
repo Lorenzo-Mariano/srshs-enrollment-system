@@ -1,0 +1,215 @@
+body {
+    background-color: #f8f9fa;
+    color: #2c3e50;
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    line-height: 1.6;
+    margin: 0;
+    padding: 0;
+}
+
+/* Page Header (Title left, Year right) */
+.page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: #ffffff;
+    border: 1px solid #e9ecef;
+    border-radius: 16px;
+    padding: 14px 18px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.page-header h3 {
+    margin: 0;
+}
+
+.header-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.header-controls label {
+    font-weight: 600;
+    margin: 0;
+    color: #495057;
+}
+
+.header-controls .form-select {
+    min-width: 220px;
+}
+
+/* Designed dropdown (compact, custom arrow, minimal padding) */
+.select-designed {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    background-color: #ffffff;
+    color: #2c3e50;
+    border: 1.5px solid #d0d7de;
+    border-radius: 12px;
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        background-color 0.2s ease;
+    background-image: url("data:image/svg+xml;utf8,<svg fill='none' stroke='%2309776a' stroke-width='2' viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'><path d='M6 9l6 6 6-6'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    background-size: 16px 16px;
+}
+
+.select-designed:hover {
+    border-color: #b6c2cd;
+}
+
+.select-designed:focus {
+    outline: none;
+    border-color: #09776a;
+    box-shadow: 0 0 0 4px rgba(9, 119, 106, 0.15);
+}
+
+/* Compact variant: halos walang padding, maliit ang taas */
+.select-compact {
+    height: 34px;
+    line-height: 34px;
+    padding: 0 32px 0 10px;
+    /* minimal lang, to prevent clipping */
+    font-size: 0.9rem;
+}
+
+/* For Firefox option baseline alignment */
+@-moz-document url-prefix() {
+    .select-compact {
+        padding-top: 0;
+        padding-bottom: 0;
+    }
+}
+
+.select-designed:disabled {
+    background-color: #f3f4f6;
+    color: #9aa2a9;
+    border-color: #e5e7eb;
+    cursor: not-allowed;
+}
+
+/* Card Styles */
+.card {
+    border-radius: 16px;
+    border: none;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
+    background: #fff;
+}
+
+.card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.15);
+}
+
+.card-header {
+    font-weight: 600;
+    font-size: 1.1rem;
+    background: linear-gradient(135deg, #115b2f 0%, #09776a 100%);
+    color: #fff;
+    border-radius: 16px 16px 0 0 !important;
+    padding: 12px 16px;
+    letter-spacing: 0.5px;
+}
+
+.card-body {
+    padding: 20px;
+}
+
+/* Image Container */
+.card-img-container {
+    height: 220px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 15px;
+    background: #f1f4f9;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.card-img-container img {
+    max-height: 100%;
+    max-width: 100%;
+    object-fit: contain;
+    transition:
+        transform 0.3s ease,
+        filter 0.3s ease;
+}
+
+.card-img-container img:hover {
+    transform: scale(1.05);
+    filter: brightness(1.05);
+}
+
+/* Charts */
+.chart-container {
+    height: 340px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 12px;
+}
+
+canvas {
+    max-height: 280px !important;
+    width: 100% !important;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 992px) {
+    .card-img-container {
+        height: 180px;
+    }
+
+    .chart-container {
+        height: 300px;
+    }
+}
+
+@media (max-width: 768px) {
+    .card-img-container {
+        height: 150px;
+    }
+
+    .chart-container {
+        height: 260px;
+    }
+}
+
+@media (max-width: 576px) {
+    .card {
+        border-radius: 12px;
+    }
+
+    .card-header {
+        font-size: 1rem;
+        padding: 10px 14px;
+    }
+
+    .card-body {
+        padding: 15px;
+    }
+
+    .page-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+
+    .header-controls {
+        width: 100%;
+    }
+
+    .header-controls .form-select {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+}
