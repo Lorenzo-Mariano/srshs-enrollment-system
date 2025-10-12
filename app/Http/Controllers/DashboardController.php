@@ -71,7 +71,7 @@ class DashboardController extends Controller
         $totalRooms = Room::whereBetween('created_at', [$syStart, $syEnd])->count();
         $totalStrands = Strand::whereBetween('created_at', [$syStart, $syEnd])->count();
         $totalUsers = User::whereBetween('created_at', [$syStart, $syEnd])->count();
-        $totalRequest = StudentRegistration::whereBetween('application_date', [$syStart, $syEnd])->count();
+        $totalRequest = StudentRegistration::whereBetween('created_at', [$syStart, $syEnd])->count();
         $totalBoys = Student::where('Gender', 'Male')
             ->whereBetween('created_at', [$syStart, $syEnd])
             ->count();
