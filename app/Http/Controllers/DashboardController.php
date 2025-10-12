@@ -40,12 +40,12 @@ class DashboardController extends Controller
         // Grouped totals
         $totalAcademics = Student::whereBetween('created_at', [$syStart, $syEnd])
             ->whereHas('strand', function ($query) {
-                $query->where('Strand_Name', 'Academic clusters');
+                $query->where('cluster', 'Academic');
             })->count();
 
         $totalTechpro = Student::whereBetween('created_at', [$syStart, $syEnd])
             ->whereHas('strand', function ($query) {
-                $query->where('Strand_Name', 'Techpro clusters');
+                $query->where('cluster', 'TechPro');
             })->count();
 
         /** ---------------------------
