@@ -47,7 +47,7 @@
                                             </button>
                                         </div>
                                         <a href="{{ route('strands.create') }}" class="btn btn-info">
-                                            <i class="fa-solid fa-plus"></i>Add Clusters
+                                            <i class="fa-solid fa-plus"></i>Add Strand
                                         </a>
                                     </form>
                                 </div>

@@ -178,14 +178,24 @@ class StudentController extends Controller
 
         Log::info($student);
 
-        // find all core subjects, plus subjects where strand ID matches that of student
-        $subjects = Subject::where('Grade_Level', $student->GradeLevel)
+        $coreSubjects = Subject::where('subject_type', 'Core')
             ->where(function ($query) use ($student) {
-                $query->where('subject_type', 'core')
-                    ->orWhere('StrandID', $student->strand->StrandID);
+                $query->where('Grade_Level', $student->GradeLevel)
+                    ->orWhere('Grade_Level', 'Both');
             })
             ->orderBy('name')
             ->get();
+
+        $electiveSubjects = Subject::where('subject_type', 'Elective')
+            ->where('StrandID', $student->strand->StrandID)
+            ->where(function ($query) use ($student) {
+                $query->where('Grade_Level', $student->GradeLevel)
+                    ->orWhere('Grade_Level', 'Both');
+            })
+            ->orderBy('name')
+            ->get();
+
+        $subjects = $coreSubjects->merge($electiveSubjects);
 
         return view('student.subjects', compact('subjects', 'student', 'currentSemester'));
     }

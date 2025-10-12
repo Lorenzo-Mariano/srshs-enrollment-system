@@ -61,8 +61,8 @@
                                             <th>Subject ID</th>
                                             <th>Subject</th>
                                             <th>Description</th>
+                                            <th>Type</th>
                                             <th>Semester</th>
-                                            <th>Grade Level</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -72,8 +72,9 @@
                                                     <td>{{ $subject->SubjectID }}</td>
                                                     <td>{{ $subject->name }}</td>
                                                     <td>{{ $subject->description }}</td>
-                                                    <td>{{ $subject->Semester }}</td>
-                                                    <td>{{ $subject->Grade_Level }}</td>
+                                                    <td>{{ $subject->subject_type }}</td>
+                                                    <td>{{ $subject->Semester == 'Both' ? 'Full Year' : $subject->Semester }}
+                                                    </td>
                                                 </tr>
                                             @endforeach
                                         @else

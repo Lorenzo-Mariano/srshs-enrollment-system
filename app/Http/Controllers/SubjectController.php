@@ -19,6 +19,9 @@ class SubjectController extends Controller
 
         $subjects = $query->paginate(5);
 
+        // Remember the current page in the session for returning after edit
+        session(['subjects_page' => request('page', 1)]);
+
         return view('subjects.subjects_list', compact('subjects'));
     }
 
@@ -32,12 +35,17 @@ class SubjectController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'name' => 'required',
-            'StrandID' => 'required|exists:strands,StrandID',
-            'Semester' => 'required|in:1st Semester,2nd Semester',
-            'Grade_Level' => 'required|in:Grade 11,Grade 12',
-            'description' => 'nullable',
+            'name' => 'required|string|max:255',
+            'Semester' => 'required|string',
+            'Grade_Level' => 'required|string',
+            'subject_type' => 'required|string|in:Core,Elective',
+            'description' => 'nullable|string|max:255',
+            'StrandID' => 'nullable|exists:strands,StrandID',
         ]);
+
+        if ($request->subject_type === 'Core') {
+            $data['StrandID'] = null;
+        }
 
         Subject::create($validated);
 
@@ -70,7 +78,8 @@ class SubjectController extends Controller
         $subject = Subject::findOrFail($id);
         $subject->update($data);
 
-        return redirect()->route('subjects.index')->with('success', 'Subject updated successfully!');
+        return redirect()->route('subjects.index', ['page' => session('subjects_page', 1)])
+            ->with('success', 'Subject updated successfully!');
     }
 
     public function destroy($id)

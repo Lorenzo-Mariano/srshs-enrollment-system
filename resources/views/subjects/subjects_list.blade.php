@@ -14,19 +14,23 @@
 </head>
 
 <style>
-    /* Optional: scrollable table if too tall */
-    .table-wrapper {
-        max-height: 65vh;
-        /* adjust as needed */
-        overflow-y: auto;
+    /* Clean, modern table styling */
+    .table th {
+        background-color: #f8f9fa;
+        font-weight: 600;
     }
 
-    /* Compact table cells */
     .table th,
     .table td {
-        padding: 0.5rem;
+        padding: 0.7rem;
         font-size: 0.9rem;
         vertical-align: middle;
+    }
+
+    /* Card with no overflow restrictions */
+    .content-card {
+        border-radius: 0.5rem;
+        box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
     }
 </style>
 
@@ -45,14 +49,14 @@
                         <h4>Subject List</h4>
                     </div>
 
-                    <!-- White Container -->
-                    <div class="card border-0 shadow-sm" style="min-height: calc(100vh - 120px);">
+                    <!-- Clean Content Card -->
+                    <div class="card border-0 shadow-sm content-card">
                         <!-- Header -->
-                        <div class="card-header py-3">
+                        <div class="card-header bg-white py-3">
                             <nav class="navbar bg-body-light">
                                 <div class="container-fluid">
                                     <form class="d-flex justify-content-between align-items-center w-100" role="search"
-                                        method="GET" action="{{ route('students.index') }}">
+                                        method="GET" action="{{ route('subjects.index') }}">
                                         <div class="d-flex">
                                             <input class="form-control me-2" type="search" name="search"
                                                 placeholder="Search by Subject Name" aria-label="Search"
@@ -84,88 +88,89 @@
                             @endif
 
                             <!-- Table Wrapper (scrollable if too big) -->
-                            <div class="table-wrapper">
-                                <div class="table-responsive">
-                                    <table class="table table-hover align-middle text-center">
-                                        <thead>
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle">
+                                    <thead>
+                                        <tr>
+                                            <th>Subject ID</th>
+                                            <th>Cluster</th>
+                                            <th>Subject</th>
+                                            <th>Description</th>
+                                            <th>Semester</th>
+                                            <th>Grade Level</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach ($subjects as $subject)
                                             <tr>
-                                                <th>Subject ID</th>
-                                                <th>Cluster</th>
-                                                <th>Subject</th>
-                                                <th>Description</th>
-                                                <th>Semester</th>
-                                                <th>Grade Level</th>
-                                                <th>Actions</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            @foreach ($subjects as $subject)
-                                                <tr>
-                                                    <td>{{ $subject->SubjectID }}</td>
-                                                    <td>{{ $subject->strand->cluster ?? 'All' }} </td>
-                                                    <td>{{ $subject->name }}</td>
-                                                    <td>{{ $subject->description }}</td>
-                                                    <td>{{ $subject->Semester }}</td>
-                                                    <td>{{ $subject->Grade_Level }}</td>
-                                                    <td>
-                                                        <a href="{{ route('subjects.edit', $subject->SubjectID) }}"
-                                                            class="btn btn-outline-primary btn-sm">
-                                                            <i class="fa-solid fa-pen"></i> Edit
-                                                        </a>
+                                                <td>{{ $subject->SubjectID }}</td>
+                                                <td>{{ $subject->strand->cluster ?? 'All' }} </td>
+                                                <td>{{ $subject->name }}</td>
+                                                <td>{{ $subject->description }}</td>
+                                                <td>{{ $subject->Semester }}</td>
+                                                <td>{{ $subject->Grade_Level }}</td>
+                                                <td>
+                                                    <a href="{{ route('subjects.edit', $subject->SubjectID) }}"
+                                                        class="btn btn-outline-primary btn-sm">
+                                                        <i class="fa-solid fa-pen"></i> Edit
+                                                    </a>
 
-                                                        <button type="button" class="btn btn-outline-danger btn-sm"
-                                                            data-bs-toggle="modal"
-                                                            data-bs-target="#deleteModal{{ $subject->SubjectID }}">
-                                                            <i class="fa-regular fa-trash-can"></i> Delete
-                                                        </button>
+                                                    <button type="button" class="btn btn-outline-danger btn-sm"
+                                                        data-bs-toggle="modal"
+                                                        data-bs-target="#deleteModal{{ $subject->SubjectID }}">
+                                                        <i class="fa-regular fa-trash-can"></i> Delete
+                                                    </button>
 
-                                                        <!-- Delete Modal -->
-                                                        <div class="modal fade"
-                                                            id="deleteModal{{ $subject->SubjectID }}" tabindex="-1"
-                                                            aria-labelledby="deleteModalLabel{{ $subject->SubjectID }}"
-                                                            aria-hidden="true">
-                                                            <div class="modal-dialog modal-dialog-centered">
-                                                                <div class="modal-content">
-                                                                    <div class="modal-header">
-                                                                        <h5 class="modal-title"
-                                                                            id="deleteModalLabel{{ $subject->SubjectID }}">
-                                                                            Confirm Delete
-                                                                        </h5>
-                                                                        <button type="button" class="btn-close"
-                                                                            data-bs-dismiss="modal"
-                                                                            aria-label="Close"></button>
-                                                                    </div>
-                                                                    <div class="modal-body">
-                                                                        Are you sure you want to delete
-                                                                        <strong>{{ $subject->name }}</strong>?
-                                                                    </div>
-                                                                    <div class="modal-footer">
-                                                                        <form
-                                                                            action="{{ route('subjects.destroy', $subject->SubjectID) }}"
-                                                                            method="POST">
-                                                                            @csrf
-                                                                            @method('DELETE')
-                                                                            <button type="submit"
-                                                                                class="btn btn-danger">Delete</button>
-                                                                        </form>
-                                                                        <button type="button" class="btn btn-secondary"
-                                                                            data-bs-dismiss="modal">Cancel</button>
-                                                                    </div>
+                                                    <!-- Delete Modal -->
+                                                    <div class="modal fade" id="deleteModal{{ $subject->SubjectID }}"
+                                                        tabindex="-1"
+                                                        aria-labelledby="deleteModalLabel{{ $subject->SubjectID }}"
+                                                        aria-hidden="true">
+                                                        <div class="modal-dialog modal-dialog-centered">
+                                                            <div class="modal-content">
+                                                                <div class="modal-header">
+                                                                    <h5 class="modal-title"
+                                                                        id="deleteModalLabel{{ $subject->SubjectID }}">
+                                                                        Confirm Delete
+                                                                    </h5>
+                                                                    <button type="button" class="btn-close"
+                                                                        data-bs-dismiss="modal"
+                                                                        aria-label="Close"></button>
+                                                                </div>
+                                                                <div class="modal-body">
+                                                                    Are you sure you want to delete
+                                                                    <strong>{{ $subject->name }}</strong>?
+                                                                </div>
+                                                                <div class="modal-footer">
+                                                                    <form
+                                                                        action="{{ route('subjects.destroy', $subject->SubjectID) }}"
+                                                                        method="POST">
+                                                                        @csrf
+                                                                        @method('DELETE')
+                                                                        <button type="submit"
+                                                                            class="btn btn-danger">Delete</button>
+                                                                    </form>
+                                                                    <button type="button" class="btn btn-secondary"
+                                                                        data-bs-dismiss="modal">Cancel</button>
                                                                 </div>
                                                             </div>
                                                         </div>
-                                                        <!-- End Modal -->
-                                                    </td>
-                                                </tr>
-                                            @endforeach
-                                        </tbody>
-                                    </table>
-                                </div>
+                                                    </div>
+                                                    <!-- End Modal -->
+                                                </td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
                             </div>
                             <!-- End Table Wrapper -->
-
                         </div>
                         <!-- End Card Body -->
+
+                        <div class="d-flex justify-content-center mt-4">
+                            {{ $subjects->links('pagination::bootstrap-5') }}
+                        </div>
                     </div>
                     <!-- End Card -->
                 </div>

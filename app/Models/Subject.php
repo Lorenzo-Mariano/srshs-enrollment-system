@@ -15,7 +15,6 @@ class Subject extends Model
         'StrandID',
         'subject_type', // Core or Elective
         'Semester', // 1st Semester or 2nd Semester or Both
-        'School_Year',
         'Grade_Level', // Grade 11 or 12 or Both
         'description',
     ];
