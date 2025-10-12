@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Province;
 use App\Models\Schedule;
 use App\Models\Section;
 use App\Models\Strand;
@@ -211,7 +212,8 @@ class StudentController extends Controller
 
         $student = Auth::guard('students')->user();
         $registration = $student->registration;
+        $provinces = Province::all();
 
-        return view('student.enrollment_status', compact('student', 'registration'));
+        return view('student.enrollment_status', compact('student', 'registration', 'provinces'));
     }
 }

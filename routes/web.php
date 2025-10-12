@@ -3,7 +3,6 @@
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\MailController;
 // use App\Http\Controllers\OldStudentController;
-use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicPaymentController;
 use App\Http\Controllers\PublicStudentRegistrationController;
@@ -35,7 +34,8 @@ Route::prefix('student')->middleware([CheckUserRole::class.':students'])->group(
     Route::get('/schedule', [StudentController::class, 'schedule'])->name('student.schedule');
     Route::get('/enrollment-status', [StudentController::class, 'enrollmentStatus'])->name('student.enrollment-status');
     Route::post('/student/update-info/{id}', [StudentsController::class, 'updateInfo'])
-    ->name('student.updateInfo');
+        ->name('student.updateInfo');
+    Route::put('students_registration/{id}', [RegistrationController::class, 'update'])->name('student.update.form');
     Route::get('/student/download-enrollment-form', [StudentController::class, 'downloadEnrollmentForm'])
         ->name('student.downloadEnrollmentForm');
 });
@@ -153,7 +153,6 @@ Route::post('/check-email', [PublicStudentRegistrationController::class, 'checkE
 // public student payment form
 Route::get('/public_payment/create', [PublicPaymentController::class, 'public_create'])->name('students_payment.create');
 Route::post('/public_payment/store', [PublicPaymentController::class, 'store'])->name('students_payment.store');
-
 
 Route::get('/sw.js', function () {
     return response(file_get_contents(public_path('sw.js')), 200)

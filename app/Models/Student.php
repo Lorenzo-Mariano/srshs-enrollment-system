@@ -34,7 +34,7 @@ class Student extends Authenticatable implements CanResetPassword
 
     public function registration()
     {
-        return $this->belongsTo(Registration::class, 'RegistrationID', 'RegistrationID');
+        return $this->belongsTo(StudentRegistration::class, 'RegistrationID', 'RegistrationID');
     }
 
     public function strand()

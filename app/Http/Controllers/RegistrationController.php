@@ -23,13 +23,6 @@ use PhpOffice\PhpWord\PhpWord;
 
 class RegistrationController extends Controller
 {
-    public function __construct()
-    {
-        if (! Auth::check()) {
-            redirect('/login')->send();
-        }
-    }
-
     public function index(Request $request)
     {
         $user = Auth::user();
@@ -149,8 +142,15 @@ class RegistrationController extends Controller
             } else {
                 $this->handleGeneralEdit($request, $registration);
 
-                return redirect()->route('students_registration.index')
-                    ->with('success', 'Registration updated successfully');
+                if (Auth::guard('students')->check()) {
+                    return redirect()->route('student.enrollment-status')->with('success', 'Information updated successfully!');
+                }
+
+                if (Auth::guard('web')->check()) {
+                    return redirect()->route('students_registration.index')->with('success', 'Student info updated successfully!');
+                }
+
+                return redirect('/')->with('error', 'Session expired. Please log in again.');
             }
         } catch (\Exception $e) {
             return back()->withInput()->withErrors(['error' => 'Update failed. '.$e->getMessage()]);
@@ -211,12 +211,13 @@ class RegistrationController extends Controller
 
     private function handleGeneralEdit(Request $request, StudentRegistration $registration)
     {
+
         $nameRegex = '/^[A-Za-zÑñ\s\'\-]+$/';
 
         $rules = [
             'LRN' => ['required', 'regex:/^[1-6]\d{5}(1[2-9]|[2-9]\d)\d{4}$/'],
             'DOB' => ['required', 'date'],
-            'Gender' => ['required', 'in:Male,Female'],
+            'Gender' => ['required', 'in:Male,Female,Other'],
 
             'FirstName' => ['required', 'string', "regex:$nameRegex"],
             'MiddleName' => ['nullable', 'string', "regex:$nameRegex"],
@@ -227,7 +228,6 @@ class RegistrationController extends Controller
             'Strand' => ['required', 'exists:strands,StrandID'],
             'ContactNo' => ['required', 'regex:/^(09|\+639)\d{9}$/'],
 
-            // Unique email, ignore current registration
             'Email' => ['required', 'email', 'unique:student_registration,Email,'.$registration->RegistrationID.',RegistrationID'],
 
             'father_first_name' => ['nullable', 'string', "regex:$nameRegex"],
@@ -258,15 +258,16 @@ class RegistrationController extends Controller
         $validator = Validator::make($request->all(), $rules);
 
         $validator->after(function ($validator) use ($request) {
-            // Parent/guardian check
             $parentTypes = ['father', 'mother', 'guardian'];
             $parentOrGuardianFilled = false;
+
             foreach ($parentTypes as $type) {
                 if ($request->filled("{$type}_first_name") && $request->filled("{$type}_last_name")) {
                     $parentOrGuardianFilled = true;
                     break;
                 }
             }
+
             if (! $parentOrGuardianFilled) {
                 $validator->errors()->add(
                     'parent_or_guardian',
@@ -274,9 +275,9 @@ class RegistrationController extends Controller
                 );
             }
 
-            // Returning learner school info check
             $fields = ['LastGradeLevel', 'last_sy_attended_start', 'last_sy_attended_end', 'last_school_attended'];
             $filledCount = collect($fields)->filter(fn ($field) => $request->filled($field))->count();
+
             if ($filledCount > 0 && $filledCount < count($fields)) {
                 $validator->errors()->add(
                     'last_school_info',
@@ -300,8 +301,8 @@ class RegistrationController extends Controller
                 : redirect()->back()->withErrors($validator)->withInput();
         }
 
+        // --- Prepare and update registration data ---
         $data = $request->except(['Form138', 'PSA']);
-
         if ($request->hasFile('Form138')) {
             $data['Form138'] = $request->file('Form138')->store('form138', 'public');
         }
@@ -310,8 +311,19 @@ class RegistrationController extends Controller
         }
 
         $data['is_4ps'] = $request->has('is_4ps') ? 1 : 0;
-
         $registration->update($data);
+
+        // --- Update associated student record if exists ---
+        $student = $registration->student;
+        if ($student) {
+            $student->update([
+                'DOB' => $registration->DOB,
+                'Gender' => $registration->Gender,
+                'ContactNo' => $registration->ContactNo,
+                'StrandID' => $registration->Strand,
+                'GradeLevel' => $registration->GradeLevel,
+            ]);
+        }
     }
 
     private function handleStatusUpdate(Request $request, StudentRegistration $registration)
