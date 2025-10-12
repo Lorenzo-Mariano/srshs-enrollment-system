@@ -18,7 +18,7 @@ class SuperAdminSeeder extends Seeder
 
         if (!$admin) {
             User::create([
-                'name' => 'Principal Admin',
+                'name' => 'Donabel Germino',
                 'email' => 'admin@santarosa.edu.ph',
                 'password' => Hash::make('qwedcxzas'),
                 'role' => 'Admin'

@@ -41,38 +41,39 @@ class PublicStudentRegistrationController extends Controller
         return response()->json(['exists' => $exists]);
     }
 
-    // ✅ Save new registration
+    // ✅ Store new registration
     public function store(Request $request)
     {
         try {
             $data = $request->validate([
-                // Names only letters
-                'FirstName' => ['required', 'string', 'max:50', 'regex:/^[A-Za-z\s\-]+$/'],
-                'MiddleName' => ['nullable', 'string', 'max:50', 'regex:/^[A-Za-z\s\-]+$/'],
-                'LastName' => ['required', 'string', 'max:50', 'regex:/^[A-Za-z\s\-]+$/'],
+                // Names
+                'FirstName'  => ['required', 'string', 'max:50', 'regex:/^[A-Za-z.\'\s\-]+$/'],
+                'MiddleName' => ['nullable', 'string', 'max:50', 'regex:/^[A-Za-z.\'\s\-]+$/'],
+                'LastName'   => ['required', 'string', 'max:50', 'regex:/^[A-Za-z.\'\s\-]+$/'],
 
                 // Date & Gender
-                'DOB' => 'required|date',
-                'Gender' => 'required|string|in:Male,Female,Other',
-                'Address' => 'required|string',
+                'DOB'             => 'required|date',
+                'Gender'          => 'required|string|in:Male,Female,Other',
+                'Address'         => 'required|string',
 
-                // PH numbers only
-                'ContactNo' => ['required', 'regex:/^(09\d{9}|\+639\d{9})$/'],
-                'Email' => 'required|string|email|max:100|unique:student_registration,Email',
+                // Contact
+                'ContactNo'       => ['required', 'regex:/^(09\d{9}|\+639\d{9})$/'],
+                'Email'           => 'required|string|email|max:100|unique:student_registration,Email',
+                
 
                 // Academic
-                'Strand' => 'required|integer|exists:strands,StrandID', // strands table, see StrandID
-                'GradeLevel' => 'required|string|in:Grade 11,Grade 12',
+                'Strand'          => 'required|integer|exists:strands,StrandID',
+                'GradeLevel'      => 'required|string|in:Grade 11,Grade 12',
 
                 // Parents
-                'FatherFullName' => ['required', 'string', 'max:100', 'regex:/^[A-Za-z\s\-]+$/'],
-                'MotherFullName' => ['required', 'string', 'max:100', 'regex:/^[A-Za-z\s\-]+$/'],
+                'FatherFullName' => ['required', 'string', 'max:100', 'regex:/^[A-Za-z.\'\s\-]+$/'],
+                'MotherFullName' => ['required', 'string', 'max:100', 'regex:/^[A-Za-z.\'\s\-]+$/'],
                 'FatherContactNo' => ['required', 'regex:/^(09\d{9}|\+639\d{9})$/'],
                 'MotherContactNo' => ['required', 'regex:/^(09\d{9}|\+639\d{9})$/'],
 
                 // Files
-                'Form138' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:5120',
-                'PSA' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:5120',
+                'Form138'         => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:5120',
+                'PSA'             => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:5120',
             ]);
 
             // ✅ Handle Form138

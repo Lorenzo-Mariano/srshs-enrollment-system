@@ -81,6 +81,6 @@ class ScheduleSeeder extends Seeder
             Schedule::create($schedule);
         }
 
-        $this->command->info('Sample schedules seeded successfully!');
+        $this->command->info('Schedules seeded successfully!');
     }
 }

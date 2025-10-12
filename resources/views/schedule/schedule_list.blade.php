@@ -28,9 +28,10 @@
                     <div class="mb-3">
                         <h4>Schedule List</h4>
                     </div>
-                    <!-- Table Element -->
-                    <div class="card border-0">
-                        <div class="card-header">
+                    <!-- White Container -->
+                    <div class="card border-0 shadow-sm" style="min-height: calc(100vh - 120px);">
+                        <!-- Header -->
+                        <div class="card-header py-3">
                             <nav class="navbar bg-body-light">
                                 <div class="container-fluid">
                                     <form class="d-flex justify-content-between align-items-center w-100" role="search" method="GET" action="{{ route('schedule.index') }}">

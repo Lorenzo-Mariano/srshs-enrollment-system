@@ -17,6 +17,40 @@
     <!-- Custom CSS -->
     <link rel="stylesheet" href="{{ asset('css/style.css') }}">
     <link rel="icon" type="image/png" href="{{ asset('images/logo.png') }}">
+        <style>
+        /* Para mas mahaba at readable rows */
+        .table td, .table th {
+            padding: 1rem 1rem;
+            vertical-align: middle;
+        }
+
+        /* Card body scrollable hanggang dulo ng page */
+        .card-body {
+            height: calc(100vh - 250px); /* adjust mo kung may footer/navbar */
+            overflow-y: auto;
+        }
+
+        /* Sticky header ng table */
+        .table thead th {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            background: #f8f9fa;
+        }
+        /* siguraduhin na flex layout yung card */
+        .card {
+            display: flex;
+            flex-direction: column;
+        }
+        .card-body {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        .table-wrapper {
+            margin-top: auto; /* itulak pababa */
+        }
+    </style>
 </head>
 
 <body>
@@ -37,32 +71,33 @@
                     </div>
 
                     <!-- Table Card -->
-                    <div class="card border-0">
-                        <div class="card-header">
-                            <h6 class="card-subtitle text-muted">
-                                <nav class="navbar bg-body-light">
-                                    <div class="container-fluid">
-                                        <form class="d-flex justify-content-between align-items-center w-100"
+                    <!-- White Container -->
+                    <div class="card border-0 shadow-sm" style="min-height: calc(100vh - 120px);">
+                        <!-- Header -->
+                        <div class="card-header py-3">
+                            <nav class="navbar bg-body-light">
+                                <div class="container-fluid">
+                                        <form class="d-flex justify-content-between align-items-center w-100" 
                                               role="search" method="GET" action="{{ route('students_registration.index') }}">
-
+                                            
                                             <div class="d-flex">
-                                                <input class="form-control me-2" type="search" name="search"
-                                                       placeholder="Search by Registration ID"
+                                                <input class="form-control me-2" type="search" name="search" 
+                                                       placeholder="Search by ID or Name" 
                                                        aria-label="Search" value="{{ request('search') }}">
                                                 <button class="btn btn-outline-success" type="submit">
                                                     <i class="fa-solid fa-magnifying-glass"></i>
                                                 </button>
-                                            </div>
+                                            </div>                          
                                                 <div class="d-flex gap-2">
                                                     {{-- Add New --}}
                                                     <a href="{{ route('students_registration.create') }}" class="btn btn-info">
-                                                        <i class="fa-solid fa-plus"></i>
+                                                        <i class="fa-solid fa-plus"></i> 
                                                     </a>
 
                                                     {{-- Export Dropdown --}}
                                                     <div class="btn-group">
-                                                        <button type="button" class="btn btn-success dropdown-toggle"
-                                                                data-bs-toggle="dropdown" aria-expanded="false"
+                                                        <button type="button" class="btn btn-success dropdown-toggle" 
+                                                                data-bs-toggle="dropdown" aria-expanded="false" 
                                                                 style="background-color:#28a745; border-color:#28a745;">
                                                             <i class="fa-solid fa-download"></i>
                                                         </button>
@@ -97,8 +132,11 @@
                             </h6>
                         </div>
 
-                        <div class="card-body">
-                            <table class="table">
+                            <!-- Flex container para sa table lang -->
+                            <div class="d-flex flex-column" style="height: 100%;">
+                                <div class="mt-auto">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle text-center">
                                 <thead>
                                     <tr>
                                         <th>ID</th>
@@ -114,22 +152,22 @@
                                         <tr>
                                             <td>{{ $registration->RegistrationID }}</td>
                                             <td>{{ $registration->FirstName }} {{ $registration->MiddleName }} {{ $registration->LastName }}</td>
-                                            <td>{{ $registration->chosen_strand->Strand_Name }}</td>
+                                            <td>{{ $registration->Strand }}</td>
                                             <td>{{ $registration->GradeLevel }}</td>
                                             <td>
-                                                <button type="button" class="btn btn-info btn-sm text-dark"
+                                                <button type="button" class="btn btn-info btn-sm text-dark" 
                                                         data-bs-toggle="modal" data-bs-target="#detailsModal{{ $registration->RegistrationID }}">
                                                     <i class="fa-solid fa-eye"></i> View Details
                                                 </button>
                                             </td>
                                             <td>
-                                                <a href="{{ route('students_registration.edit', $registration->RegistrationID) }}"
+                                                <a href="{{ route('students_registration.edit', $registration->RegistrationID) }}" 
                                                    class="btn btn-outline-primary btn-sm">
                                                     <i class="fa-solid fa-edit"></i> Edit
                                                 </a>
 
-                                                <form action="{{ route('students_registration.destroy', $registration->RegistrationID) }}"
-                                                      method="POST" class="d-inline"
+                                                <form action="{{ route('students_registration.destroy', $registration->RegistrationID) }}" 
+                                                      method="POST" class="d-inline" 
                                                       onsubmit="return confirm('Are you sure you want to delete this registration?');">
                                                     @csrf
                                                     @method('DELETE')
@@ -141,7 +179,7 @@
                                         </tr>
 
                                         <!-- Details Modal -->
-                                        <div class="modal fade" id="detailsModal{{ $registration->RegistrationID }}" tabindex="-1"
+                                        <div class="modal fade" id="detailsModal{{ $registration->RegistrationID }}" tabindex="-1" 
                                              aria-labelledby="detailsModalLabel{{ $registration->RegistrationID }}" aria-hidden="true">
                                             <div class="modal-dialog modal-lg">
                                                 <div class="modal-content">
@@ -173,7 +211,7 @@
                                                         <div class="row mt-3">
                                                             <div class="col-md-6">
                                                                 <h6>Academic Information</h6>
-                                                                <p><strong>Strand:</strong> {{ $registration->chosen_strand->Strand_Name }}</p>
+                                                                <p><strong>Strand:</strong> {{ $registration->Strand }}</p>
                                                                 <p><strong>Grade Level:</strong> {{ $registration->GradeLevel }}</p>
                                                             </div>
                                                             <div class="col-md-6">
@@ -185,22 +223,34 @@
                                                             </div>
                                                         </div>
 
-                                                        @if($registration->Form138)
-                                                            <div class="row mt-3">
-                                                                <div class="col-12">
-                                                                    <h6>Form 138</h6>
-                                                                    <img src="{{ asset('storage/' . $registration->Form138) }}"
-                                                                         class="img-fluid" alt="Form 138">
-                                                                </div>
+                                                        @if($registration->Form138 || $registration->PSA)
+                                                        <div class="row mt-4">
+                                                            <div class="col-12">
+                                                                @if($registration->Form138)
+                                                                    <h6 class="fw-bold">Form 138</h6>
+                                                                    <hr class="mt-1 mb-3">
+                                                                    <img src="{{ asset('storage/' . $registration->Form138) }}" 
+                                                                        class="img-fluid border rounded p-2 mb-4" 
+                                                                        alt="Form 138">
+                                                                @endif
+
+                                                                @if($registration->PSA)
+                                                                    <h6 class="fw-bold">PSA Birth Certificate</h6>
+                                                                    <hr class="mt-1 mb-3">
+                                                                    <img src="{{ asset('storage/' . $registration->PSA) }}" 
+                                                                        class="img-fluid border rounded p-2" 
+                                                                        alt="PSA">
+                                                                @endif
                                                             </div>
-                                                        @endif
+                                                        </div>
+                                                    @endif
                                                     </div>
 
                                                     <div class="modal-footer">
                                                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
 
                                                         @if($registration->current_status !== 'Approved')
-                                                            <form action="{{ route('students_registration.update', $registration->RegistrationID) }}"
+                                                            <form action="{{ route('students_registration.update', $registration->RegistrationID) }}" 
                                                                   method="POST" class="d-inline">
                                                                 @csrf
                                                                 @method('PUT')
@@ -210,7 +260,7 @@
                                                                 </button>
                                                             </form>
 
-                                                            <form action="{{ route('students_registration.update', $registration->RegistrationID) }}"
+                                                            <form action="{{ route('students_registration.update', $registration->RegistrationID) }}" 
                                                                   method="POST" class="d-inline">
                                                                 @csrf
                                                                 @method('PUT')

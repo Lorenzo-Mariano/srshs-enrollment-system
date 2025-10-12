@@ -33,7 +33,7 @@
   
 
     <!-- Logo centered -->
-    <a class="navbar-brand mx-auto" href="#">
+    <a class="navbar-brand mx-auto" href="/">
       <img src="{{ asset('images/logos/logos.png') }}" 
            class="logo-full" 
            alt="Logo">

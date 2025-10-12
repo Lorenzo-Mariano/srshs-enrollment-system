@@ -34,11 +34,12 @@
 
                     <div class="row mt-3">
                         <div class="col-md-4">
-                            <div class="card shadow-sm border-0 h-100">
+                            <div class="card shadow-sm border-0 h-100"
+                                onclick="window.location='{{ route('student.enrollment-status') }}'">
                                 <div class="card-body text-center">
                                     <i class="fa-solid fa-clipboard-check fa-2x text-primary mb-2"></i>
                                     <h5 class="card-title fw-bold">Enrollment Status</h5>
-                                    <p class="h4 text-muted">{{ $student->registration->current_status ?? 'No submission' }}</p>
+                                    <p class="h5 text-muted">{{ $student->registration->current_status ?? 'No submission' }}</p>
                                 </div>
                             </div>
                         </div>

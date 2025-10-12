@@ -40,7 +40,7 @@ class SubjectSeeder extends Seeder
                 [
                     'name' => 'Science',
                     'StrandID' => $strand->StrandID,
-                    'Semester' => '2nd Semester',
+                    'Semester' => '1st Semester',
                     'School_Year' => '2025-2026',
                     'Grade_Level' => 'Grade 11',
                     'description' => 'Earth and Life Science',
@@ -49,25 +49,25 @@ class SubjectSeeder extends Seeder
                 [
                     'name' => 'English 2',
                     'StrandID' => $strand->StrandID,
-                    'Semester' => '1st Semester',
+                    'Semester' => '2nd Semester',
                     'School_Year' => '2025-2026',
-                    'Grade_Level' => 'Grade 12',
+                    'Grade_Level' => 'Grade 11',
                     'description' => 'Basic English Communication Skills',
                 ],
                 [
                     'name' => 'Mathematics 2',
                     'StrandID' => $strand->StrandID,
-                    'Semester' => '1st Semester',
+                    'Semester' => '2nd Semester',
                     'School_Year' => '2025-2026',
-                    'Grade_Level' => 'Grade 12',
+                    'Grade_Level' => 'Grade 11',
                     'description' => 'General Mathematics',
                 ],
                 [
                     'name' => 'Science 2',
                     'StrandID' => $strand->StrandID,
-                    'Semester' => '1st Semester',
+                    'Semester' => '2nd Semester',
                     'School_Year' => '2025-2026',
-                    'Grade_Level' => 'Grade 12',
+                    'Grade_Level' => 'Grade 11',
                     'description' => 'Earth and Life Science',
                 ],
             ];
@@ -78,3 +78,4 @@ class SubjectSeeder extends Seeder
         }
     }
 }
+        

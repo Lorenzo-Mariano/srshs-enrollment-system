@@ -29,6 +29,9 @@
 </head>
 <body>
 <div class="container py-4">
+  <div class="wrapper">
+    <div class="main">
+        @include('layouts.pub_navbar')
 
   <h4 class="mb-3 fw-bold text-center">Student Enrollment Form</h4>
 
@@ -52,21 +55,22 @@
         <!-- Name Fields -->
         <div class="col-md-4">
           <label class="form-label">First Name</label>
-          <input type="text" name="FirstName" value="{{old('FirstName')}}" class="form-control capitalize-name" placeholder="Daniel" required>
+          <input type="text" name="FirstName" value="{{old('FirstName')}}" class="form-control capitalize-name" placeholder="Daniel" required pattern="^[a-zA-Z]+([ .]?[a-zA-Z]+)*$" title="Only letters, spaces, dots, or hyphens allowed">
         </div>
         <div class="col-md-4">
           <label class="form-label">Middle Name</label>
-          <input type="text" name="MiddleName" value="{{old('MiddleName')}}" class="form-control capitalize-name" placeholder="Zabat">
+          <input type="text" name="MiddleName" value="{{old('MiddleName')}}" class="form-control capitalize-name" placeholder="Zabat" pattern="^([a-zA-Z]+([ .]?[a-zA-Z]+)*)?$" title="Only letters, spaces, dots, or hyphens allowed">
         </div>
         <div class="col-md-4">
           <label class="form-label">Last Name</label>
-          <input type="text" name="LastName" value="{{old('LastName')}}" class="form-control capitalize-name" placeholder="Moreno" required>
+          <input type="text" name="LastName" value="{{old('LastName')}}" class="form-control capitalize-name" placeholder="Moreno" pattern="^[a-zA-Z]+([ .'-]?[a-zA-Z]+)*$"  title="Only letters, spaces, dots, or hyphens allowed">
         </div>
 
         <!-- Personal Info -->
         <div class="col-md-4">
           <label class="form-label">Date of Birth</label>
           <input type="date" name="DOB" value="{{old('DOB')}}" class="form-control" required>
+          <div class="invalid-feedback" id="dobError"></div>
         </div>
         <div class="col-md-4">
           <label class="form-label">Gender</label>
@@ -84,12 +88,12 @@
         <!-- Contacts -->
         <div class="col-md-4">
           <label class="form-label">Student Contact No.</label>
-          <input type="text" name="ContactNo" value="{{ old("ContactNo") }}" id="ContactNo" class="form-control" placeholder="09XXXXXXXXX" required>
+          <input type="text" name="ContactNo" value="{{ old("ContactNo") }}" id="ContactNo" class="form-control" placeholder="09XXXXXXXXX or +639XXXXXXXXX" required>
           <div class="invalid-feedback" id="contactError"></div>
         </div>
         <div class="col-md-4">
           <label class="form-label">Email</label>
-          <input type="email" name="Email" value="{{ old("Email") }}"id="Email" class="form-control" placeholder="name@phinmaed.com" required>
+          <input type="email" name="Email" value="{{ old("Email") }}" id="Email" class="form-control" placeholder="name@phinmaed.com" required>
           <div class="invalid-feedback" id="emailError"></div>
         </div>
         <div class="col-md-4">
@@ -102,30 +106,28 @@
           <label class="form-label">Strand</label>
           <select name="Strand" class="form-select" required>
             <option value="">Select...</option>
-                @foreach(App\Models\Strand::all() as $strand)
-                  <option value="{{ $strand->StrandID }}" {{ old('Strand') == $strand->StrandID ? 'selected' : '' }}>{{ $strand->Strand_Name }}</option>
-                @endforeach
+            @foreach(App\Models\Strand::all() as $strand)
+              <option value="{{ $strand->StrandID }}" {{ old('Strand') == $strand->StrandID ? 'selected' : '' }}>{{ $strand->Strand_Name }}</option>
+            @endforeach
           </select>
         </div>
         <div class="col-md-4">
           <label class="form-label">Father Full Name</label>
-          <input type="text" name="FatherFullName" value="{{ old("FatherFullName") }}" class="form-control capitalize-name" required>
+          <input type="text" name="FatherFullName" value="{{ old("FatherFullName") }}" class="form-control capitalize-name" required pattern="^[a-zA-Z]+([ .]?[a-zA-Z]+)*$" title="Only letters, spaces, and dots allowed">
         </div>
         <div class="col-md-4">
           <label class="form-label">Father Contact No.</label>
-          <input type="text" name="FatherContactNo" value="{{ old("FatherContactNo") }}" class="form-control" placeholder="09XXXXXXXXX"
-            maxlength="11" pattern="^09\d{9}$"
-            oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,11)" required>
+          <input type="text" name="FatherContactNo" value="{{ old("FatherContactNo") }}" class="form-control" placeholder="09XXXXXXXXX or +639XXXXXXXXX" id="FatherContactNo" required>
+          <div class="invalid-feedback" id="fatherContactError"></div>
         </div>
         <div class="col-md-4">
           <label class="form-label">Mother Full Name</label>
-          <input type="text" name="MotherFullName" value="{{ old("MotherFullName") }}" class="form-control capitalize-name" required>
+          <input type="text" name="MotherFullName" value="{{ old("MotherFullName") }}" class="form-control capitalize-name" required pattern="^[a-zA-Z]+([ .]?[a-zA-Z]+)*$" title="Only letters, spaces, and dots allowed">
         </div>
         <div class="col-md-4">
           <label class="form-label">Mother Contact No.</label>
-          <input type="text" name="MotherContactNo" value="{{ old("MotherContactNo") }}" class="form-control" placeholder="09XXXXXXXXX"
-            maxlength="11" pattern="^09\d{9}$"
-            oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,11)" required>
+          <input type="text" name="MotherContactNo" value="{{ old("MotherContactNo") }}" class="form-control" placeholder="09XXXXXXXXX or +639XXXXXXXXX" id="MotherContactNo" required>
+          <div class="invalid-feedback" id="motherContactError"></div>
         </div>
 
         <!-- Optional Fields -->
@@ -185,10 +187,12 @@ document.addEventListener('DOMContentLoaded', function() {
         setTimeout(() => window.location.href = "{{ route('login') }}", 8000);
     @endif
 
-    // Auto Capitalize Names
+    // Auto Capitalize Names (dots allowed)
     document.querySelectorAll('.capitalize-name').forEach(input => {
         input.addEventListener('input', function () {
-            this.value = this.value.toLowerCase().replace(/\b\w/g, char => char.toUpperCase());
+            this.value = this.value
+                .toLowerCase()
+                .replace(/\b\w/g, char => char.toUpperCase());
         });
     });
 
@@ -219,20 +223,48 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
-    // Contact No. validation (Philippines format)
-    const contactInput = document.getElementById("ContactNo");
-    const contactError = document.getElementById("contactError");
-    contactInput.addEventListener("input", function () {
-        const pattern = /^09\d{9}$/; // starts with 09 + 9 digits
-        if (!pattern.test(contactInput.value)) {
-            contactInput.classList.add("is-invalid");
-            contactError.textContent = "Enter a valid PH number (09XXXXXXXXX)";
+    // Contact No. validation (PH format with 09 or +63)
+    function validateContact(inputId, errorId) {
+        const el = document.getElementById(inputId);
+        const err = document.getElementById(errorId);
+        el.addEventListener("input", function () {
+            const pattern = /^(09\d{9}|\+639\d{9})$/;
+            if (!pattern.test(el.value)) {
+                el.classList.add("is-invalid");
+                err.textContent = "Enter a valid PH number (09XXXXXXXXX or +639XXXXXXXXX)";
+            } else {
+                el.classList.remove("is-invalid");
+                err.textContent = "";
+            }
+        });
+    }
+
+    validateContact("ContactNo", "contactError");
+    validateContact("FatherContactNo", "fatherContactError");
+    validateContact("MotherContactNo", "motherContactError");
+});
+
+    // DOB Validation (minimum 15 years old, no upper limit)
+    const dobInput = document.getElementById("DOB");
+    const dobError = document.getElementById("dobError");
+
+    dobInput.addEventListener("change", function () {
+        const dob = new Date(dobInput.value);
+        const today = new Date();
+        let age = today.getFullYear() - dob.getFullYear();
+        const m = today.getMonth() - dob.getMonth();
+        if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) {
+            age--;
+        }
+
+        if (age < 15) {
+            dobInput.classList.add("is-invalid");
+            dobError.textContent = "You must be at least 15 years old to enroll in Grade 11.";
         } else {
-            contactInput.classList.remove("is-invalid");
-            contactError.textContent = "";
+            dobInput.classList.remove("is-invalid");
+            dobError.textContent = "";
         }
     });
-});
 </script>
 
 </body>

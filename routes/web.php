@@ -30,6 +30,10 @@ Route::prefix('student')->middleware([CheckUserRole::class.':students'])->group(
     Route::get('/subjects', [StudentController::class, 'subjects'])->name('student.subjects');
     Route::get('/schedule', [StudentController::class, 'schedule'])->name('student.schedule');
     Route::get('/enrollment-status', [StudentController::class, 'enrollmentStatus'])->name('student.enrollment-status');
+    Route::post('/student/update-info/{id}', [StudentsController::class, 'updateInfo'])
+    ->name('student.updateInfo');
+    Route::get('/student/download-enrollment-form', [StudentController::class, 'downloadEnrollmentForm'])
+        ->name('student.downloadEnrollmentForm');
 });
 
 // Mail Routes
@@ -83,15 +87,6 @@ Route::prefix('admin')->middleware([CheckUserRole::class.':web'])->group(functio
     Route::get('/users/report/word', [UserController::class, 'reportCsv'])->name('users.report.word');
 });
 
-Route::middleware(['auth'])->group(function () {
-    Route::get('/Payment', [PaymentController::class, 'Payment_list'])->name('students_payment.Payment_list');
-    Route::get('/Payment/create', [PaymentController::class, 'cashier_create'])->name('cashier_payment.create');
-    Route::post('/Payment/store', [PaymentController::class, 'cashier_store'])->name('cashier_payment.store');
-    Route::get('/Payment/{id}/edit', [PaymentController::class, 'edit'])->name('students_payment.edit');
-    Route::put('/Payment/{id}', [PaymentController::class, 'update'])->name('students_payment.update');
-    Route::delete('/Payment/{id}', [PaymentController::class, 'destroy'])->name('students_payment.destroy');
-});
-
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
@@ -109,3 +104,14 @@ Route::post('/check-email', [PublicStudentRegistrationController::class, 'checkE
 // public student payment form
 Route::get('/public_payment/create', [PublicPaymentController::class, 'public_create'])->name('students_payment.create');
 Route::post('/public_payment/store', [PublicPaymentController::class, 'store'])->name('students_payment.store');
+
+
+Route::get('/sw.js', function () {
+    return response(file_get_contents(public_path('sw.js')), 200)
+        ->header('Content-Type', 'application/javascript');
+});
+
+Route::get('/manifest.json', function () {
+    return response(file_get_contents(public_path('manifest.json')), 200)
+        ->header('Content-Type', 'application/json');
+});

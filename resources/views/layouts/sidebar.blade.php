@@ -115,6 +115,83 @@
     background-color: #95a5a6 !important;
     color: #fff !important;
 }
+#sidebar {
+    transform: translateX(0);
+}
+@media (max-width: 768px) {
+    #sidebar {
+        transform: translateX(-100%);
+    }
+    #sidebar.active {
+        transform: translateX(0);
+    }
+}
+
+/* ======= MOBILE SIDEBAR BEHAVIOR ======= */
+@media (max-width: 768px) {
+    #sidebar {
+        position: fixed;
+        top: 0;
+        left: -250px; /* nakatago sa labas ng screen */
+        width: 230px;
+        height: 100vh;
+        z-index: 1050;
+        transition: all 0.3s ease-in-out;
+        border-radius: 0;
+        margin: 0;
+    }
+
+    /* Sidebar open state */
+    #sidebar.active {
+        left: 0;
+    }
+
+    /* Dim background overlay kapag open ang sidebar */
+    body.sidebar-open::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 1040;
+    }
+
+    /* I-adjust ang main content */
+    #main-content {
+        margin-left: 0 !important;
+        transition: none;
+    }
+
+    /* Itago ang collapse functionality sa mobile */
+    #sidebar.collapsed {
+        width: 230px;
+    }
+}
+
+/* ======= HAMBURGER MENU BUTTON ======= */
+.hamburger-menu {
+    display: none;
+    position: fixed;
+    top: 15px;
+    left: 15px;
+    z-index: 1060;
+    background: #094623;
+    border: none;
+    border-radius: 8px;
+    width: 45px;
+    height: 45px;
+    color: white;
+    font-size: 24px;
+    cursor: pointer;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+}
+
+@media (max-width: 768px) {
+    .hamburger-menu {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+}
 
 /* ================= MAIN CONTENT ================= */
 #main-content {
@@ -125,6 +202,7 @@
 #sidebar.collapsed ~ #main-content {
     margin-left: 90px;
 }
+
 
 </style>
 
@@ -280,3 +358,59 @@
         </ul>
     </div>
 </aside>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const sidebar = document.getElementById("sidebar");
+    const toggleButton = document.querySelector("#sidebarToggle, .toggle-btn, .hamburger"); // flexible selector
+
+    if (toggleButton) {
+        toggleButton.addEventListener("click", function (e) {
+            e.stopPropagation(); // prevent click bubbling
+            sidebar.classList.toggle("active");
+            document.body.classList.toggle("sidebar-open");
+        });
+    }
+
+    // Close sidebar when clicking outside
+    document.addEventListener("click", function (e) {
+        if (
+            document.body.classList.contains("sidebar-open") &&
+            !sidebar.contains(e.target) &&
+            !e.target.closest("#sidebarToggle, .toggle-btn, .hamburger")
+        ) {
+            sidebar.classList.remove("active");
+            document.body.classList.remove("sidebar-open");
+        }
+    });
+});
+
+document.addEventListener("DOMContentLoaded", function () {
+    const sidebar = document.getElementById("sidebar");
+    const desktopToggle = document.querySelector("#sidebarToggle, .toggle-btn"); // para sa desktop toggle
+
+    // Mobile toggle functionality
+    if (mobileToggle) {
+        mobileToggle.addEventListener("click", function (e) {
+            e.stopPropagation();
+            sidebar.classList.toggle("active");
+            document.body.classList.toggle("sidebar-open");
+        });
+    }
+
+    // Desktop toggle functionality (kung meron)
+    if (desktopToggle) {
+        desktopToggle.addEventListener("click", function (e) {
+            e.stopPropagation();
+            sidebar.classList.toggle("collapsed");
+        });
+    }
+
+    // I-auto close ang sidebar kapag nag-resize ng window
+    window.addEventListener("resize", function () {
+        if (window.innerWidth > 768) {
+            sidebar.classList.remove("active");
+            document.body.classList.remove("sidebar-open");
+        }
+    });
+});
+</script>

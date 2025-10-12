@@ -32,7 +32,7 @@ class RegisteredUserController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
-            'role' => ['required', 'string', 'in:Admin,Registrar,Academic Head,Teacher,Students'], // validate role
+            'role' => ['required', 'string', 'in:Admin,Registrar,Students'], // validate role
         ]);
 
         // Create the user

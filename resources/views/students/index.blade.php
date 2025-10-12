@@ -30,14 +30,12 @@
                     </div>
                     <div class="row">
                     </div>
-                    <!-- Table Element -->
-                    <div class="card border-0">
-                        <div class="card-header">
-                            <h5 class="card-title">
-                            </h5>
-                            <h6 class="card-subtitle text-muted">
-                                <nav class="navbar bg-body-light">
-                                    <div class="container-fluid">
+                                        <!-- White Container -->
+                    <div class="card border-0 shadow-sm" style="min-height: calc(100vh - 120px);">
+                        <!-- Header -->
+                        <div class="card-header py-3">
+                            <nav class="navbar bg-body-light">
+                                <div class="container-fluid">
                                         <form class="d-flex justify-content-between align-items-center w-100" role="search" method="GET" action="{{ route('students.index') }}">
                     <div class="d-flex">
                         <input class="form-control me-2" type="search" name="search"

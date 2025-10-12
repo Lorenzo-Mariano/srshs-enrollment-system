@@ -24,6 +24,7 @@ class StudentRegistration extends Model
         'Email',
         'GradeLevel',
         'Form138',
+        'PSA',
         'Strand',
         'FatherFullName',
         'MotherFullName',
@@ -40,11 +41,6 @@ class StudentRegistration extends Model
         'approved_date',
         'rejected_date',
     ];
-
-    public function student()
-    {
-        return $this->hasOne(Student::class, 'RegistrationID', 'RegistrationID');
-    }
 
     public static function validateFields($data)
     {
