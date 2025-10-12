@@ -33,23 +33,24 @@ class StudentController extends Controller
 
         return view('students.index', compact('students'));
     }
+
     public function updateInfo(Request $request, $id)
-{
-    $validated = $request->validate([
-        'FirstName' => 'required|string|max:255',
-        'MiddleName' => 'nullable|string|max:255',
-        'LastName' => 'required|string|max:255',
-        'Email' => 'required|email|max:255',
-        'ContactNo' => 'required|string|max:20',
-        'Address' => 'nullable|string|max:255',
-        'DOB' => 'nullable|date',
-    ]);
+    {
+        $validated = $request->validate([
+            'FirstName' => 'required|string|max:255',
+            'MiddleName' => 'nullable|string|max:255',
+            'LastName' => 'required|string|max:255',
+            'Email' => 'required|email|max:255',
+            'ContactNo' => 'required|string|max:20',
+            'Address' => 'nullable|string|max:255',
+            'DOB' => 'nullable|date',
+        ]);
 
-    $student = \App\Models\Student::findOrFail($id);
-    $student->update($validated);
+        $student = \App\Models\Student::findOrFail($id);
+        $student->update($validated);
 
-    return redirect()->back()->with('success', 'Information updated successfully!');
-}
+        return redirect()->back()->with('success', 'Information updated successfully!');
+    }
 
     public function create()
     {
@@ -174,8 +175,14 @@ class StudentController extends Controller
         $currentMonth = now()->month;
         $currentSemester = $currentMonth >= 8 || $currentMonth <= 3 ? '1st Semester' : '2nd Semester';
 
-        $subjects = Subject::where('StrandID', $student->StrandID)
-            ->where('Grade_Level', $student->GradeLevel)
+        Log::info($student);
+
+        // find all core subjects, plus subjects where strand ID matches that of student
+        $subjects = Subject::where('Grade_Level', $student->GradeLevel)
+            ->where(function ($query) use ($student) {
+                $query->where('subject_type', 'core')
+                    ->orWhere('StrandID', $student->strand->StrandID);
+            })
             ->orderBy('name')
             ->get();
 

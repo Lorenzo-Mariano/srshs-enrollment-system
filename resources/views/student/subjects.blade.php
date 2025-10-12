@@ -48,7 +48,7 @@
                         </div>
 
                         <div class="card-body">
-                            @if(session('success'))
+                            @if (session('success'))
                                 <div class="alert alert-success">
                                     {{ session('success') }}
                                 </div>
@@ -62,25 +62,24 @@
                                             <th>Subject</th>
                                             <th>Description</th>
                                             <th>Semester</th>
-                                            <th>School Year</th>
                                             <th>Grade Level</th>
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        @if(isset($subjects) && count($subjects) > 0)
-                                            @foreach($subjects as $subject)
+                                        @if (isset($subjects) && count($subjects) > 0)
+                                            @foreach ($subjects as $subject)
                                                 <tr>
                                                     <td>{{ $subject->SubjectID }}</td>
                                                     <td>{{ $subject->name }}</td>
                                                     <td>{{ $subject->description }}</td>
                                                     <td>{{ $subject->Semester }}</td>
-                                                    <td>{{ $subject->School_Year }}</td>
                                                     <td>{{ $subject->Grade_Level }}</td>
                                                 </tr>
                                             @endforeach
                                         @else
                                             <tr>
-                                                <td colspan="6" class="text-center">No subjects found for the current semester.</td>
+                                                <td colspan="6" class="text-center">No subjects found for the current
+                                                    semester.</td>
                                             </tr>
                                         @endif
                                     </tbody>
