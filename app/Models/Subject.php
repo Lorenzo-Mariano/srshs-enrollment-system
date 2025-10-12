@@ -28,4 +28,11 @@ class Subject extends Model
     {
         return $this->hasMany(Schedule::class, 'SubjectID');
     }
+
+    public function teachers()
+    {
+        return $this->belongsToMany(Teacher::class, 'schedules', 'SubjectID', 'TeacherID')
+            ->withPivot(['Day', 'Start_Time', 'End_Time'])
+            ->distinct();
+    }
 }

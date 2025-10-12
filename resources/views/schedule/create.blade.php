@@ -32,114 +32,136 @@
                             <h5 class="card-title">Register New Schedule</h5>
                         </div>
                         <div class="card-body">
-                            @if($errors->any())
+                            @if ($errors->any())
                                 <div class="alert alert-danger">
                                     <ul class="mb-0">
-                                        @foreach($errors->all() as $error)
+                                        @foreach ($errors->all() as $error)
                                             <li>{{ $error }}</li>
                                         @endforeach
                                     </ul>
                                 </div>
                             @endif
-                            
+
                             <form method="POST" action="{{ route('schedule.store') }}" class="row g-3">
-    @csrf
+                                @csrf
 
-    <!-- Room -->
-    <div class="col-md-4">
-        <label class="form-label" for="RoomID">Room</label>
-        <select class="form-select" name="RoomID" required>
-            <option value="">Select a Room</option>
-            @foreach ($rooms as $room)
-                <option value="{{ $room->RoomID }}">
-                    {{ $room->Room_Number }}
-                </option>
-            @endforeach
-        </select>
-    </div>
+                                <!-- Room -->
+                                <div class="col-md-4">
+                                    <label class="form-label" for="RoomID">Room</label>
+                                    <select class="form-select" name="RoomID" required>
+                                        <option value="">Select a Room</option>
+                                        @foreach ($rooms as $room)
+                                            <option value="{{ $room->RoomID }}"
+                                                {{ old('RoomID') == $room->RoomID ? 'selected' : '' }}>
+                                                {{ $room->Room_Number }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </div>
 
-    <!-- Teacher -->
-    <div class="col-md-4">
-        <label class="form-label" for="TeacherID">Teacher</label>
-        <select class="form-select" name="TeacherID" required>
-            <option value="">Select a Teacher</option>
-            @foreach ($teachers as $teacher)
-                <option value="{{ $teacher->TeacherID }}">
-                    {{ $teacher->FirstName }} {{ $teacher->LastName }}
-                </option>
-            @endforeach
-        </select>
-    </div>
+                                <!-- Teacher -->
+                                <div class="col-md-4">
+                                    <label class="form-label" for="TeacherID">Teacher</label>
+                                    <select class="form-select" name="TeacherID" required>
+                                        <option value="">Select a Teacher</option>
+                                        @foreach ($teachers as $teacher)
+                                            <option value="{{ $teacher->TeacherID }}"
+                                                {{ old('TeacherID') == $teacher->TeacherID ? 'selected' : '' }}>
+                                                {{ $teacher->FirstName }} {{ $teacher->LastName }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </div>
 
-    <!-- Subject -->
-    <div class="col-md-4">
-        <label class="form-label" for="SubjectID">Subject</label>
-        <select class="form-select" name="SubjectID" required>
-            <option value="">Select a Subject</option>
-            @foreach ($subjects as $subject)
-                <option value="{{ $subject->SubjectID }}">
-                    {{ $subject->name }}
-                </option>
-            @endforeach
-        </select>
-    </div>
+                                <!-- Subject -->
+                                <div class="col-md-4">
+                                    <label class="form-label" for="SubjectID">Subject</label>
+                                    <select class="form-select" name="SubjectID" required>
+                                        <option value="">Select a Subject</option>
+                                        @foreach ($subjects as $subject)
+                                            <option value="{{ $subject->SubjectID }}"
+                                                {{ old('SubjectID') == $subject->SubjectID ? 'selected' : '' }}>
+                                                {{ $subject->name }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </div>
 
-    <!-- Section -->
-    <div class="col-md-4">
-        <label class="form-label" for="SectionID">Section</label>
-        <select class="form-select" name="SectionID" required>
-            <option value="">Select a Section</option>
-            @foreach ($sections as $section)
-                <option value="{{ $section->SectionID }}">
-                    {{ $section->Section_Name }}
-                </option>
-            @endforeach
-        </select>
-    </div>
+                                <!-- Section -->
+                                <div class="col-md-4">
+                                    <label class="form-label" for="SectionID">Section</label>
+                                    <select class="form-select" name="SectionID" required>
+                                        <option value="">Select a Section</option>
+                                        @foreach ($sections as $section)
+                                            <option value="{{ $section->SectionID }}"
+                                                {{ old('SectionID') == $section->SectionID ? 'selected' : '' }}>
+                                                {{ $section->Section_Name }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </div>
 
-    <!-- Day -->
-    <div class="col-md-4">
-        <label class="form-label" for="Day">Day</label>
-        <select name="Day" class="form-select" required>
-            <option value="">Select a Day</option>
-            @foreach(['Monday','Tuesday','Wednesday','Thursday','Friday'] as $day)
-                <option value="{{ $day }}">{{ $day }}</option>
-            @endforeach
-        </select>
-    </div>
+                                <!-- Day -->
+                                <div class="col-md-4">
+                                    <label class="form-label" for="Day">Day</label>
+                                    <select name="Day" class="form-select" required>
+                                        <option value="">Select a Day</option>
+                                        @foreach (['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'] as $day)
+                                            <option value="{{ $day }}"
+                                                {{ old('Day') == $day ? 'selected' : '' }}>
+                                                {{ $day }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </div>
 
-    <!-- Start Time -->
-    <div class="col-md-4">
-        <label class="form-label" for="Start_Time">Start Time</label>
-        <input type="time" name="Start_Time" class="form-control" required>
-    </div>
+                                <!-- Start Time -->
+                                <div class="col-md-4">
+                                    <label class="form-label" for="Start_Time">Start Time</label>
+                                    <input type="time" name="Start_Time" class="form-control"
+                                        value="{{ old('Start_Time') }}" required>
+                                </div>
 
-    <!-- End Time -->
-    <div class="col-md-4">
-        <label class="form-label" for="End_Time">End Time</label>
-        <input type="time" name="End_Time" class="form-control" required>
-    </div>
+                                <!-- End Time -->
+                                <div class="col-md-4">
+                                    <label class="form-label" for="End_Time">End Time</label>
+                                    <input type="time" name="End_Time" class="form-control"
+                                        value="{{ old('End_Time') }}" required>
+                                </div>
 
-    <div class="col-12">
-        <button type="submit" class="btn btn-outline-success">Submit Registration</button>
-        <a href="{{ route('schedule.index') }}" class="btn btn-outline-secondary">Cancel</a>
-    </div>
-</form>
+                                @error('conflict')
+                                    <div class="col-12">
+                                        <div class="alert alert-warning">
+                                            <i class="fa-solid fa-triangle-exclamation me-2"></i> {{ $message }}
+                                        </div>
+                                    </div>
+                                @enderror
+
+                                <div class="col-12">
+                                    <button type="submit" class="btn btn-outline-success">Submit Registration</button>
+                                    <a href="{{ route('schedule.index') }}"
+                                        class="btn btn-outline-secondary">Cancel</a>
+                                </div>
+                            </form>
 
 
-                            <div class="modal fade" id="successModal" tabindex="-1" aria-labelledby="successModalLabel" aria-hidden="true">
+
+                            <div class="modal fade" id="successModal" tabindex="-1" aria-labelledby="successModalLabel"
+                                aria-hidden="true">
                                 <div class="modal-dialog">
                                     <div class="modal-content">
                                         <div class="modal-header bg-success text-white">
                                             <h5 class="modal-title" id="successModalLabel">Schedule Added</h5>
-                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                                aria-label="Close"></button>
                                         </div>
                                         <div class="modal-body text-center">
                                             <i class="fas fa-check-circle text-success fa-3x mb-3"></i>
                                             <p>Schedule has been successfully added</p>
                                         </div>
                                         <div class="modal-footer">
-                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                            <button type="button" class="btn btn-secondary"
+                                                data-bs-dismiss="modal">Close</button>
                                         </div>
                                     </div>
                                 </div>
@@ -149,12 +171,12 @@
                     </div>
                 </div>
             </main>
-            
+
             <a href="#" class="theme-toggle">
                 <i class="fa-regular fa-moon"></i>
                 <i class="fa-regular fa-sun"></i>
             </a>
-            
+
             <!-- Footer -->
             @include('layouts.footer')
             <!-- Footer -->
@@ -166,7 +188,7 @@
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             // Check if success message exists
-            @if(session('success'))
+            @if (session('success'))
                 var successModal = new bootstrap.Modal(document.getElementById('successModal'));
                 successModal.show();
             @endif

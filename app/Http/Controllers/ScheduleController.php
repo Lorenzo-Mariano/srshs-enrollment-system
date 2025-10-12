@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Room;
 use App\Models\Schedule;
+use App\Models\Section;
 use App\Models\Subject;
 use App\Models\Teacher;
-use App\Models\Section;
-use App\Models\Room;
 use Illuminate\Http\Request;
 
 class ScheduleController extends Controller
@@ -21,9 +21,9 @@ class ScheduleController extends Controller
         $schedules = Schedule::with(['room', 'teacher', 'subject', 'section'])
             ->when($search, function ($query, $search) {
                 $query->where('ScheduleID', 'like', "%{$search}%")
-                      ->orWhereHas('subject', function ($q) use ($search) {
-                          $q->where('name', 'like', "%{$search}%");
-                      });
+                    ->orWhereHas('subject', function ($q) use ($search) {
+                        $q->where('name', 'like', "%{$search}%");
+                    });
             })
             ->orderBy('Day')
             ->paginate(5)
@@ -50,6 +50,10 @@ class ScheduleController extends Controller
      */
     public function store(Request $request)
     {
+        // there should be more rules like:
+        // section and subject of payload must be coherent (e.g sports class can't be stem)
+        //
+
         $validated = $request->validate([
             'SubjectID' => 'required|exists:subjects,SubjectID',
             'TeacherID' => 'required|exists:teachers,TeacherID',
@@ -60,10 +64,37 @@ class ScheduleController extends Controller
             'End_Time' => 'required|date_format:H:i|after:Start_Time',
         ]);
 
+        // Check for scheduling conflicts
+        $conflict = Schedule::where('Day', $validated['Day'])
+            ->where(function ($q) use ($validated) {
+                $q->where('TeacherID', $validated['TeacherID'])
+                    ->orWhere('RoomID', $validated['RoomID'])
+                    ->orWhere('SectionID', $validated['SectionID']);
+            })
+            ->where(function ($q) use ($validated) {
+                $q->whereBetween('Start_Time', [$validated['Start_Time'], $validated['End_Time']])
+                    ->orWhereBetween('End_Time', [$validated['Start_Time'], $validated['End_Time']])
+                    ->orWhere(function ($q2) use ($validated) {
+                        // Handles cases where new class fully contains another class
+                        $q2->where('Start_Time', '<=', $validated['Start_Time'])
+                            ->where('End_Time', '>=', $validated['End_Time']);
+                    });
+            })
+            ->exists();
+
+        if ($conflict) {
+            return back()
+                ->withInput()
+                ->withErrors([
+                    'conflict' => 'Schedule conflict detected. Either the teacher, section, or room is already booked at this time.',
+                ]);
+        }
+
         Schedule::create($validated);
 
-        return redirect()->route('schedule.index')
-                         ->with('success', 'Schedule created successfully');
+        return redirect()
+            ->route('schedule.index')
+            ->with('success', 'Schedule created successfully');
     }
 
     /**
@@ -97,7 +128,7 @@ class ScheduleController extends Controller
         $schedule->update($validated);
 
         return redirect()->route('schedule.index')
-                         ->with('success', 'Schedule updated successfully');
+            ->with('success', 'Schedule updated successfully');
     }
 
     /**
@@ -108,6 +139,6 @@ class ScheduleController extends Controller
         $schedule->delete();
 
         return redirect()->route('schedule.index')
-                         ->with('success', 'Schedule deleted successfully');
+            ->with('success', 'Schedule deleted successfully');
     }
 }

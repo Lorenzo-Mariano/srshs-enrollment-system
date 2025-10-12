@@ -35,4 +35,9 @@ class Room extends Model
     {
         return $this->hasMany(Student::class, 'RoomID', 'RoomID');
     }
+
+    public function scopeAvailable($query)
+    {
+        return $query->where('is_available', true);
+    }
 }

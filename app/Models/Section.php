@@ -31,4 +31,10 @@ class Section extends Model
     {
         return $this->hasMany(Student::class, 'SectionID', 'SectionID')->with('registration');
     }
+
+    public function rooms()
+    {
+        return $this->belongsToMany(Room::class, 'schedules', 'SectionID', 'RoomID')
+            ->withPivot(['Day', 'Start_Time', 'End_Time']);
+    }
 }

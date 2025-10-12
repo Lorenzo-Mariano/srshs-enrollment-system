@@ -71,4 +71,14 @@ class StrandController extends Controller
             return back()->withErrors(['error' => 'Delete failed. '.$e->getMessage()]);
         }
     }
+
+    public function getSubjects(Strand $strand)
+    {
+        return response()->json($strand->subjects()->select('SubjectID', 'name')->get());
+    }
+
+    public function getSections(Strand $strand)
+    {
+        return response()->json($strand->sections()->select('SectionID', 'Section_Name')->get());
+    }
 }
