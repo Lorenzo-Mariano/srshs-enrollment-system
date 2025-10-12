@@ -34,14 +34,37 @@ class StudentRegistrationFactory extends Factory
         $province = Province::inRandomOrder()->first();
         $city = $province ? City::where('province_code', $province->province_code)->inRandomOrder()->first() : null;
         $barangay = $city ? Barangay::where('city_code', $city->city_code)->inRandomOrder()->first() : null;
-        $lastSchool = School::inRandomOrder()->first();
+
+        // Determine if this is a returning learner (30% chance)
+        $isReturningLearner = $this->faker->boolean(30);
+
+        // Generate DOB between 15-19 years ago for reasonable high school age
+        $dob = $this->faker->dateTimeBetween('-19 years', '-15 years');
+
+        // Initialize returning learner fields
+        $lastGradeLevel = null;
+        $lastSyStart = null;
+        $lastSyEnd = null;
+        $lastSchool = null;
+
+        // If returning learner, populate all related fields
+        if ($isReturningLearner) {
+            $lastSchool = School::inRandomOrder()->first();
+            $lastGradeLevel = $this->faker->randomElement(['Grade 10', 'Grade 11']);
+
+            // Calculate a reasonable last school year based on DOB and current date
+            // For example, if they're 17 now, their last school year might have been 1-2 years ago
+            $currentYear = (int) date('Y');
+            $lastSyStart = $currentYear - $this->faker->numberBetween(1, 3);
+            $lastSyEnd = $lastSyStart + 1;
+        }
 
         return [
             'LRN' => $this->faker->unique()->numerify('1###########'),
             'FirstName' => $firstName,
             'MiddleName' => $this->faker->optional(0.7)->firstName(),
             'LastName' => $this->faker->lastName(),
-            'DOB' => $this->faker->dateTimeBetween('-18 years', '-16 years'),
+            'DOB' => $dob,
             'Gender' => $gender,
             'ContactNo' => $this->faker->numerify('09#########'),
             'Email' => $this->faker->unique()->safeEmail(),
@@ -71,10 +94,11 @@ class StudentRegistrationFactory extends Factory
             'house_num' => $this->faker->buildingNumber(),
             'street' => $this->faker->streetName(),
 
-            'LastGradeLevel' => $this->faker->optional()->randomElement(['Grade 10', 'Grade 11']),
-            'last_sy_attended_start' => $this->faker->optional()->year(),
-            'last_sy_attended_end' => $this->faker->optional()->year(),
-            'last_school_attended' => $lastSchool->beis_id ?? null,
+            // returning learner fields - either all filled or all null
+            'LastGradeLevel' => $lastGradeLevel,
+            'last_sy_attended_start' => $lastSyStart,
+            'last_sy_attended_end' => $lastSyEnd,
+            'last_school_attended' => $isReturningLearner ? ($lastSchool->beis_id ?? null) : null,
 
             'application_date' => $applicationDate,
             'approved_date' => $approvedDate,
