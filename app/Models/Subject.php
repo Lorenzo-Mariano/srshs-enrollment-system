@@ -29,4 +29,9 @@ class Subject extends Model
     {
         return $this->hasMany(Schedule::class, 'SubjectID');
     }
+
+    public function getClusterAttribute()
+    {
+        return $this->strand ? $this->strand->cluster : null;
+    }
 }
