@@ -35,25 +35,26 @@
                         <div class="card-header">
                             <div class="navbar bg-body-light">
                                 <div class="container-fluid">
-                                    <form class="d-flex justify-content-between align-items-center w-100" role="search" method="GET" action="{{ route('rooms.index') }}">
-                    <div class="d-flex">
-                        <input class="form-control me-2" type="search" name="search"
-                             placeholder="Search by Room Number or Building" aria-label="Search"
-                             value="{{ request('search') }}">
-                        <button class="btn btn-outline-success" type="submit">
-                             <i class="fa-solid fa-magnifying-glass"></i>
-                        </button>
-                     </div>
-                        <a href="{{ route('rooms.create') }}" class="btn btn-info">
-                             <i class="fa-solid fa-plus"></i>Add Room
-                        </a>
-                            </form>
+                                    <form class="d-flex justify-content-between align-items-center w-100" role="search"
+                                        method="GET" action="{{ route('rooms.index') }}">
+                                        <div class="d-flex">
+                                            <input class="form-control me-2" type="search" name="search"
+                                                placeholder="Search by Room Number" aria-label="Search"
+                                                value="{{ request('search') }}">
+                                            <button class="btn btn-outline-success" type="submit">
+                                                <i class="fa-solid fa-magnifying-glass"></i>
+                                            </button>
+                                        </div>
+                                        <a href="{{ route('rooms.create') }}" class="btn btn-info">
+                                            <i class="fa-solid fa-plus"></i>Add Room
+                                        </a>
+                                    </form>
                                 </div>
                             </div>
                         </div>
 
                         <div class="card-body">
-                            @if(session('success'))
+                            @if (session('success'))
                                 <div class="alert alert-success">
                                     {{ session('success') }}
                                 </div>
@@ -76,30 +77,30 @@
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        @foreach($rooms as $room)
+                                        @foreach ($rooms as $room)
                                             <tr>
                                                 <td>{{ $room->RoomID }}</td>
                                                 <td>{{ $room->Room_Number }}</td>
                                                 <td>{{ $room->Building }}</td>
                                                 <td>{{ $room->Floor }}</td>
                                                 <td>{{ $room->Room_Type }}</td>
-                                                <td>{{$room->Strand->Strand_Name}}</td>
+                                                <td>{{ $room->Strand->Strand_Name }}</td>
                                                 <td>{{ $room->Grade_Level }}</td>
                                                 <td>{{ $room->Capacity }}</td>
                                                 <td>
-                                                    <span class="badge {{ $room->is_available ? 'bg-success' : 'bg-danger' }}">
+                                                    <span
+                                                        class="badge {{ $room->is_available ? 'bg-success' : 'bg-danger' }}">
                                                         {{ $room->is_available ? 'Available' : 'In Use' }}
                                                     </span>
                                                 </td>
                                                 <td>
                                                     <a href="{{ route('rooms.edit', $room->RoomID) }}"
-                                                      class="btn btn-outline-primary btn-sm">
+                                                        class="btn btn-outline-primary btn-sm">
                                                         <i class="fa-solid fa-pen"></i> Edit
                                                     </a>
                                                     <form action="{{ route('rooms.destroy', $room->RoomID) }}"
-                                                          method="POST"
-                                                          class="d-inline"
-                                                          onsubmit="return confirm('Are you sure you want to delete this room?')">
+                                                        method="POST" class="d-inline"
+                                                        onsubmit="return confirm('Are you sure you want to delete this room?')">
                                                         @csrf
                                                         @method('DELETE')
                                                         <button type="submit" class="btn btn-sm btn-outline-danger">
