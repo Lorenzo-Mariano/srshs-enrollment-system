@@ -17,9 +17,9 @@ class AdminSeeder extends Seeder
 
         if (! $registrar) {
             User::create([
-                'name' => 'Admin',
+                'name' => 'Daniel Admin',
                 'email' => 'admin@santarosa.edu.ph',
-                'password' => Hash::make('Daniel Admin'),
+                'password' => Hash::make('qwedcxzas'),
                 'role' => 'Admin',
             ]);
 

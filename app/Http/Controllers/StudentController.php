@@ -33,6 +33,23 @@ class StudentController extends Controller
 
         return view('students.index', compact('students'));
     }
+    public function updateInfo(Request $request, $id)
+{
+    $validated = $request->validate([
+        'FirstName' => 'required|string|max:255',
+        'MiddleName' => 'nullable|string|max:255',
+        'LastName' => 'required|string|max:255',
+        'Email' => 'required|email|max:255',
+        'ContactNo' => 'required|string|max:20',
+        'Address' => 'nullable|string|max:255',
+        'DOB' => 'nullable|date',
+    ]);
+
+    $student = \App\Models\Student::findOrFail($id);
+    $student->update($validated);
+
+    return redirect()->back()->with('success', 'Information updated successfully!');
+}
 
     public function create()
     {

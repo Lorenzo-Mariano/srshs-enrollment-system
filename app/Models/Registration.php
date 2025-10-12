@@ -23,6 +23,7 @@ class Registration extends Model
         'Email',
         'GradeLevel',
         'Form138',
+        'PSA',
         'Strand',
         'FatherFullName',
         'MotherFullName',

@@ -3,37 +3,25 @@
 namespace App\Http\Controllers;
 
 use App\Models\Registration;
-use App\Models\Payment;
 use App\Models\Strand;
 use App\Models\Section;
 use App\Models\Subject;
 use App\Models\Room;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\TestMail;
-use App\Mail\PaymentApproved;
 use Illuminate\Support\Facades\Log;
 
 class MailController extends Controller
 {
-    //para sa email nga ma send sa student after ma approve ang registration
-    public function index()
-    {
-        
-            $registration = Registration::where('current_status', 'Approved')
-                ->latest('approved_date')
-                ->firstOrFail();
-
-            Mail::to($registration->Email)
-                ->send(new TestMail($registration));
-    }
-
-    //para sa email nga ma send sa student after ma approve ang payment
-    public function PaymentApproved($id)
+    // Para sa email nga ma-send sa student after ma-approve ang registration
+    public function sendApprovalEmail($id)
     {
         try {
-            $payment = Payment::with('registration')->findOrFail($id);
-            $registration = $payment->registration;
+            $registration = Registration::findOrFail($id);
+
+            if ($registration->current_status !== 'Approved') {
+                throw new \Exception('Registration is not approved.');
+            }
 
             // Get strand and section
             $strand = Strand::where('Strand_Name', $registration->Strand)->firstOrFail();
@@ -55,17 +43,16 @@ class MailController extends Controller
 
             // Send email with all required parameters
             Mail::to($registration->Email)
-                ->send(new PaymentApproved(
-                    $payment, 
-                    $registration, 
-                    $section, 
-                    $strand, 
-                    $room, 
+                ->send(new TestMail(
+                    $registration,
+                    $section,
+                    $strand,
+                    $room,
                     $subjects
                 ));
 
-            Log::info('Payment approval email sent', [
-                'payment_id' => $payment->PaymentID,
+            Log::info('Registration approval email sent', [
+                'registration_id' => $registration->RegistrationID,
                 'email' => $registration->Email,
                 'strand' => $strand->Strand_Name,
                 'section' => $section->Section_Name,
@@ -76,7 +63,7 @@ class MailController extends Controller
             return true;
 
         } catch (\Exception $e) {
-            Log::error('Failed to send payment approval email', [
+            Log::error('Failed to send registration approval email', [
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString()
             ]);
@@ -84,4 +71,3 @@ class MailController extends Controller
         }
     }
 }
-

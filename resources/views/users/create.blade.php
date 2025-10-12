@@ -77,7 +77,6 @@
                                         <option value="">Select Role</option>
                                         <option value="Admin" {{ old('role') == 'Admin' ? 'selected' : '' }}>Admin</option>
                                         <option value="Registrar" {{ old('role') == 'Registrar' ? 'selected' : '' }}>Registrar</option>
-                                        <option value="Teacher" {{ old('role') == 'Teacher' ? 'selected' : '' }}>Teacher</option>
                                         <option value="Student" {{ old('role') == 'Student' ? 'selected' : '' }}>Student</option>
                                     </select>
                                     @error('role') <div class="invalid-feedback">{{ $message }}</div> @enderror

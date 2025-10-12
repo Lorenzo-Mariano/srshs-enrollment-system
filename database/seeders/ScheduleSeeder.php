@@ -2,12 +2,12 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
+use App\Models\Room;
 use App\Models\Schedule;
+use App\Models\Section;
 use App\Models\Subject;
 use App\Models\Teacher;
-use App\Models\Section;
-use App\Models\Room;
+use Illuminate\Database\Seeder;
 
 class ScheduleSeeder extends Seeder
 {
@@ -17,6 +17,7 @@ class ScheduleSeeder extends Seeder
         if (Subject::count() == 0 || Teacher::count() == 0 ||
             Section::count() == 0 || Room::count() == 0) {
             $this->command->info('Please seed subjects, teachers, sections, and rooms first!');
+
             return;
         }
 
@@ -34,7 +35,7 @@ class ScheduleSeeder extends Seeder
                 'RoomID' => $rooms[0]->RoomID,
                 'Day' => 'Monday',
                 'Start_Time' => '07:30',
-                'End_Time' => '08:30'
+                'End_Time' => '08:30',
             ],
             // Teacher 2 schedules
             [
@@ -44,7 +45,7 @@ class ScheduleSeeder extends Seeder
                 'RoomID' => $rooms[1]->RoomID,
                 'Day' => 'Monday',
                 'Start_Time' => '08:30',
-                'End_Time' => '09:30'
+                'End_Time' => '09:30',
             ],
             // Teacher 3 schedules
             [
@@ -54,7 +55,7 @@ class ScheduleSeeder extends Seeder
                 'RoomID' => $rooms[0]->RoomID,
                 'Day' => 'Monday',
                 'Start_Time' => '09:30',
-                'End_Time' => '10:30'
+                'End_Time' => '10:30',
             ],
             // Additional schedules for different days
             [
@@ -64,7 +65,7 @@ class ScheduleSeeder extends Seeder
                 'RoomID' => $rooms[1]->RoomID,
                 'Day' => 'Tuesday',
                 'Start_Time' => '07:30',
-                'End_Time' => '08:30'
+                'End_Time' => '08:30',
             ],
             [
                 'SubjectID' => $subjects[1]->SubjectID,
@@ -73,8 +74,8 @@ class ScheduleSeeder extends Seeder
                 'RoomID' => $rooms[0]->RoomID,
                 'Day' => 'Wednesday',
                 'Start_Time' => '13:30',
-                'End_Time' => '14:30'
-            ]
+                'End_Time' => '14:30',
+            ],
         ];
 
         foreach ($schedules as $schedule) {

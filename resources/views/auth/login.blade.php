@@ -176,11 +176,12 @@
     }
   </style>
 </head>
-
 <body>
   <div class="container">
     <div class="left-panel">
-      <img src="{{ asset('images/logos/logos.png') }}" alt="School Logo" />
+      <a href="/">
+        <img src="{{ asset('images/logos/logos.png') }}" alt="School Logo" />
+      </a>
     </div>
 
     <div class="right-panel">
@@ -201,23 +202,19 @@
       <!-- Login Form -->
       <form method="POST" action="{{ route('login') }}">
         @csrf
-
         <!-- Email -->
         <div class="form-group">
           <label for="email">Email</label>
           <input id="email" type="email" name="email" value="{{ old('email') }}" required autofocus>
         </div>
-
         <!-- Password -->
         <div class="form-group" style="position: relative;">
           <label for="password">Password</label>
           <input id="password" type="password" name="password" required>
           <i class="fa-solid fa-eye toggle-password" onclick="togglePassword()"></i>
         </div>
-
         <!-- Submit Button -->
         <button type="submit" class="btn">Login</button>
-
         <!-- Forgot Password -->
         <div class="links">
           <a href="{{ route('password.request') }}">Forgot Password?</a>
@@ -225,8 +222,7 @@
       </form>
     </div>
   </div>
-
-
+  
   <script>
     function togglePassword() {
       const passwordField = document.getElementById("password");

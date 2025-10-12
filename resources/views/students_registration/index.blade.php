@@ -17,6 +17,46 @@
     <!-- Custom CSS -->
     <link rel="stylesheet" href="{{ asset('css/style.css') }}">
     <link rel="icon" type="image/png" href="{{ asset('images/logo.png') }}">
+    <style>
+        /* Para mas mahaba at readable rows */
+        .table td,
+        .table th {
+            padding: 1rem 1rem;
+            vertical-align: middle;
+        }
+
+        /* Card body scrollable hanggang dulo ng page */
+        .card-body {
+            height: calc(100vh - 250px);
+            /* adjust mo kung may footer/navbar */
+            overflow-y: auto;
+        }
+
+        /* Sticky header ng table */
+        .table thead th {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            background: #f8f9fa;
+        }
+
+        /* siguraduhin na flex layout yung card */
+        .card {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-body {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .table-wrapper {
+            margin-top: auto;
+            /* itulak pababa */
+        }
+    </style>
 </head>
 
 <body>
@@ -106,229 +146,251 @@
                             </h6>
                         </div>
 
-                        <div class="card-body">
-                            <table class="table">
-                                <thead>
-                                    <tr>
-                                        <th>ID</th>
-                                        <th>Student Full Name</th>
-                                        <th>Strand</th>
-                                        <th>Grade Level</th>
-                                        <th>Details</th>
-                                        <th>Action</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach ($registrations as $registration)
-                                        <tr>
-                                            <td>{{ $registration->RegistrationID }}</td>
-                                            <td>{{ $registration->FirstName }} {{ $registration->MiddleName }}
-                                                {{ $registration->LastName }}</td>
-                                            <td>{{ $registration->chosen_strand->Strand_Name }}</td>
-                                            <td>{{ $registration->GradeLevel }}</td>
-                                            <td>
-                                                <button type="button" class="btn btn-info btn-sm text-dark"
-                                                    data-bs-toggle="modal"
-                                                    data-bs-target="#detailsModal{{ $registration->RegistrationID }}">
-                                                    <i class="fa-solid fa-eye"></i> View Details
-                                                </button>
-                                            </td>
-                                            <td>
-                                                <a href="{{ route('students_registration.edit', $registration->RegistrationID) }}"
-                                                    class="btn btn-outline-primary btn-sm">
-                                                    <i class="fa-solid fa-edit"></i> Edit
-                                                </a>
+                        <!-- Flex container para sa table lang -->
+                        <div class="d-flex flex-column" style="height: 100%;">
+                            <div class="mt-auto">
+                                <div class="table-responsive">
+                                    <table class="table table-hover align-middle text-center">
+                                        <thead>
+                                            <tr>
+                                                <th>ID</th>
+                                                <th>Student Full Name</th>
+                                                <th>Strand</th>
+                                                <th>Grade Level</th>
+                                                <th>Details</th>
+                                                <th>Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach ($registrations as $registration)
+                                                <tr>
+                                                    <td>{{ $registration->RegistrationID }}</td>
+                                                    <td>{{ $registration->FirstName }}
+                                                        {{ $registration->MiddleName }}
+                                                        {{ $registration->LastName }}</td>
+                                                    <td>{{ $registration->chosen_strand->Strand_Name }}</td>
+                                                    <td>{{ $registration->GradeLevel }}</td>
+                                                    <td>
+                                                        <button type="button" class="btn btn-info btn-sm text-dark"
+                                                            data-bs-toggle="modal"
+                                                            data-bs-target="#detailsModal{{ $registration->RegistrationID }}">
+                                                            <i class="fa-solid fa-eye"></i> View Details
+                                                        </button>
+                                                    </td>
+                                                    <td>
+                                                        <a href="{{ route('students_registration.edit', $registration->RegistrationID) }}"
+                                                            class="btn btn-outline-primary btn-sm">
+                                                            <i class="fa-solid fa-edit"></i> Edit
+                                                        </a>
 
-                                                <form
-                                                    action="{{ route('students_registration.destroy', $registration->RegistrationID) }}"
-                                                    method="POST" class="d-inline"
-                                                    onsubmit="return confirm('Are you sure you want to delete this registration?');">
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    <button type="submit" class="btn btn-outline-danger btn-sm">
-                                                        <i class="fa-regular fa-trash-can"></i> Delete
-                                                    </button>
-                                                </form>
-                                            </td>
-                                        </tr>
-
-                                        <!-- Details Modal -->
-                                        <div class="modal fade" id="detailsModal{{ $registration->RegistrationID }}"
-                                            tabindex="-1"
-                                            aria-labelledby="detailsModalLabel{{ $registration->RegistrationID }}"
-                                            aria-hidden="true">
-                                            <div class="modal-dialog modal-lg">
-                                                <div class="modal-content">
-                                                    <div class="modal-header">
-                                                        <h5 class="modal-title"
-                                                            id="detailsModalLabel{{ $registration->RegistrationID }}">
-                                                            Student Details - {{ $registration->FirstName }}
-                                                            {{ $registration->LastName }}
-                                                        </h5>
-                                                        <button type="button" class="btn-close" data-bs-dismiss="modal"
-                                                            aria-label="Close"></button>
-                                                    </div>
-                                                    <div class="modal-body">
-                                                        <form>
-                                                            <!-- Personal Information -->
-                                                            <h6 class="mb-3">Personal Information</h6>
-                                                            <div class="row">
-                                                                <div class="col-md-6 mb-3">
-                                                                    <label class="form-label">Date of Birth</label>
-                                                                    <input type="text" class="form-control"
-                                                                        value="{{ $registration->DOB }}" readonly>
-                                                                </div>
-                                                                <div class="col-md-6 mb-3">
-                                                                    <label class="form-label">Gender</label>
-                                                                    <input type="text" class="form-control"
-                                                                        value="{{ $registration->Gender }}" readonly>
-                                                                </div>
-                                                            </div>
-                                                            <div class="mb-3">
-                                                                <label class="form-label">Address</label>
-                                                                <textarea class="form-control" readonly>{{ $registration->fullAddress() }}</textarea>
-                                                            </div>
-                                                            <div class="row">
-                                                                <div class="col-md-6 mb-3">
-                                                                    <label class="form-label">Contact No.</label>
-                                                                    <input type="text" class="form-control"
-                                                                        value="{{ $registration->ContactNo }}"
-                                                                        readonly>
-                                                                </div>
-                                                                <div class="col-md-6 mb-3">
-                                                                    <label class="form-label">Email</label>
-                                                                    <input type="text" class="form-control"
-                                                                        value="{{ $registration->Email }}" readonly>
-                                                                </div>
-                                                            </div>
-
-                                                            <!-- Parent Information -->
-                                                            <h6 class="mb-3 mt-4">Parent Information</h6>
-                                                            <div class="row">
-                                                                <div class="col-md-6 mb-3">
-                                                                    <label class="form-label">Father's Name</label>
-                                                                    <input type="text" class="form-control"
-                                                                        value="{{ $registration->fatherFullName() }}"
-                                                                        readonly>
-                                                                </div>
-                                                                <div class="col-md-6 mb-3">
-                                                                    <label class="form-label">Father's Contact</label>
-                                                                    <input type="text" class="form-control"
-                                                                        value="{{ $registration->FatherContactNo }}"
-                                                                        readonly>
-                                                                </div>
-                                                                <div class="col-md-6 mb-3">
-                                                                    <label class="form-label">Mother's Name</label>
-                                                                    <input type="text" class="form-control"
-                                                                        value="{{ $registration->motherFullName() }}"
-                                                                        readonly>
-                                                                </div>
-                                                                <div class="col-md-6 mb-3">
-                                                                    <label class="form-label">Mother's Contact</label>
-                                                                    <input type="text" class="form-control"
-                                                                        value="{{ $registration->MotherContactNo }}"
-                                                                        readonly>
-                                                                </div>
-                                                            </div>
-
-                                                            <!-- Academic Information -->
-                                                            <h6 class="mb-3 mt-4">Academic Information</h6>
-                                                            <div class="row">
-                                                                <div class="col-md-6 mb-3">
-                                                                    <label class="form-label">Strand</label>
-                                                                    <input type="text" class="form-control"
-                                                                        value="{{ $registration->chosen_strand->Strand_Name }}"
-                                                                        readonly>
-                                                                </div>
-                                                                <div class="col-md-6 mb-3">
-                                                                    <label class="form-label">Grade Level</label>
-                                                                    <input type="text" class="form-control"
-                                                                        value="{{ $registration->GradeLevel }}"
-                                                                        readonly>
-                                                                </div>
-                                                            </div>
-
-                                                            <!-- Application Status -->
-                                                            <h6 class="mb-3 mt-4">Application Status</h6>
-                                                            <div class="row">
-                                                                <div class="col-md-4 mb-3">
-                                                                    <label class="form-label">Status</label>
-                                                                    <input type="text" class="form-control"
-                                                                        value="{{ $registration->current_status }}"
-                                                                        readonly>
-                                                                </div>
-                                                                <div class="col-md-4 mb-3">
-                                                                    <label class="form-label">Application Date</label>
-                                                                    <input type="text" class="form-control"
-                                                                        value="{{ $registration->application_date }}"
-                                                                        readonly>
-                                                                </div>
-                                                                <div class="col-md-4 mb-3">
-                                                                    <label class="form-label">Approved Date</label>
-                                                                    <input type="text" class="form-control"
-                                                                        value="{{ $registration->approved_date }}"
-                                                                        readonly>
-                                                                </div>
-                                                            </div>
-
-                                                            <!-- Uploaded Files -->
-                                                            @if ($registration->Form138)
-                                                                <h6 class="mb-3 mt-4">Form 138</h6>
-                                                                <img src="{{ asset('storage/' . $registration->Form138) }}"
-                                                                    class="img-fluid mb-3" alt="Form 138">
-                                                            @endif
-                                                            @if ($registration->PSA)
-                                                                <h6 class="mb-3 mt-4">PSA</h6>
-                                                                <img src="{{ asset('storage/' . $registration->PSA) }}"
-                                                                    class="img-fluid mb-3" alt="PSA">
-                                                            @endif
+                                                        <form
+                                                            action="{{ route('students_registration.destroy', $registration->RegistrationID) }}"
+                                                            method="POST" class="d-inline"
+                                                            onsubmit="return confirm('Are you sure you want to delete this registration?');">
+                                                            @csrf
+                                                            @method('DELETE')
+                                                            <button type="submit"
+                                                                class="btn btn-outline-danger btn-sm">
+                                                                <i class="fa-regular fa-trash-can"></i>
+                                                                Delete
+                                                            </button>
                                                         </form>
-                                                    </div>
+                                                    </td>
+                                                </tr>
 
-                                                    <div class="modal-footer">
-                                                        <button type="button" class="btn btn-secondary"
-                                                            data-bs-dismiss="modal">Close</button>
+                                                <!-- Details Modal -->
+                                                <div class="modal fade"
+                                                    id="detailsModal{{ $registration->RegistrationID }}" tabindex="-1"
+                                                    aria-labelledby="detailsModalLabel{{ $registration->RegistrationID }}"
+                                                    aria-hidden="true">
+                                                    <div class="modal-dialog modal-lg">
+                                                        <div class="modal-content">
+                                                            <div class="modal-header">
+                                                                <h5 class="modal-title"
+                                                                    id="detailsModalLabel{{ $registration->RegistrationID }}">
+                                                                    Student Details -
+                                                                    {{ $registration->FirstName }}
+                                                                    {{ $registration->LastName }}
+                                                                </h5>
+                                                                <button type="button" class="btn-close"
+                                                                    data-bs-dismiss="modal" aria-label="Close"></button>
+                                                            </div>
+                                                            <div class="modal-body">
+                                                                <form>
+                                                                    <!-- Personal Information -->
+                                                                    <h6 class="mb-3">Personal Information</h6>
+                                                                    <div class="row">
+                                                                        <div class="col-md-6 mb-3">
+                                                                            <label class="form-label">Date of
+                                                                                Birth</label>
+                                                                            <input type="text" class="form-control"
+                                                                                value="{{ $registration->DOB }}"
+                                                                                readonly>
+                                                                        </div>
+                                                                        <div class="col-md-6 mb-3">
+                                                                            <label class="form-label">Gender</label>
+                                                                            <input type="text" class="form-control"
+                                                                                value="{{ $registration->Gender }}"
+                                                                                readonly>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="mb-3">
+                                                                        <label class="form-label">Address</label>
+                                                                        <textarea class="form-control" readonly>{{ $registration->fullAddress() }}</textarea>
+                                                                    </div>
+                                                                    <div class="row">
+                                                                        <div class="col-md-6 mb-3">
+                                                                            <label class="form-label">Contact
+                                                                                No.</label>
+                                                                            <input type="text" class="form-control"
+                                                                                value="{{ $registration->ContactNo }}"
+                                                                                readonly>
+                                                                        </div>
+                                                                        <div class="col-md-6 mb-3">
+                                                                            <label class="form-label">Email</label>
+                                                                            <input type="text" class="form-control"
+                                                                                value="{{ $registration->Email }}"
+                                                                                readonly>
+                                                                        </div>
+                                                                    </div>
 
-                                                        @if ($registration->current_status !== 'Approved')
-                                                            <form
-                                                                action="{{ route('students_registration.update', $registration->RegistrationID) }}"
-                                                                method="POST" class="d-inline">
-                                                                @csrf
-                                                                @method('PUT')
-                                                                <input type="hidden" name="current_status"
-                                                                    value="Approved">
-                                                                <button type="submit" class="btn btn-success">
-                                                                    <i class="fa-solid fa-check"></i> Approve
-                                                                </button>
-                                                            </form>
+                                                                    <!-- Parent Information -->
+                                                                    <h6 class="mb-3 mt-4">Parent Information</h6>
+                                                                    <div class="row">
+                                                                        <div class="col-md-6 mb-3">
+                                                                            <label class="form-label">Father's
+                                                                                Name</label>
+                                                                            <input type="text" class="form-control"
+                                                                                value="{{ $registration->fatherFullName() }}"
+                                                                                readonly>
+                                                                        </div>
+                                                                        <div class="col-md-6 mb-3">
+                                                                            <label class="form-label">Father's
+                                                                                Contact</label>
+                                                                            <input type="text" class="form-control"
+                                                                                value="{{ $registration->FatherContactNo }}"
+                                                                                readonly>
+                                                                        </div>
+                                                                        <div class="col-md-6 mb-3">
+                                                                            <label class="form-label">Mother's
+                                                                                Name</label>
+                                                                            <input type="text" class="form-control"
+                                                                                value="{{ $registration->motherFullName() }}"
+                                                                                readonly>
+                                                                        </div>
+                                                                        <div class="col-md-6 mb-3">
+                                                                            <label class="form-label">Mother's
+                                                                                Contact</label>
+                                                                            <input type="text" class="form-control"
+                                                                                value="{{ $registration->MotherContactNo }}"
+                                                                                readonly>
+                                                                        </div>
+                                                                    </div>
 
-                                                            <form
-                                                                action="{{ route('students_registration.update', $registration->RegistrationID) }}"
-                                                                method="POST" class="d-inline">
-                                                                @csrf
-                                                                @method('PUT')
-                                                                <input type="hidden" name="current_status"
-                                                                    value="Rejected">
-                                                                <button type="submit" class="btn btn-danger">
-                                                                    <i class="fa-solid fa-xmark"></i> Reject
-                                                                </button>
-                                                            </form>
-                                                        @endif
+                                                                    <!-- Academic Information -->
+                                                                    <h6 class="mb-3 mt-4">Academic Information</h6>
+                                                                    <div class="row">
+                                                                        <div class="col-md-6 mb-3">
+                                                                            <label class="form-label">Strand</label>
+                                                                            <input type="text" class="form-control"
+                                                                                value="{{ $registration->chosen_strand->Strand_Name }}"
+                                                                                readonly>
+                                                                        </div>
+                                                                        <div class="col-md-6 mb-3">
+                                                                            <label class="form-label">Grade
+                                                                                Level</label>
+                                                                            <input type="text" class="form-control"
+                                                                                value="{{ $registration->GradeLevel }}"
+                                                                                readonly>
+                                                                        </div>
+                                                                    </div>
+
+                                                                    <!-- Application Status -->
+                                                                    <h6 class="mb-3 mt-4">Application Status</h6>
+                                                                    <div class="row">
+                                                                        <div class="col-md-4 mb-3">
+                                                                            <label class="form-label">Status</label>
+                                                                            <input type="text" class="form-control"
+                                                                                value="{{ $registration->current_status }}"
+                                                                                readonly>
+                                                                        </div>
+                                                                        <div class="col-md-4 mb-3">
+                                                                            <label class="form-label">Application
+                                                                                Date</label>
+                                                                            <input type="text" class="form-control"
+                                                                                value="{{ $registration->application_date }}"
+                                                                                readonly>
+                                                                        </div>
+                                                                        <div class="col-md-4 mb-3">
+                                                                            <label class="form-label">Approved
+                                                                                Date</label>
+                                                                            <input type="text" class="form-control"
+                                                                                value="{{ $registration->approved_date }}"
+                                                                                readonly>
+                                                                        </div>
+                                                                    </div>
+
+                                                                    <!-- Uploaded Files -->
+                                                                    @if ($registration->Form138)
+                                                                        <h6 class="mb-3 mt-4">Form 138</h6>
+                                                                        <img src="{{ asset('storage/' . $registration->Form138) }}"
+                                                                            class="img-fluid mb-3" alt="Form 138">
+                                                                    @endif
+                                                                    @if ($registration->PSA)
+                                                                        <h6 class="mb-3 mt-4">PSA</h6>
+                                                                        <img src="{{ asset('storage/' . $registration->PSA) }}"
+                                                                            class="img-fluid mb-3" alt="PSA">
+                                                                    @endif
+                                                                </form>
+                                                            </div>
+
+                                                            <div class="modal-footer">
+                                                                <button type="button" class="btn btn-secondary"
+                                                                    data-bs-dismiss="modal">Close</button>
+
+                                                                @if ($registration->current_status !== 'Approved')
+                                                                    <form
+                                                                        action="{{ route('students_registration.update', $registration->RegistrationID) }}"
+                                                                        method="POST" class="d-inline">
+                                                                        @csrf
+                                                                        @method('PUT')
+                                                                        <input type="hidden" name="current_status"
+                                                                            value="Approved">
+                                                                        <button type="submit"
+                                                                            class="btn btn-success">
+                                                                            <i class="fa-solid fa-check"></i>
+                                                                            Approve
+                                                                        </button>
+                                                                    </form>
+
+                                                                    <form
+                                                                        action="{{ route('students_registration.update', $registration->RegistrationID) }}"
+                                                                        method="POST" class="d-inline">
+                                                                        @csrf
+                                                                        @method('PUT')
+                                                                        <input type="hidden" name="current_status"
+                                                                            value="Rejected">
+                                                                        <button type="submit" class="btn btn-danger">
+                                                                            <i class="fa-solid fa-xmark"></i>
+                                                                            Reject
+                                                                        </button>
+                                                                    </form>
+                                                                @endif
+                                                            </div>
+                                                        </div>
                                                     </div>
                                                 </div>
-                                            </div>
-                                        </div>
-                                    @endforeach
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
+                                            @endforeach
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
 
-                    <!-- Pagination -->
-                    <div class="d-flex justify-content-center mt-4">
-                        {{ $registrations->appends(['search' => request('search')])->links() }}
-                    </div>
-                </div>
+                            <!-- Pagination -->
+                            <div class="d-flex justify-content-center mt-4">
+                                {{ $registrations->appends(['search' => request('search')])->links() }}
+                            </div>
+                        </div>
             </main>
 
             <!-- Theme Toggle -->

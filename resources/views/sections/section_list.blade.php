@@ -11,6 +11,21 @@
     <link rel="stylesheet" href="{{ asset('css/style.css') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
     <link rel="icon" type="image/png" href="{{ asset('images/logo.png') }}">
+    <style>
+        /* flex layout for card */
+        .card {
+            display: flex;
+            flex-direction: column;
+        }
+        .card-body {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        .table-wrapper {
+            margin-top: auto; /* push table down */
+        }
+    </style>
 </head>
 
 <body>
@@ -18,6 +33,7 @@
         <!-- Sidebar -->
         @include('layouts.sidebar')
         <!-- Sidebar -->
+
         <div class="main">
             <!-- Navbar -->
             @include('layouts.navbar')
@@ -28,178 +44,132 @@
                     <div class="mb-3">
                         <h4>Section List</h4>
                     </div>
-                    <div class="row">
-                    </div>       
-                    <!-- Table Element -->
-                    <div class="card border-0">
-                        <div class="card-header">
+
+                    <!-- White Container -->
+                    <div class="card border-0 shadow-sm" style="min-height: calc(100vh - 120px);">
+                        <!-- Header -->
+                        <div class="card-header py-3">
                             <nav class="navbar bg-body-light">
                                 <div class="container-fluid">
                                     <form class="d-flex justify-content-between align-items-center w-100" role="search" method="GET" action="{{ route('sections.index') }}">
-                    <div class="d-flex">
-                        <input class="form-control me-2" type="search" name="search" 
-                             placeholder="Search by Section Name" aria-label="Search" 
-                             value="{{ request('search') }}">
-                        <button class="btn btn-outline-success" type="submit">
-                             <i class="fa-solid fa-magnifying-glass"></i>
-                        </button>
-                     </div>
-                        <a href="{{ route('sections.create') }}" class="btn btn-info">
-                             <i class="fa-solid fa-plus"></i>Add Section
-                        </a>
-                            </form>
+                                        <div class="d-flex">
+                                            <input class="form-control me-2 py-2" type="search" name="search"
+                                                placeholder="Search by Section Name" aria-label="Search"
+                                                value="{{ request('search') }}">
+                                            <button class="btn btn-outline-success py-2" type="submit">
+                                                <i class="fa-solid fa-magnifying-glass"></i>
+                                            </button>
+                                        </div>
+                                        <a href="{{ route('sections.create') }}" class="btn btn-info">
+                                            <i class="fa-solid fa-plus"></i> Add Section
+                                        </a>
+                                    </form>
                                 </div>
                             </nav>
                             @if(isset($sections) && count($sections) == 0)
-                                    <div class="alert alert-danger m-2" style="width: 170px">
-                                        No results found.
-                                    </div>
-                                @endif
+                                <div class="alert alert-danger m-2" style="width: 170px">
+                                    No results found.
+                                </div>
+                            @endif
                         </div>
-                        
-                        <div class="card-body">
+
+                        <div class="card-body" style="min-height: 500px;">
                             @if(session('success'))
                                 <div class="alert alert-success">
                                     {{ session('success') }}
                                 </div>
                             @endif
-                            
-                            <div class="table-responsive">
-                                <table class="table">
-                                    <thead>
-                                        <tr>
-                                            <th>Section ID</th>
-                                            <th>Section Name</th>
-                                            <th>Description</th>
-                                            <th>Strand</th>
-                                            <th>Grade Level</th>
-                                            <th>Student Count</th> <!-- Add this -->
-                                            <th>Student Roster</th> <!-- Add this column in your table header -->
-                                            <th>Actions</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        @foreach($sections as $section)
-                                            <tr>
-                                                <td>{{ $section->SectionID }}</td>
-                                                <td>{{ $section->Section_Name }}</td>
-                                                <td>{{ $section->description }}</td>
-                                                <td>{{ $section->strand->Strand_Name ?? 'N/A' }}</td>
-                                                <td>{{ $section->Grade_Level }}</td>
-                                                <td>{{ $section->students_count }}</td> <!-- Show count here -->
-                                                <td>
-                                                    <button class="btn btn-info btn-sm" data-bs-toggle="modal" data-bs-target="#rosterModal{{ $section->SectionID }}">
-                                                        View Roster ({{ $section->students_count }}/40)
-                                                    </button>
-                                                    <!-- Modal -->
-                                                    <div class="modal fade" id="rosterModal{{ $section->SectionID }}" tabindex="-1" aria-labelledby="rosterModalLabel{{ $section->SectionID }}" aria-hidden="true">
-                                                        <div class="modal-dialog modal-lg">
-                                                            <div class="modal-content">
-                                                                <div class="modal-header">
-                                                                    <h5 class="modal-title" id="rosterModalLabel{{ $section->SectionID }}">
-                                                                        Students in {{ $section->Section_Name }} (max 40)
-                                                                    </h5>
-                                                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                                                                </div>
-                                                                <div class="modal-body">
-                                                                    @if($section->students->count() > 0)
-                                                                        <div class="table-responsive">
-                                                                            <table class="table">
-                                                                                <thead>
-                                                                                    <tr>
-                                                                                        <th>#</th>
-                                                                                        <th>Student Name</th>
-                                                                                        <th>Grade Level</th>
-                                                                                    </tr>
-                                                                                </thead>
-                                                                                <tbody>
-                                                                                    @foreach($section->students as $count => $student)
-                                                                                        <tr>
-                                                                                            <td>{{ $count + 1 }}</td>
-                                                                                            <td>
-                                                                                                {{ $student->registration->FirstName ?? '' }}
-                                                                                                {{ $student->registration->MiddleName ?? '' }}
-                                                                                                {{ $student->registration->LastName ?? '' }}
-                                                                                            </td>
-                                                                                            <td>{{ $student->GradeLevel }}</td>
-                                                                                                
-                                                                                        </tr>
-                                                                                    @endforeach
-                                                                                </tbody>
-                                                                            </table>
+
+                            <!-- Flex container para sa table lang -->
+                            <div class="d-flex flex-column" style="height: 100%;">
+                                <div class="mt-auto">
+                                    <div class="table-responsive">
+                                        <table class="table table-hover align-middle text-center">
+                                            <thead>
+                                                <tr>
+                                                    <th>Section ID</th>
+                                                    <th>Section Name</th>
+                                                    <th>Description</th>
+                                                    <th>Strand</th>
+                                                    <th>Grade Level</th>
+                                                    <th>Student Count</th>
+                                                    <th>Actions</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach($sections as $section)
+                                                    <tr>
+                                                        <td>{{ $section->SectionID }}</td>
+                                                        <td>{{ $section->Section_Name }}</td>
+                                                        <td>{{ $section->description }}</td>
+                                                        <td>{{ $section->strand->Strand_Name ?? 'N/A' }}</td>
+                                                        <td>{{ $section->Grade_Level }}</td>
+                                                        <td>{{ $section->students_count }}</td>
+                                                        <td>
+                                                            <a href="{{ route('sections.edit', $section->SectionID) }}"
+                                                               class="btn btn-outline-primary btn-sm">
+                                                                <i class="fa-solid fa-pen"></i> Edit
+                                                            </a>
+                                                            <form action="{{ route('sections.destroy', $section->SectionID) }}"
+                                                                  method="POST" style="display:inline">
+                                                                @csrf
+                                                                @method('DELETE')
+                                                                <button type="button" class="btn btn-outline-danger btn-sm"
+                                                                        onclick="showDeleteConfirmation({{ $section->SectionID }})">
+                                                                    <i class="fa-regular fa-trash-can"></i> Delete
+                                                                </button>
+
+                                                                <!-- Toast Confirmation -->
+                                                                <div class="toast position-fixed top-0 start-50 translate-middle-x"
+                                                                     style="z-index: 1000;"
+                                                                     id="deleteToast{{ $section->SectionID }}"
+                                                                     role="alert" aria-live="assertive" aria-atomic="true">
+                                                                    <div class="toast-body">
+                                                                        Are you sure you want to delete this Section?
+                                                                        <div class="mt-2 pt-2 border-top">
+                                                                            <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                                                            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="toast">Cancel</button>
                                                                         </div>
-                                                                    @else
-                                                                        <p class="text-center">No students enrolled in this section.</p>
-                                                                    @endif
+                                                                    </div>
                                                                 </div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </td>
-                                                <td>
-                                                    <a href="{{ route('sections.edit', $section->SectionID) }}" 
-                                                       class="btn btn-outline-primary btn-sm">
-                                                        <i class="fa-solid fa-pen"></i> Edit
-                                                    </a>
-                                                    <form action="{{ route('sections.destroy', $section->SectionID) }}" 
-                                                        method="POST" 
-                                                        style="display:inline">
-                                                      @csrf
-                                                      @method('DELETE')
-                                                      <button type="button" class="btn btn-outline-danger btn-sm" 
-                                                              onclick="showDeleteConfirmation({{ $section->SectionID }})">
-                                                              <i class="fa-regular fa-trash-can"></i> Delete
-                                                      </button>
-                                                      
-                                                      <div class="toast position-fixed top-0 start-50 translate-middle-x" 
-                                                           style="z-index: 1000;" 
-                                                           id="deleteToast{{ $section->SectionID }}" 
-                                                           role="alert" 
-                                                           aria-live="assertive" 
-                                                           aria-atomic="true">
-                                                          <div class="toast-body">
-                                                              Are you sure you want to delete this Section?
-                                                              <div class="mt-2 pt-2 border-top">
-                                                                  <button type="submit" class="btn btn-danger btn-sm">Delete</button>
-                                                                  <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="toast">Cancel</button>
-                                                              </div>
-                                                          </div>
-                                                      </div>
-                                                      
-                                                      <script>
-                                                          function showDeleteConfirmation(id) {
-                                                              const toast = new bootstrap.Toast(document.getElementById('deleteToast' + id));
-                                                              toast.show();
-                                                          }
-                                                      </script>
-                                                      
-                                                  </form>
-                                                </td>
-                                            </tr>
-                                        @endforeach
-                                    </tbody>
-                                </table>
-                            </div> <!-- end of table-responsive -->
+                                                            </form>
+                                                        </td>
+                                                    </tr>
+                                                @endforeach
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
+                    </div>
+                    <!-- End White Container -->
+
+                    <div class="d-flex justify-content-center mt-4">
+                        {{ $sections->appends(['search' => request('search')])->links() }}
                     </div>
                 </div>
             </main>
 
-            <div class="d-flex justify-content-center mt-4">
-                {{ $sections->appends(['search' => request('search')])->links() }}
-            </div>
-            
             <a href="#" class="theme-toggle">
                 <i class="fa-regular fa-moon"></i>
                 <i class="fa-regular fa-sun"></i>
             </a>
+
             <!-- Footer -->
             @include('layouts.footer')
             <!-- Footer -->
         </div>
     </div>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha2/dist/js/bootstrap.bundle.min.js"></script>
     <script src="{{ asset('js/script.js') }}"></script>
+    <script>
+        function showDeleteConfirmation(id) {
+            const toast = new bootstrap.Toast(document.getElementById('deleteToast' + id));
+            toast.show();
+        }
+    </script>
 </body>
 
 </html>
