@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Subject;
 use App\Models\Strand;
+use App\Models\Subject;
 use Illuminate\Http\Request;
 
 class SubjectController extends Controller
@@ -11,19 +11,21 @@ class SubjectController extends Controller
     public function index()
     {
         $query = Subject::with('strand');
-        
+
         if (request()->has('search')) {
             $search = request()->get('search');
             $query->where('name', 'LIKE', "%{$search}%");
         }
-        
-        $subjects = $query->paginate(5); 
+
+        $subjects = $query->paginate(5);
+
         return view('subjects.subjects_list', compact('subjects'));
     }
 
     public function create()
     {
         $strands = Strand::all();
+
         return view('subjects.create', compact('strands'));
     }
 
@@ -33,12 +35,12 @@ class SubjectController extends Controller
             'name' => 'required',
             'StrandID' => 'required|exists:strands,StrandID',
             'Semester' => 'required|in:1st Semester,2nd Semester',
-            'School_Year' => 'required',
             'Grade_Level' => 'required|in:Grade 11,Grade 12',
-            'description' => 'nullable'
+            'description' => 'nullable',
         ]);
 
         Subject::create($validated);
+
         return redirect()->route('subjects.index')->with('success', 'Subject created successfully');
     }
 
@@ -46,29 +48,36 @@ class SubjectController extends Controller
     {
         $subject = Subject::findOrFail($id);
         $strands = Strand::all();
+
         return view('subjects.edit', compact('subject', 'strands'));
     }
+
     public function update(Request $request, $id)
     {
-        $subject = Subject::findOrFail($id);
-        
-        $validated = $request->validate([
-            'name' => 'required',
-            'StrandID' => 'required|exists:strands,StrandID',
-            'Semester' => 'required|in:1st Semester,2nd Semester',
-            'School_Year' => 'required',
-            'Grade_Level' => 'required|in:Grade 11,Grade 12',
-            'description' => 'nullable'
+        $data = $request->validate([
+            'name' => 'required|string|max:255',
+            'Semester' => 'required|string',
+            'Grade_Level' => 'required|string',
+            'subject_type' => 'required|string|in:Core,Elective',
+            'description' => 'nullable|string|max:255',
+            'StrandID' => 'nullable|exists:strands,StrandID',
         ]);
 
-        $subject->update($validated);
-        return redirect()->route('subjects.index')->with('success', 'Subject updated successfully');
+        if ($request->subject_type === 'Core') {
+            $data['StrandID'] = null;
+        }
+
+        $subject = Subject::findOrFail($id);
+        $subject->update($data);
+
+        return redirect()->route('subjects.index')->with('success', 'Subject updated successfully!');
     }
 
     public function destroy($id)
     {
         $subject = Subject::findOrFail($id);
         $subject->delete();
+
         return redirect()->route('subjects.index')->with('success', 'Subject deleted successfully');
     }
 }

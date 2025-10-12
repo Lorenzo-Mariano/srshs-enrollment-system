@@ -41,15 +41,36 @@
                             <h5 class="card-title">Update Subject Information</h5>
                         </div>
                         <div class="card-body">
-                            <form method="POST" action="{{ route('subjects.update', $subject->SubjectID) }}" enctype="multipart/form-data" class="row g-3">
+                            <form method="POST" action="{{ route('subjects.update', $subject->SubjectID) }}"
+                                enctype="multipart/form-data" class="row g-3">
                                 @csrf
                                 @method('PUT')
-                                
+
+                                <div class="col-md-4">
+                                    <label class="form-label">Subject</label>
+                                    <input type="text" name="name" value="{{ $subject->name }}"
+                                        class="form-control">
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label class="form-label">Subject Type</label>
+                                    <select name="subject_type" id="subjectType" class="form-control" required>
+                                        <option value="Core" {{ $subject->subject_type == 'Core' ? 'selected' : '' }}>
+                                            Core</option>
+                                        <option value="Elective"
+                                            {{ $subject->subject_type == 'Elective' ? 'selected' : '' }}>Elective
+                                        </option>
+                                    </select>
+                                </div>
+
                                 <div class="col-md-4">
                                     <label class="form-label">Strand</label>
-                                    <select name="StrandID" class="form-control" required>
-                                        @foreach($strands as $strand)
-                                            <option value="{{ $strand->StrandID }}" {{ $subject->StrandID == $strand->StrandID ? 'selected' : '' }}>
+                                    <select name="StrandID" id="strandSelect" class="form-control"
+                                        {{ $subject->subject_type === 'Core' ? 'disabled' : '' }}>
+                                        <option value="">-- Select Strand --</option>
+                                        @foreach ($strands as $strand)
+                                            <option value="{{ $strand->StrandID }}"
+                                                {{ $subject->StrandID == $strand->StrandID ? 'selected' : '' }}>
                                                 {{ $strand->Strand_Name }}
                                             </option>
                                         @endforeach
@@ -57,37 +78,45 @@
                                 </div>
 
                                 <div class="col-md-4">
-                                    <label class="form-label">Subject</label>
-                                    <input type="text" name="name" value="{{ $subject->name }}" class="form-control">
-                                </div>
-
-                                <div class="col-md-4">
                                     <label class="form-label">Semester</label>
-                                    <input type="text" name="Semester" value="{{ $subject->Semester }}" class="form-control" required>
-                                </div>
-
-                                <div class="col-md-4">
-                                    <label class="form-label">School Year</label>
-                                    <input type="text" name="School_Year" value="{{ $subject->School_Year }}" class="form-control" required>
-                                </div>
-
-
-                                <div class="col-md-4">
-                                    <label class="form-label">Grade Level</label>
-                                    <select name="Grade_Level" class="form-control" required>
-                                        <option value="Grade 11" {{ $subject->Grade_Level == 'Grade 11' ? 'selected' : '' }}>Grade 11</option>
-                                        <option value="Grade 12" {{ $subject->Grade_Level == 'Grade 12' ? 'selected' : '' }}>Grade 12</option>
+                                    <select name="Semester" class="form-control" required>
+                                        <option value="1st Semester"
+                                            {{ $subject->Semester == '1st Semester' ? 'selected' : '' }}>1st Semester
+                                        </option>
+                                        <option value="2nd Semester"
+                                            {{ $subject->Semester == '2nd Semester' ? 'selected' : '' }}>2nd Semester
+                                        </option>
+                                        <option value="Both" {{ $subject->Semester == 'Both' ? 'selected' : '' }}>
+                                            Both</option>
                                     </select>
                                 </div>
 
                                 <div class="col-md-4">
+                                    <label class="form-label">Grade Level</label>
+                                    <select name="Grade_Level" class="form-control" required>
+                                        <option value="Grade 11"
+                                            {{ $subject->Grade_Level == 'Grade 11' ? 'selected' : '' }}>Grade 11
+                                        </option>
+                                        <option value="Grade 12"
+                                            {{ $subject->Grade_Level == 'Grade 12' ? 'selected' : '' }}>Grade 12
+                                        </option>
+                                        <option value="Both" {{ $subject->Grade_Level == 'Both' ? 'selected' : '' }}>
+                                            Both</option>
+                                    </select>
+                                </div>
+
+
+
+                                <div class="col-md-4">
                                     <label class="form-label">Description</label>
-                                    <input type="text" class="form-control" value="{{ $subject->description }}" name="description" required>
+                                    <input type="text" class="form-control" value="{{ $subject->description }}"
+                                        name="description">
                                 </div>
 
                                 <div class="col-12">
                                     <button type="submit" class="btn btn-outline-success">Update Subject</button>
-                                    <a href="{{ route('students_registration.index') }}" class="btn btn-outline-secondary">Cancel</a>
+                                    <a href="{{ route('subjects.index') }}"
+                                        class="btn btn-outline-secondary">Cancel</a>
                                 </div>
                             </form>
                         </div>
@@ -99,7 +128,7 @@
                 <i class="fa-regular fa-moon"></i>
                 <i class="fa-regular fa-sun"></i>
             </a>
-            
+
             <!-- Footer -->
             @include('layouts.footer')
             <!-- Footer -->
@@ -108,6 +137,26 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha2/dist/js/bootstrap.bundle.min.js"></script>
     <script src="{{ asset('js/script.js') }}"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const subjectType = document.getElementById('subjectType');
+            const strandSelect = document.getElementById('strandSelect');
+
+            function toggleStrandField() {
+                if (subjectType.value === 'Core') {
+                    strandSelect.value = '';
+                    strandSelect.disabled = true;
+                    strandSelect.removeAttribute('required');
+                } else {
+                    strandSelect.disabled = false;
+                    strandSelect.setAttribute('required', 'required');
+                }
+            }
+
+            subjectType.addEventListener('change', toggleStrandField);
+            toggleStrandField(); // run on load
+        });
+    </script>
 </body>
 
 </html>
