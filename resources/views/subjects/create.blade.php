@@ -28,36 +28,49 @@
                     <div class="card border-0 form-card">
                         <div class="card-header"></div>
                         <div class="card-body">
-                            @if($errors->any())
+                            @if ($errors->any())
                                 <div class="alert alert-danger">
                                     <ul class="mb-0">
-                                        @foreach($errors->all() as $error)
+                                        @foreach ($errors->all() as $error)
                                             <li>{{ $error }}</li>
                                         @endforeach
                                     </ul>
                                 </div>
                             @endif
-                            
-                            <form method="POST" action="{{ route('subjects.store') }}" enctype="multipart/form-data" class="row g-3">
+
+                            <form method="POST" action="{{ route('subjects.store') }}" enctype="multipart/form-data"
+                                class="row g-3">
                                 @csrf
-                                
-                                <!-- Cluster -->
+
+                                <!-- Subject Name -->
                                 <div class="col-md-4">
-                                    <label class="form-label" for="StrandID">Clusters</label>
-                                    <select class="form-control" name="StrandID" required>
-                                        <option value="">Select a Cluster</option>
+                                    <label class="form-label">Subject Name</label>
+                                    <input type="text" name="name" class="form-control" required>
+                                </div>
+
+                                <!-- Subject Type -->
+                                <div class="col-md-4">
+                                    <label class="form-label">Subject Type</label>
+                                    <select name="subject_type" id="subjectType" class="form-control" required>
+                                        <option value="">Select Type</option>
+                                        <option value="Core">Core</option>
+                                        <option value="Elective">Elective</option>
+                                    </select>
+                                </div>
+
+                                <!-- Strand  -->
+                                <div class="col-md-4">
+                                    <label class="form-label" for="StrandID">Cluster</label>
+                                    <select class="form-control" name="StrandID" id="strandSelect" required>
+                                        <option value="">Strand</option>
                                         @foreach ($strands as $strand)
                                             <option value="{{ $strand->StrandID }}">
                                                 {{ $strand->Strand_Name }}
                                             </option>
                                         @endforeach
                                     </select>
-                                </div>
-
-                                <!-- Subject -->
-                                <div class="col-md-4">
-                                    <label class="form-label">Subject</label>
-                                    <input type="text" name="name" class="form-control" required>
+                                    <small id="strandNote" class="form-text text-muted d-none">N/A for Core
+                                        Subjects</small>
                                 </div>
 
                                 <!-- Semester -->
@@ -67,18 +80,7 @@
                                         <option value="">Select Semester</option>
                                         <option value="1st Semester">1st Semester</option>
                                         <option value="2nd Semester">2nd Semester</option>
-                                    </select>
-                                </div>
-
-                                <!-- School Year -->
-                                <div class="col-md-4">
-                                    <label class="form-label">School Year</label>
-                                    <select name="School_Year" class="form-control" required>
-                                        <option value="">Select School Year</option>
-                                        <option value="2024-2025">2024-2025</option>
-                                        <option value="2025-2026">2025-2026</option>
-                                        <option value="2026-2027">2026-2027</option>
-                                        <option value="2027-2028">2027-2028</option>
+                                        <option value="Both">Both</option>
                                     </select>
                                 </div>
 
@@ -86,43 +88,43 @@
                                 <div class="col-md-4">
                                     <label class="form-label">Grade Level</label>
                                     <select name="Grade_Level" class="form-control" required>
-                                        <option value="">Select Grade</option>
+                                        <option value="">Select Grade Level</option>
                                         <option value="Grade 11">Grade 11</option>
                                         <option value="Grade 12">Grade 12</option>
+                                        <option value="Both">Both</option>
                                     </select>
                                 </div>
 
                                 <!-- Description -->
                                 <div class="col-md-4">
                                     <label class="form-label">Description</label>
-                                    <input type="text" name="description" class="form-control" required>
+                                    <input type="text" name="description" class="form-control">
                                 </div>
 
                                 <!-- Submit Buttons -->
                                 <div class="col-12">
-                                    <button type="submit" class="btn btn-outline-success">
-                                        Submit Registration
-                                    </button>
-                                    <a href="{{ route('subjects.index') }}" class="btn btn-outline-secondary">
-                                        Cancel
-                                    </a>
+                                    <button type="submit" class="btn btn-outline-success">Create Subject</button>
+                                    <a href="{{ route('subjects.index') }}" class="btn btn-outline-secondary">Cancel</a>
                                 </div>
                             </form>
 
                             <!-- Success Modal -->
-                            <div class="modal fade" id="successModal" tabindex="-1" aria-labelledby="successModalLabel" aria-hidden="true">
+                            <div class="modal fade" id="successModal" tabindex="-1" aria-labelledby="successModalLabel"
+                                aria-hidden="true">
                                 <div class="modal-dialog">
                                     <div class="modal-content">
                                         <div class="modal-header bg-success text-white">
                                             <h5 class="modal-title" id="successModalLabel">Subject Added</h5>
-                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                                aria-label="Close"></button>
                                         </div>
                                         <div class="modal-body text-center">
                                             <i class="fas fa-check-circle text-success fa-3x mb-3"></i>
                                             <p>Subject has been successfully added</p>
                                         </div>
                                         <div class="modal-footer">
-                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                            <button type="button" class="btn btn-secondary"
+                                                data-bs-dismiss="modal">Close</button>
                                         </div>
                                     </div>
                                 </div>
@@ -133,12 +135,12 @@
                     </div>
                 </div>
             </main>
-            
+
             <a href="#" class="theme-toggle">
                 <i class="fa-regular fa-moon"></i>
                 <i class="fa-regular fa-sun"></i>
             </a>
-            
+
             <!-- Footer -->
             @include('layouts.footer')
         </div>
@@ -149,10 +151,29 @@
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             // Show success modal if session has success message
-            @if(session('success'))
+            @if (session('success'))
                 var successModal = new bootstrap.Modal(document.getElementById('successModal'));
                 successModal.show();
             @endif
+        });
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const subjectType = document.getElementById('subjectType');
+            const strandSelect = document.getElementById('strandSelect');
+
+            function toggleStrandField() {
+                if (subjectType.value === 'Core') {
+                    strandSelect.value = '';
+                    strandSelect.disabled = true;
+                    strandSelect.removeAttribute('required');
+                } else {
+                    strandSelect.disabled = false;
+                    strandSelect.setAttribute('required', 'required');
+                }
+            }
+
+            subjectType.addEventListener('change', toggleStrandField);
+            toggleStrandField(); // run on page load
         });
     </script>
 </body>

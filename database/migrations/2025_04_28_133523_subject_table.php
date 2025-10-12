@@ -21,8 +21,6 @@ return new class extends Migration
             $table->enum('Grade_Level', ['Grade 11', 'Grade 12', 'Both'])->default('Both');
             $table->enum('Semester', ['1st Semester', '2nd Semester', 'Both'])->default('Both');
 
-            $table->string('School_Year')->nullable();
-
             $table->timestamp('created_at')->useCurrent();
             $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();
         });
