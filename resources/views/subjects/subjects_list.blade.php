@@ -90,11 +90,10 @@
                                         <thead>
                                             <tr>
                                                 <th>Subject ID</th>
-                                                <th>Clusters</th>
+                                                <th>Cluster</th>
                                                 <th>Subject</th>
                                                 <th>Description</th>
                                                 <th>Semester</th>
-                                                <th>School Year</th>
                                                 <th>Grade Level</th>
                                                 <th>Actions</th>
                                             </tr>
@@ -103,7 +102,7 @@
                                             @foreach ($subjects as $subject)
                                                 <tr>
                                                     <td>{{ $subject->SubjectID }}</td>
-                                                    <td>{{ $subject->cluster }} </td>
+                                                    <td>{{ $subject->strand->cluster ?? 'All' }} </td>
                                                     <td>{{ $subject->name }}</td>
                                                     <td>{{ $subject->description }}</td>
                                                     <td>{{ $subject->Semester }}</td>
