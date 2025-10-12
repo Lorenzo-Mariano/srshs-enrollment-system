@@ -13,7 +13,6 @@ class Subject extends Model
     protected $fillable = [
         'name',
         'StrandID',
-        'cluster', // Academic, TechPro or All
         'subject_type', // Core or Elective
         'Semester', // 1st Semester or 2nd Semester or Both
         'School_Year',

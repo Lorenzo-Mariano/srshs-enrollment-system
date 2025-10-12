@@ -17,7 +17,6 @@ return new class extends Migration
             $table->string('name')->unique();
             $table->string('description')->nullable();
 
-            $table->enum('cluster', ['Academic', 'TechPro', 'All'])->default('Academic');
             $table->enum('subject_type', ['Core', 'Elective'])->default('Core');
             $table->enum('Grade_Level', ['Grade 11', 'Grade 12', 'Both'])->default('Both');
             $table->enum('Semester', ['1st Semester', '2nd Semester', 'Both'])->default('Both');

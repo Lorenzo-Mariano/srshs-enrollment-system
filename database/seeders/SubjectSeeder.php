@@ -12,7 +12,6 @@ class SubjectSeeder extends Seeder
         $coreSubjects = [
             [
                 'name' => 'Effective Communication',
-                'cluster' => 'All',
                 'subject_type' => 'Core',
                 'Grade_Level' => 'Grade 11',
                 'Semester' => '1st Semester',
@@ -22,7 +21,6 @@ class SubjectSeeder extends Seeder
             ],
             [
                 'name' => 'Life Skills',
-                'cluster' => 'All',
                 'subject_type' => 'Core',
                 'Grade_Level' => 'Grade 11',
                 'Semester' => '1st Semester',
@@ -32,7 +30,6 @@ class SubjectSeeder extends Seeder
             ],
             [
                 'name' => 'General Mathematics',
-                'cluster' => 'All',
                 'subject_type' => 'Core',
                 'Grade_Level' => 'Grade 11',
                 'Semester' => '1st Semester',
@@ -42,7 +39,6 @@ class SubjectSeeder extends Seeder
             ],
             [
                 'name' => 'General Science',
-                'cluster' => 'All',
                 'subject_type' => 'Core',
                 'Grade_Level' => 'Grade 11',
                 'Semester' => '1st Semester',
@@ -52,7 +48,6 @@ class SubjectSeeder extends Seeder
             ],
             [
                 'name' => 'Study of Philippine History and Society',
-                'cluster' => 'All',
                 'subject_type' => 'Core',
                 'Grade_Level' => 'Grade 11',
                 'Semester' => '1st Semester',
