@@ -51,6 +51,7 @@
                         $today = \Carbon\Carbon::today();
                         $minDOB = $today->copy()->subYears(20)->format('Y-m-d');
                         $maxDOB = $today->copy()->subYears(14)->format('Y-m-d');
+                        $guardianRelations = ['Grandparent', 'Aunt', 'Uncle', 'Sibling', 'Relative', 'Other'];
                     @endphp
 
                     <!-- ======================= -->
@@ -157,7 +158,6 @@
 
                     <!-- ======================= -->
                     <!-- Parent / Guardian Information -->
-                    <!-- NOTE ADD RELATION GUARDIAN FIELD -->
                     <!-- ======================= -->
                     <h6 class="fw-bold mt-4">Parent / Guardian Information</h6>
 
@@ -261,30 +261,44 @@
                             <div id="collapseGuardian" class="accordion-collapse collapse"
                                 aria-labelledby="headingGuardian" data-bs-parent="#parentGuardianAccordion">
                                 <div class="accordion-body row g-3">
-                                    <div class="col-md-3">
+                                    <div class="col-md-4">
                                         <label>First Name</label>
                                         <input type="text" name="guardian_first_name"
                                             value="{{ old('guardian_first_name') }}"
                                             class="form-control capitalize-name">
                                     </div>
-                                    <div class="col-md-3">
+                                    <div class="col-md-4">
                                         <label>Middle Name</label>
                                         <input type="text" name="guardian_middle_name"
                                             value="{{ old('guardian_middle_name') }}"
                                             class="form-control capitalize-name">
                                     </div>
-                                    <div class="col-md-3">
+                                    <div class="col-md-4">
                                         <label>Last Name</label>
                                         <input type="text" name="guardian_last_name"
                                             value="{{ old('guardian_last_name') }}"
                                             class="form-control capitalize-name">
                                     </div>
-                                    <div class="col-md-3">
+                                    <div class="col-md-4">
                                         <label>Contact No.</label>
                                         <input type="text" name="GuardianContactNo"
                                             value="{{ old('GuardianContactNo') }}" class="form-control"
                                             maxlength="11" pattern="^09\d{9}$"
                                             oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,11)">
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label>Relation</label>
+                                        <select name="guardian_relation" class="form-select">
+                                            <option value="" disabled
+                                                {{ old('guardian_relation') ? '' : 'selected' }}>Select relation
+                                            </option>
+                                            @foreach ($guardianRelations as $relation)
+                                                <option value="{{ $relation }}"
+                                                    {{ old('guardian_relation') == $relation ? 'selected' : '' }}>
+                                                    {{ $relation }}
+                                                </option>
+                                            @endforeach
+                                        </select>
                                     </div>
                                 </div>
                             </div>
