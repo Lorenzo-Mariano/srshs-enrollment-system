@@ -34,21 +34,33 @@ document.addEventListener("DOMContentLoaded", function () {
 
         // Prepare data based on location type
         let chartData, chartLabels, chartTitle;
+        let rawLabels = [];
 
         if (locationType === "city") {
             chartData = addressDistribution.map((item) => item.count);
-            chartLabels = addressDistribution.map((item) =>
+            rawLabels = addressDistribution.map((item) =>
                 item.city_name ? `${item.city_name}` : "Unknown City",
             );
-            chartTitle = "Students by City";
+            chartTitle = "Students by City / Municipality";
         } else {
             // province
             chartData = topProvinces.map((item) => item.count);
-            chartLabels = topProvinces.map((item) =>
+            rawLabels = topProvinces.map((item) =>
                 item.province_name ? item.province_name : "Unknown Province",
             );
             chartTitle = "Students by Province";
         }
+
+        // Build labels that include percentage share (no tally)
+        const totalCount = chartData.reduce((a, b) => a + b, 0);
+        chartLabels = rawLabels.map((lbl, i) => {
+            const count = chartData[i] ?? 0;
+            const pct =
+                totalCount > 0
+                    ? ((count / totalCount) * 100).toFixed(1)
+                    : "0.0";
+            return `${lbl} — ${pct}%`;
+        });
 
         // Prepare colors based on chart type
         let backgroundColor, borderColor;

@@ -241,8 +241,6 @@
                             </div>
                         </div>
 
-
-
                         <!-- Enrollment Status -->
                         <div class="col-md-4 mb-4">
                             <div class="card shadow-sm border-0 h-100">
@@ -350,7 +348,7 @@
                                     <div class="d-flex gap-2">
                                         <select id="addressChartType"
                                             class="form-select form-select-sm w-auto select-designed select-compact">
-                                            <option value="city">By City</option>
+                                            <option value="city">By City / Municipality</option>
                                             <option value="province">By Province</option>
                                         </select>
                                         <select id="addressChartDisplay"

@@ -1,7 +1,16 @@
-new Chart(document.getElementById("ageChart"), {
+const ageChart = new Chart(document.getElementById("ageChart"), {
     type: "bar",
     data: {
-        labels: Object.keys(ageDistribution).map((age) => age + " years"),
+        labels: (function () {
+            const keys = Object.keys(ageDistribution);
+            const totals = keys.map((k) => ageDistribution[k].total || 0);
+            const sum = totals.reduce((a, b) => a + b, 0);
+            return keys.map((age, i) => {
+                const pct =
+                    sum > 0 ? ((totals[i] / sum) * 100).toFixed(1) : "0.0";
+                return `${age} years (${pct}%)`;
+            });
+        })(),
         datasets: [
             {
                 label: "Male",
@@ -61,9 +70,10 @@ new Chart(document.getElementById("ageChart"), {
                         return `${label}: ${value} student${value !== 1 ? "s" : ""}`;
                     },
                     footer: function (tooltipItems) {
-                        const idx = tooltipItems[0].dataIndex;
-                        const age = Object.keys(ageDistribution)[idx];
-                        const total = ageDistribution[age].total;
+                        const total = tooltipItems.reduce(
+                            (acc, item) => acc + (item.raw || 0),
+                            0,
+                        );
                         return `Total: ${total} student${total !== 1 ? "s" : ""}`;
                     },
                 },
@@ -127,14 +137,19 @@ function updateAgeChart() {
 
     const filteredData = filterAgeData(gradeLevel, strand);
 
-    ageChart.data.labels = Object.keys(filteredData).map(
-        (age) => age + " years",
+    const ages = Object.keys(filteredData);
+    const counts = ages.map((age) => filteredData[age].total || 0);
+    const sum = counts.reduce((a, b) => a + b, 0);
+
+    ageChart.data.labels = ages.map((age, i) => {
+        const pct = sum > 0 ? ((counts[i] / sum) * 100).toFixed(1) : "0.0";
+        return `${age} years (${pct}%)`;
+    });
+    ageChart.data.datasets[0].data = ages.map(
+        (age) => filteredData[age].male || 0,
     );
-    ageChart.data.datasets[0].data = Object.values(filteredData).map(
-        (data) => data.male || 0,
-    );
-    ageChart.data.datasets[1].data = Object.values(filteredData).map(
-        (data) => data.female || 0,
+    ageChart.data.datasets[1].data = ages.map(
+        (age) => filteredData[age].female || 0,
     );
 
     ageChart.update();

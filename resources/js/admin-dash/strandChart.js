@@ -15,19 +15,28 @@ const strandColors = [
 
 const strandChart = new Chart(document.getElementById("strandChart"), {
     type: "pie",
-    data: {
-        labels: initialStrandDistribution.map((strand) => strand.name),
-        datasets: [
-            {
-                label: "Students",
-                data: initialStrandDistribution.map((strand) => strand.count),
-                backgroundColor: initialStrandDistribution.map(
-                    (_, i) => strandColors[i % strandColors.length],
-                ),
-                borderWidth: 1,
-            },
-        ],
-    },
+    data: (function () {
+        const counts = initialStrandDistribution.map((s) => s.count);
+        const sum = counts.reduce((a, b) => a + b, 0);
+        const labelsWithPct = initialStrandDistribution.map((s) => {
+            const pct = sum > 0 ? ((s.count / sum) * 100).toFixed(1) : "0.0";
+            return `${s.name} — ${pct}%`;
+        });
+
+        return {
+            labels: labelsWithPct,
+            datasets: [
+                {
+                    label: "Students",
+                    data: counts,
+                    backgroundColor: initialStrandDistribution.map(
+                        (_, i) => strandColors[i % strandColors.length],
+                    ),
+                    borderWidth: 1,
+                },
+            ],
+        };
+    })(),
     options: {
         responsive: true,
         plugins: {
@@ -72,10 +81,13 @@ function updateStrandChart() {
     const nonZeroStrands = filteredData.filter((strand) => strand.count > 0);
 
     // Update chart labels and data
-    strandChart.data.labels = nonZeroStrands.map((strand) => strand.name);
-    strandChart.data.datasets[0].data = nonZeroStrands.map(
-        (strand) => strand.count,
-    );
+    const counts = nonZeroStrands.map((strand) => strand.count);
+    const sum = counts.reduce((a, b) => a + b, 0);
+    strandChart.data.labels = nonZeroStrands.map((strand) => {
+        const pct = sum > 0 ? ((strand.count / sum) * 100).toFixed(1) : "0.0";
+        return `${strand.name} — ${pct}%`;
+    });
+    strandChart.data.datasets[0].data = counts;
     strandChart.data.datasets[0].backgroundColor = nonZeroStrands.map(
         (_, i) => strandColors[i % strandColors.length],
     );
