@@ -10,6 +10,11 @@
     <link rel="stylesheet" href="{{ asset('css/style.css') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
     <link rel="icon" type="image/png" href="{{ asset('images/Um logo.png') }}">
+    <style>
+        .card-body {
+            max-height: unset;
+        }
+    </style>
 </head>
 
 <body>
@@ -24,27 +29,26 @@
 
             <main class="content px-3 py-2">
                 <div class="container-fluid">
-                    <div class="mb-3">
-                        <h4>My Subjects</h4>
-                        <!-- <p>Current Semester: <span class="badge bg-primary">{{ $currentSemester }}</span></p> -->
-                    </div>
-                    <div class="row">
-                    </div>
                     <!-- Table Element -->
-                    <div class="card border-0">
+                    <div class="card border-0 mt-3">
                         <div class="card-header">
-                            <nav class="navbar bg-body-light">
-                                <div class="container-fluid">
-                                    <div class="d-flex justify-content-between align-items-center w-100">
-                                        <h6>
+                            <div class="d-flex justify-content-between align-items-center w-100">
+                                <div class="d-flex align-items-center">
+                                    <div>
+                                        <h4 class="mb-0">My Subjects</h4>
+                                        <small class="text-muted">
                                             {{ optional($student->registration)->FirstName ?? '' }}
                                             {{ optional($student->registration)->LastName ?? '' }}
                                             - {{ $student->GradeLevel ?? '' }}
-                                        </h6>
-                                        <h6>Strand: {{ optional($student->strand)->Strand_Name ?? 'N/A' }}</h6>
+                                        </small>
                                     </div>
                                 </div>
-                            </nav>
+                                <div>
+                                    <h6 class="mb-0">Strand: <span
+                                            class="fw-semibold">{{ optional($student->strand)->Strand_Name ?? 'N/A' }}</span>
+                                    </h6>
+                                </div>
+                            </div>
                         </div>
 
                         <div class="card-body">

@@ -24,42 +24,22 @@
 
             <main class="content px-3 py-2">
                 <div class="container-fluid">
-                    <div class="mb-3">
-                        <h4>My Class Schedule</h4>
-                    </div>
-
-                    <!-- Student Info Card -->
-                    <div class="card mb-4 border-0">
-                        <div class="card-body">
-                            <h5 class="card-title">Student Information</h5>
-                            <div class="row">
-                                <div class="col-md-6">
-                                    <p><strong>Name:</strong>
-                                        {{ $student->registration->FirstName ?? 'N/A' }}
-                                        {{ $student->registration->LastName ?? '' }}
-                                    </p>
-                                    <p><strong>ID Number:</strong> {{ $student->StudentID ?? 'N/A' }}</p>
-                                    <p><strong>Grade Level:</strong> {{ $student->GradeLevel ?? 'N/A' }}</p>
-                                    <p><strong>Section:</strong> {{ $student->section->Section_Name ?? 'Not assigned' }}</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
                     <!-- Table Element -->
-                    <div class="card border-0">
+                    <div class="card border-0 mt-3">
                         <div class="card-header">
                             <h5 class="card-title mb-0">Schedule Details</h5>
+                            <small class="text-muted">Class schedule for section
+                                {{ $student->section->Section_Name }}</small>
                         </div>
 
                         <div class="card-body">
-                            @if(session('success'))
+                            @if (session('success'))
                                 <div class="alert alert-success">
                                     {{ session('success') }}
                                 </div>
                             @endif
 
-                            @if(count($schedules) == 0)
+                            @if (count($schedules) == 0)
                                 <div class="alert alert-info">
                                     No schedules have been assigned yet.
                                 </div>
@@ -76,17 +56,20 @@
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            @foreach($schedules as $schedule)
+                                            @foreach ($schedules as $schedule)
                                                 <tr>
                                                     <td>{{ $schedule->Day }}</td>
-                                                    <td>{{ date('h:i A', strtotime($schedule->StartTime)) }} - {{ date('h:i A', strtotime($schedule->EndTime)) }}</td>
+                                                    <td>{{ date('h:i A', strtotime($schedule->StartTime)) }} -
+                                                        {{ date('h:i A', strtotime($schedule->EndTime)) }}</td>
                                                     <td>
                                                         {{ $schedule->subject->name ?? 'N/A' }}
-                                                        <small class="text-muted d-block">{{ $schedule->subject->description ?? '' }}</small>
+                                                        <small
+                                                            class="text-muted d-block">{{ $schedule->subject->description ?? '' }}</small>
                                                     </td>
                                                     <td>
-                                                        @if($schedule->teacher)
-                                                            {{ $schedule->teacher->FirstName }} {{ $schedule->teacher->LastName }}
+                                                        @if ($schedule->teacher)
+                                                            {{ $schedule->teacher->FirstName }}
+                                                            {{ $schedule->teacher->LastName }}
                                                         @else
                                                             N/A
                                                         @endif

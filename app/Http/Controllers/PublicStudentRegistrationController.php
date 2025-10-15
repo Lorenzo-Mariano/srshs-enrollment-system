@@ -54,7 +54,7 @@ class PublicStudentRegistrationController extends Controller
         $rules = [
             'LRN' => ['required', 'regex:/^[1-6]\d{5}(1[2-9]|[2-9]\d)\d{4}$/', 'unique:student_registration,LRN'],
             'DOB' => ['required', 'date'],
-            'Gender' => ['required', 'in:Male,Female'],
+            'Gender' => ['required', 'in:Male,Female,Other'],
 
             'FirstName' => ['required', 'string', "regex:$nameRegex"],
             'MiddleName' => ['nullable', 'string', "regex:$nameRegex"],
