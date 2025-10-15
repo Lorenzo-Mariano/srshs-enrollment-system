@@ -59,20 +59,20 @@
                     <h6 class="fw-bold mb-3">Student Information</h6>
 
                     <div class="col-md-4">
-                        <label>LRN</label>
+                        <label>LRN *</label>
                         <input type="text" name="LRN" value="{{ old('LRN') }}" class="form-control"
                             placeholder="123456789012" maxlength="12" required pattern="^\d{12}$"
                             oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,12)">
                     </div>
 
                     <div class="col-md-4">
-                        <label>Date of Birth</label>
+                        <label>Date of Birth *</label>
                         <input type="date" name="DOB" value="{{ old('DOB') }}" class="form-control"
                             min="{{ $minDOB }}" max="{{ $maxDOB }}" required>
                     </div>
 
                     <div class="col-md-4">
-                        <label>Gender</label>
+                        <label>Gender *</label>
                         <select name="Gender" class="form-select" required>
                             <option value="">Select...</option>
                             <option value="Male" {{ old('Gender') == 'Male' ? 'selected' : '' }}>Male</option>
@@ -100,12 +100,12 @@
                     </div>
 
                     <div class="col-md-4">
-                        <label>Grade Level</label>
+                        <label>Grade Level *</label>
                         <input type="text" name="GradeLevel" class="form-control" value="Grade 11" readonly>
                     </div>
 
                     <div class="col-md-4">
-                        <label>Semester</label>
+                        <label>Semester *</label>
                         <select name="semester" class="form-select" required>
                             <option value="">Select</option>
                             <option value="1st Semester" {{ old('semester') == '1st Semester' ? 'selected' : '' }}>1st
@@ -116,7 +116,7 @@
                     </div>
 
                     <div class="col-md-4">
-                        <label>Strand</label>
+                        <label>Strand *</label>
                         <select name="Strand" class="form-select" required>
                             <option value="">Select...</option>
                             @php $clusters = $strands->groupBy('cluster'); @endphp
@@ -134,14 +134,14 @@
                     </div>
 
                     <div class="col-md-4">
-                        <label>Student Contact No.</label>
+                        <label>Student Contact No. *</label>
                         <input type="text" name="ContactNo" value="{{ old('ContactNo') }}" class="form-control"
                             id="ContactNo" placeholder="09XXXXXXXXX" required>
                         <div class="invalid-feedback" id="contactError"></div>
                     </div>
 
                     <div class="col-md-4">
-                        <label>Email</label>
+                        <label>Email *</label>
                         <input type="email" name="Email" value="{{ old('Email') }}" class="form-control"
                             id="Email" placeholder="name@phinmaed.com" required>
                         <div class="invalid-feedback" id="emailError"></div>
@@ -157,10 +157,15 @@
 
                     <!-- ======================= -->
                     <!-- Parent / Guardian Information -->
+                    <!-- NOTE ADD RELATION GUARDIAN FIELD -->
                     <!-- ======================= -->
-                    <h6 class="fw-bold mt-4 mb-3">Parent / Guardian Information</h6>
+                    <h6 class="fw-bold mt-4">Parent / Guardian Information</h6>
 
                     <div class="accordion" id="parentGuardianAccordion">
+                        <p class="text-muted small">
+                            <em>Please fill in the first name, last name and contact number of at least one parent or
+                                your guardian</em>
+                        </p>
 
                         <!-- Father Section -->
                         <div class="accordion-item">
@@ -293,7 +298,7 @@
                     <h6 class="fw-bold mt-4 mb-3">Location</h6>
 
                     <div class="col-md-4">
-                        <label>Province</label>
+                        <label>Province *</label>
                         <select name="province_code" id="province" class="form-select" required
                             data-old="{{ old('province_code') }}">
                             <option value="">Select Province</option>
@@ -307,7 +312,7 @@
                     </div>
 
                     <div class="col-md-4">
-                        <label>City / Municipality</label>
+                        <label>City / Municipality *</label>
                         <select name="city_code" id="city" class="form-select" required disabled
                             data-old="{{ old('city_code') }}">
                             <option value="">Select City</option>
@@ -315,7 +320,7 @@
                     </div>
 
                     <div class="col-md-4">
-                        <label>Barangay</label>
+                        <label>Barangay *</label>
                         <select name="brgy_code" id="barangay" class="form-select" required disabled
                             data-old="{{ old('brgy_code') }}">
                             <option value="">Select Barangay</option>
@@ -329,7 +334,7 @@
                     </div>
 
                     <div class="col-md-8">
-                        <label>Street</label>
+                        <label>Street / Purok</label>
                         <input type="text" name="street" value="{{ old('street') }}" class="form-control"
                             placeholder="e.g., Main Street, San Roque">
                     </div>
@@ -356,7 +361,7 @@
 
                                     <div class="accordion-body">
                                         <p class="text-muted small mb-3">
-                                            <em>If you are a returning learner, please fill in the details below.
+                                            <em>If you are a returning learner, please fill in all the details below.
                                                 Otherwise, you may skip this section.</em>
                                         </p>
 
