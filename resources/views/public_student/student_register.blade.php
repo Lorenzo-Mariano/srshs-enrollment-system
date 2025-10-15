@@ -23,14 +23,48 @@
     <link rel="icon" href="{{ asset('images/logos/logos.png') }}" type="image/png">
     @vite(['resources/css/enrollment-form.css', 'resources/js/cascadingAddress.js', 'resources/js/returningLearners.js', 'resources/js/schoolSearch.js'])
 
+
 </head>
 
 <body>
+    <nav class="navbar" id="home">
+        <a href="/" class="navbar-logo">
+            <img src="{{ asset('images/logos/logos.png') }}" alt="Logo"> SRSHS
+        </a>
+        <div class="hamburger" onclick="toggleMenu()">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+        <div class="navbar-links" id="navbarMenu">
+            @if (Auth::check() || Auth::guard('students')->check())
+                @if (Auth::check())
+                    <a href="/admin/dashboard">Admin Dashboard</a>
+                @elseif(Auth::guard('students')->check())
+                    <a href="/student/dashboard">Student Dashboard</a>
+                @endif
+                <a href="/logout" onclick="event.preventDefault();document.getElementById('logout-form').submit();">Log
+                    Out</a>
+                <form id="logout-form" action="/logout" method="POST" style="display:none;">
+                    @csrf
+                    <input type="hidden" name="guard" value="{{ Auth::check() ? 'web' : 'students' }}">
+                </form>
+            @else
+                <a href="/">Home</a>
+            @endif
+        </div>
+    </nav>
+
     <div class="container py-4">
-        <h4 class="mb-3 fw-bold text-center">Student Enrollment Form</h4>
+        <!-- <h4 class="mb-3 fw-bold text-center">Student Enrollment Form</h4> -->
 
         <div class="card form-card">
-            <div class="card-header">Required Fields *</div>
+            <div class="card-header">
+                <span>Senior High School Enrollment Form</span><br>
+                <span class="small">
+                    Required Fields *
+                </span>
+            </div>
             <div class="card-body">
                 <form method="POST" action="{{ route('students_register.store') }}" enctype="multipart/form-data"
                     class="row g-3">
