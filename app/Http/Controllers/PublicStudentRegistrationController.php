@@ -50,8 +50,9 @@ class PublicStudentRegistrationController extends Controller
     public function store(Request $request)
     {
         $nameRegex = '/^[A-Za-zÑñ\s\'\-]+$/';
+        $phoneRegex = '/^(09|\+639)\d{9}$/';
         $rules = [
-            'LRN' => ['required', 'regex:/^[1-6]\d{5}(1[2-9]|[2-9]\d)\d{4}$/'],
+            'LRN' => ['required', 'regex:/^[1-6]\d{5}(1[2-9]|[2-9]\d)\d{4}$/', 'unique:student_registration,LRN'],
             'DOB' => ['required', 'date'],
             'Gender' => ['required', 'in:Male,Female'],
 
@@ -62,20 +63,24 @@ class PublicStudentRegistrationController extends Controller
             'GradeLevel' => ['required', 'string', 'in:Grade 11,Grade 12'],
             'semester' => ['required', 'in:1st Semester,2nd Semester'],
             'Strand' => ['required', 'exists:strands,StrandID'],
-            'ContactNo' => ['required', 'regex:/^(09|\+639)\d{9}$/'],
-            'Email' => ['required', 'email'],
+            'ContactNo' => ['required', 'string', "regex:$phoneRegex"],
+            'Email' => ['required', 'email', 'unique:student_registration,Email'],
 
             'father_first_name' => ['nullable', 'string', "regex:$nameRegex"],
             'father_middle_name' => ['nullable', 'string', "regex:$nameRegex"],
             'father_last_name' => ['nullable', 'string', "regex:$nameRegex"],
+            'FatherContactNo' => ['nullable', 'string', "regex:$phoneRegex"],
 
             'mother_first_name' => ['nullable', 'string', "regex:$nameRegex"],
             'mother_middle_name' => ['nullable', 'string', "regex:$nameRegex"],
             'mother_last_name' => ['nullable', 'string', "regex:$nameRegex"],
+            'MotherContactNo' => ['nullable', 'string', "regex:$phoneRegex"],
 
             'guardian_first_name' => ['nullable', 'string', "regex:$nameRegex"],
             'guardian_middle_name' => ['nullable', 'string', "regex:$nameRegex"],
             'guardian_last_name' => ['nullable', 'string', "regex:$nameRegex"],
+            'GuardianContactNo' => ['nullable', 'string', "regex:$phoneRegex"],
+            'guardian_relation' => ['nullable', 'string', 'in:Grandparent,Aunt,Uncle,Sibling,Relative,Other'],
 
             'province_code' => ['required', 'string', 'size:4', 'exists:provinces,province_code'],
             'city_code' => ['required', 'string', 'size:6', 'exists:cities,city_code'],
@@ -90,21 +95,44 @@ class PublicStudentRegistrationController extends Controller
             'PSA' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png'],
         ];
 
-        $validator = Validator::make($request->all(), $rules);
+        $messages = [
+            'LRN.regex' => 'The LRN must be a valid 12-digit Learner Reference Number in the correct format.',
+            'LRN.unique' => 'The provided LRN is already registered.',
+        ];
+
+        $validator = Validator::make($request->all(), $rules, $messages);
 
         $validator->after(function ($validator) use ($request) {
-            $parentTypes = ['father', 'mother', 'guardian'];
-            $parentOrGuardianFilled = false;
-            foreach ($parentTypes as $type) {
-                if ($request->filled("{$type}_first_name") && $request->filled("{$type}_last_name")) {
-                    $parentOrGuardianFilled = true;
+            $contactFields = [
+                'father' => 'FatherContactNo',
+                'mother' => 'MotherContactNo',
+                'guardian' => 'GuardianContactNo',
+            ];
+            $hasCompleteParentOrGuardian = false;
+            foreach ($contactFields as $type => $contactField) {
+                if (
+                    $request->filled("{$type}_first_name") &&
+                    $request->filled("{$type}_last_name") &&
+                    $request->filled($contactField)
+                ) {
+                    $hasCompleteParentOrGuardian = true;
                     break;
                 }
             }
-            if (! $parentOrGuardianFilled) {
+            if (! $hasCompleteParentOrGuardian) {
                 $validator->errors()->add(
                     'parent_or_guardian',
-                    'You must provide at least one parent or guardian with first and last names.'
+                    'You must provide first name, last name, and contact number for at least one parent or guardian.'
+                );
+            }
+
+            // Require guardian_relation if any guardian field is filled
+            $guardianFields = ['guardian_first_name', 'guardian_middle_name', 'guardian_last_name', 'GuardianContactNo'];
+            $anyGuardianFieldFilled = collect($guardianFields)->some(fn ($field) => $request->filled($field));
+            if ($anyGuardianFieldFilled && ! $request->filled('guardian_relation')) {
+                $validator->errors()->add(
+                    'guardian_relation',
+                    'Please select the guardian relation when providing guardian information.'
                 );
             }
 

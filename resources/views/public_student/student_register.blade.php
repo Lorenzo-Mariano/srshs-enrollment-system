@@ -83,7 +83,7 @@
                     </div>
 
                     <div class="col-md-4">
-                        <label>First Name</label>
+                        <label>First Name *</label>
                         <input type="text" name="FirstName" value="{{ old('FirstName') }}"
                             class="form-control capitalize-name" required>
                     </div>
@@ -95,7 +95,7 @@
                     </div>
 
                     <div class="col-md-4">
-                        <label>Last Name</label>
+                        <label>Last Name *</label>
                         <input type="text" name="LastName" value="{{ old('LastName') }}"
                             class="form-control capitalize-name" required>
                     </div>
