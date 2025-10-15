@@ -19,11 +19,14 @@ use App\Http\Middleware\CheckUserRole;
 use App\Models\Barangay;
 use App\Models\City;
 use App\Models\School;
+use App\Models\Strand;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return view('welcome');
+    $strands = Strand::orderBy('cluster')->orderBy('Strand_Name')->get()->groupBy('cluster');
+
+    return view('welcome', ['strands' => $strands]);
 })->name('welcome');
 
 // Student Routes
