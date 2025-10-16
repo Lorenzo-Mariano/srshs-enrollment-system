@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('student_registration', function (Blueprint $table) {
-            $table->enum('guardian_relation', ['Grandparent', 'Aunt', 'Uncle', 'Sibling', 'Relative', 'Other']);
+            $table->enum('guardian_relation', ['Grandparent', 'Aunt', 'Uncle', 'Sibling', 'Relative', 'Other'])->nullable();
         });
     }
 
