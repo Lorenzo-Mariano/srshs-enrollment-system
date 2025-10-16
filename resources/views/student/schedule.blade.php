@@ -59,8 +59,8 @@
                                             @foreach ($schedules as $schedule)
                                                 <tr>
                                                     <td>{{ $schedule->Day }}</td>
-                                                    <td>{{ date('h:i A', strtotime($schedule->StartTime)) }} -
-                                                        {{ date('h:i A', strtotime($schedule->EndTime)) }}</td>
+                                                    <td>{{ date('h:i A', strtotime($schedule->Start_Time)) }} -
+                                                        {{ date('h:i A', strtotime($schedule->End_Time)) }}</td>
                                                     <td>
                                                         {{ $schedule->subject->name ?? 'N/A' }}
                                                         <small
