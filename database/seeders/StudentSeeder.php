@@ -20,7 +20,7 @@ class StudentSeeder extends Seeder
             })
             ->get();
 
-        $this->command->info("Creating {$approvedRegistrations->count()} students from approved registrations");
+        $this->command->info("  Creating {$approvedRegistrations->count()} students from approved registrations");
 
         foreach ($approvedRegistrations as $registration) {
             $student = Student::factory()->fromRegistration($registration)->create();

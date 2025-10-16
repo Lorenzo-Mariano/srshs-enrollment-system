@@ -11,20 +11,23 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        // some should be called for demo purposes (factory instead), some for inherent needs,
+        // some not at all.
         $this->call([
-            SuperAdminSeeder::class,
-            AdminSeeder::class,
-            TeacherSeeder::class,
-            EmployeeSeeder::class,
-            StrandSeeder::class,
-            SectionSeeder::class,
-            RoomSeeder::class,
-            SubjectSeeder::class,
-            ScheduleSeeder::class,
-            ProvinceSeeder::class,
-            CitySeeder::class,
-            BarangaySeeder::class,
-            SchoolSeeder::class,
+            AdminSeeder::class, // needed
+            TeacherSeeder::class, // for demo
+            EmployeeSeeder::class, // for demo? kinda not needed anymore
+            StrandSeeder::class, // needed
+            SectionSeeder::class, // for demo (or maybe just automate?)
+            RoomSeeder::class, // needed but might need adjustment
+            SubjectSeeder::class, // needed
+            ScheduleSeeder::class, // for demo
+            ProvinceSeeder::class, // needed
+            CitySeeder::class, // needed
+            BarangaySeeder::class, // needed
+            SchoolSeeder::class, // needed
+            StudentRegistrationSeeder::class, // for demo only
+            StudentSeeder::class, // demo
         ]);
     }
 }

@@ -20,7 +20,11 @@ class StudentFactory extends Factory
      */
     public function definition(): array
     {
-        // Basic student info without registration
+        static $hashedPassword = null;
+        if ($hashedPassword === null) {
+            $hashedPassword = Hash::make('password');
+        }
+
         return [
             'RegistrationID' => null,
             'DOB' => $this->faker->date('Y-m-d', '-15 years'),
@@ -30,7 +34,7 @@ class StudentFactory extends Factory
             'StrandID' => 1,
             'GradeLevel' => $this->faker->randomElement(['Grade 11', 'Grade 12']),
             'SectionID' => null,
-            'password' => Hash::make('password'),
+            'password' => $hashedPassword,
             'remember_token' => Str::random(10),
             'last_active_at' => $this->faker->optional(0.7)->dateTimeBetween('-1 month', 'now'),
         ];
@@ -41,12 +45,15 @@ class StudentFactory extends Factory
      */
     public function fromRegistration(StudentRegistration $registration): static
     {
-        return $this->state(function (array $attributes) use ($registration) {
+        static $sectionsByStrand = null;
 
-            // section needs to be assigned by admin so it's null by default.
-            $section = Section::where('StrandID', $registration->Strand)
-                ->inRandomOrder()
-                ->first();
+        if ($sectionsByStrand === null) {
+            $sectionsByStrand = Section::all()->groupBy('StrandID');
+        }
+
+        return $this->state(function (array $attributes) use ($registration, $sectionsByStrand) {
+            $strandSections = $sectionsByStrand[$registration->Strand] ?? collect();
+            $section = $strandSections->random() ?? null;
 
             return [
                 'RegistrationID' => $registration->RegistrationID,
@@ -56,7 +63,7 @@ class StudentFactory extends Factory
                 'Email' => $registration->Email,
                 'StrandID' => $registration->Strand,
                 'GradeLevel' => $registration->GradeLevel,
-                'SectionID' => $section ? $section->SectionID : null,
+                'SectionID' => $section?->SectionID,
             ];
         });
     }

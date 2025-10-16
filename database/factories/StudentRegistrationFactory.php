@@ -16,96 +16,153 @@ class StudentRegistrationFactory extends Factory
 
     public function definition(): array
     {
-        $gender = $this->faker->randomElement(['Male', 'Female', 'Other']);
-        $firstName = $gender === 'Male' ? $this->faker->firstNameMale() : $this->faker->firstNameFemale();
+        static $strands = null;
+        static $schools = null;
+        static $provinces = null;
+        static $citiesByProvince = null;
+        static $barangaysByCity = null;
+
+        if ($strands === null) {
+            $strands = Strand::query()->select('StrandID')->pluck('StrandID')->all();
+            $schools = School::query()->select('beis_id')->pluck('beis_id')->all();
+            $provinces = Province::query()->select('province_code')->pluck('province_code')->all();
+
+            $citiesByProvince = City::query()
+                ->select(['city_code', 'province_code'])
+                ->get()
+                ->groupBy('province_code')
+                ->map(fn ($items) => $items->pluck('city_code')->all())
+                ->toArray();
+
+            $barangaysByCity = Barangay::query()
+                ->select(['brgy_code', 'city_code'])
+                ->get()
+                ->groupBy('city_code')
+                ->map(fn ($items) => $items->pluck('brgy_code')->all())
+                ->toArray();
+        }
+
+        $gender = $this->faker->randomElement(['Male', 'Female']);
+        $firstName = $gender === 'Male'
+            ? $this->faker->firstNameMale()
+            : $this->faker->firstNameFemale();
 
         $status = $this->faker->randomElement(['Pending', 'Approved', 'Rejected']);
         $applicationDate = $this->faker->dateTimeBetween('-6 months', 'now');
-        $approvedDate = null;
-        $rejectedDate = null;
+        $approvedDate = $status === 'Approved' ? $this->faker->dateTimeBetween($applicationDate, 'now') : null;
+        $rejectedDate = $status === 'Rejected' ? $this->faker->dateTimeBetween($applicationDate, 'now') : null;
 
-        if ($status === 'Approved') {
-            $approvedDate = $this->faker->dateTimeBetween($applicationDate, 'now');
-        } elseif ($status === 'Rejected') {
-            $rejectedDate = $this->faker->dateTimeBetween($applicationDate, 'now');
-        }
+        $strandId = ! empty($strands) ? $this->faker->randomElement($strands) : 1;
+        $provinceCode = ! empty($provinces) ? $this->faker->randomElement($provinces) : null;
+        $cityCode = $provinceCode && isset($citiesByProvince[$provinceCode])
+            ? $this->faker->randomElement($citiesByProvince[$provinceCode])
+            : null;
+        $brgyCode = $cityCode && isset($barangaysByCity[$cityCode])
+            ? $this->faker->randomElement($barangaysByCity[$cityCode])
+            : null;
 
-        $strandId = Strand::inRandomOrder()->first()->StrandID ?? 1;
-        $province = Province::inRandomOrder()->first();
-        $city = $province ? City::where('province_code', $province->province_code)->inRandomOrder()->first() : null;
-        $barangay = $city ? Barangay::where('city_code', $city->city_code)->inRandomOrder()->first() : null;
-
-        // Determine if this is a returning learner (30% chance)
         $isReturningLearner = $this->faker->boolean(30);
-
-        // Generate DOB between 15-19 years ago for reasonable high school age
         $dob = $this->faker->dateTimeBetween('-19 years', '-15 years');
 
-        // Initialize returning learner fields
         $lastGradeLevel = null;
         $lastSyStart = null;
         $lastSyEnd = null;
         $lastSchool = null;
 
-        // If returning learner, populate all related fields
-        if ($isReturningLearner) {
-            $lastSchool = School::inRandomOrder()->first();
+        if ($isReturningLearner && ! empty($schools)) {
+            $lastSchool = $this->faker->randomElement($schools);
             $lastGradeLevel = $this->faker->randomElement(['Grade 10', 'Grade 11']);
-
-            // Calculate a reasonable last school year based on DOB and current date
-            // For example, if they're 17 now, their last school year might have been 1-2 years ago
             $currentYear = (int) date('Y');
             $lastSyStart = $currentYear - $this->faker->numberBetween(1, 3);
             $lastSyEnd = $lastSyStart + 1;
         }
 
-        return [
-            'LRN' => $this->faker->unique()->numerify('1###########'),
+        $hasFather = $this->faker->boolean(70);
+        $hasMother = $this->faker->boolean(70);
+        $hasGuardian = (! $hasFather && ! $hasMother) || $this->faker->boolean(30);
+        $guardianRelations = ['Grandparent', 'Aunt', 'Uncle', 'Sibling', 'Relative', 'Other'];
+
+        $father = $hasFather
+            ? [
+                'father_first_name' => $this->faker->firstNameMale(),
+                'father_middle_name' => $this->faker->optional()->firstNameMale(),
+                'father_last_name' => $this->faker->lastName(),
+                'FatherContactNo' => $this->faker->numerify('09#########'),
+            ]
+            : [
+                'father_first_name' => null,
+                'father_middle_name' => null,
+                'father_last_name' => null,
+                'FatherContactNo' => null,
+            ];
+
+        $mother = $hasMother
+            ? [
+                'mother_first_name' => $this->faker->firstNameFemale(),
+                'mother_middle_name' => $this->faker->optional()->firstNameFemale(),
+                'mother_last_name' => $this->faker->lastName(),
+                'MotherContactNo' => $this->faker->numerify('09#########'),
+            ]
+            : [
+                'mother_first_name' => null,
+                'mother_middle_name' => null,
+                'mother_last_name' => null,
+                'MotherContactNo' => null,
+            ];
+
+        $guardian = $hasGuardian
+            ? [
+                'guardian_first_name' => $this->faker->firstName(),
+                'guardian_middle_name' => $this->faker->optional()->firstName(),
+                'guardian_last_name' => $this->faker->lastName(),
+                'GuardianContactNo' => $this->faker->numerify('09#########'),
+                'guardian_relation' => $this->faker->randomElement($guardianRelations),
+            ]
+            : [
+                'guardian_first_name' => null,
+                'guardian_middle_name' => null,
+                'guardian_last_name' => null,
+                'GuardianContactNo' => null,
+                'guardian_relation' => null,
+            ];
+
+        return array_merge([
+            'LRN' => $this->faker->regexify('[1-6][0-9]{5}(1[2-9]|[2-9][0-9])[0-9]{4}'),
+
             'FirstName' => $firstName,
             'MiddleName' => $this->faker->optional(0.7)->firstName(),
             'LastName' => $this->faker->lastName(),
             'DOB' => $dob,
             'Gender' => $gender,
             'ContactNo' => $this->faker->numerify('09#########'),
-            'Email' => $this->faker->unique()->safeEmail(),
+
+            'Email' => strtolower($firstName).'.'.
+                strtolower($this->faker->lastName()).
+                $this->faker->randomNumber(4, true).'@example.com',
+
             'Strand' => $strandId,
             'GradeLevel' => $this->faker->randomElement(['Grade 11', 'Grade 12']),
             'semester' => $this->faker->randomElement(['1st Semester', '2nd Semester']),
             'Form138' => $this->faker->optional(0.9)->word().'.pdf',
             'PSA' => $this->faker->optional(0.9)->word().'.pdf',
 
-            'father_first_name' => $this->faker->firstNameMale(),
-            'father_middle_name' => $this->faker->optional()->firstNameMale(),
-            'father_last_name' => $this->faker->lastName(),
-            'mother_first_name' => $this->faker->firstNameFemale(),
-            'mother_middle_name' => $this->faker->optional()->firstNameFemale(),
-            'mother_last_name' => $this->faker->lastName(),
-            'guardian_first_name' => $this->faker->optional()->firstName(),
-            'guardian_middle_name' => $this->faker->optional()->firstName(),
-            'guardian_last_name' => $this->faker->optional()->lastName(),
-
-            'FatherContactNo' => $this->faker->numerify('09#########'),
-            'MotherContactNo' => $this->faker->numerify('09#########'),
-            'GuardianContactNo' => $this->faker->optional()->numerify('09#########'),
-
-            'province_code' => $province->province_code ?? '0000',
-            'city_code' => $city->city_code ?? '000000',
-            'brgy_code' => $barangay->brgy_code ?? '000000000',
+            'province_code' => $provinceCode,
+            'city_code' => $cityCode,
+            'brgy_code' => $brgyCode,
             'house_num' => $this->faker->buildingNumber(),
             'street' => $this->faker->streetName(),
 
-            // returning learner fields - either all filled or all null
             'LastGradeLevel' => $lastGradeLevel,
             'last_sy_attended_start' => $lastSyStart,
             'last_sy_attended_end' => $lastSyEnd,
-            'last_school_attended' => $isReturningLearner ? ($lastSchool->beis_id ?? null) : null,
+            'last_school_attended' => $isReturningLearner ? $lastSchool : null,
 
             'application_date' => $applicationDate,
             'approved_date' => $approvedDate,
             'rejected_date' => $rejectedDate,
             'current_status' => $status,
             'is_4ps' => $this->faker->boolean(10),
-        ];
+        ], $father, $mother, $guardian);
     }
 
     public function approved(): static
