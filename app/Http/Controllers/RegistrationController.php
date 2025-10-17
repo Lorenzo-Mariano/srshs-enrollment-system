@@ -38,7 +38,7 @@ class RegistrationController extends Controller
             $query->where('RegistrationID', 'LIKE', "%{$search}%");
         }
 
-        $registrations = $query->paginate(5);
+        $registrations = $query->orderBy('created_at', 'desc')->paginate(5);
 
         return view('students_registration.index', compact('registrations'));
     }

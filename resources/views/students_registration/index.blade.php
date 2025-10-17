@@ -333,12 +333,12 @@
                                                                     <!-- Uploaded Files -->
                                                                     @if ($registration->Form138)
                                                                         <h6 class="mb-3 mt-4">Form 138</h6>
-                                                                        <img src="{{ asset('storage/' . $registration->Form138) }}"
+                                                                        <img src="{{ Storage::temporaryUrl($registration->Form138, now()->addMinutes(10)) }}"
                                                                             class="img-fluid mb-3" alt="Form 138">
                                                                     @endif
                                                                     @if ($registration->PSA)
                                                                         <h6 class="mb-3 mt-4">PSA</h6>
-                                                                        <img src="{{ asset('storage/' . $registration->PSA) }}"
+                                                                        <img src="{{ Storage::temporaryUrl($registration->PSA, now()->addMinutes(10)) }}"
                                                                             class="img-fluid mb-3" alt="PSA">
                                                                     @endif
                                                                 </form>

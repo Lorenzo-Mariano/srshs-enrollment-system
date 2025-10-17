@@ -67,6 +67,8 @@ return [
             'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', false),
             'throw' => false,
             'report' => false,
+            // http is needed to get around ssl errors in local development.
+            'scheme' => env('APP_ENV', 'production') === 'local' ? 'http' : null,
         ],
 
     ],

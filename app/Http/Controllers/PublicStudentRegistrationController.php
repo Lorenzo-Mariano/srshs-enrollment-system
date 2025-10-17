@@ -7,9 +7,12 @@ use App\Models\Province;
 use App\Models\Strand;
 use App\Models\StudentRegistration;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 
 class PublicStudentRegistrationController extends Controller
 {
@@ -161,32 +164,60 @@ class PublicStudentRegistrationController extends Controller
                 : redirect()->back()->withErrors($validator)->withInput();
         }
 
-        $data = $request->except(['Form138', 'PSA']);
-        if ($request->hasFile('Form138')) {
-            $data['Form138'] = $request->file('Form138')->store('form138', 'public');
-        }
-        if ($request->hasFile('PSA')) {
-            $data['PSA'] = $request->file('PSA')->store('psa', 'public');
-        }
-
-        $data['is_4ps'] = $request->has('is_4ps') ? 1 : 0;
-        $data['application_date'] = now();
-        $data['current_status'] = 'Pending';
-
-        $student = StudentRegistration::create($data);
-
-        $missing = [];
-        if (! $student->Form138) {
-            $missing[] = 'Form 138 not uploaded';
-        }
-        if (! $student->PSA) {
-            $missing[] = 'PSA not uploaded';
-        }
-
+        DB::beginTransaction();
         try {
-            Mail::to($student->Email)->send(new EnrollmentConfirmation($student, $missing));
-        } catch (\Exception $e) {
-            Log::error('Mail failed: '.$e->getMessage());
+            $data = $request->except(['Form138', 'PSA']);
+
+            // Handle Form138 upload
+            if ($request->hasFile('Form138')) {
+                $file = $request->file('Form138');
+                $uniqueName = Str::uuid()->toString().'.'.$file->getClientOriginalExtension();
+                $path = $file->storeAs('form138', $uniqueName); // default disk is S3
+                if (! $path || ! Storage::exists($path)) {
+                    throw new \Exception('Failed to upload Form138.');
+                }
+                $data['Form138'] = $path;
+            }
+
+            // Handle PSA upload
+            if ($request->hasFile('PSA')) {
+                $file = $request->file('PSA');
+                $uniqueName = Str::uuid()->toString().'.'.$file->getClientOriginalExtension();
+                $path = $file->storeAs('psa', $uniqueName); // default disk is S3
+                if (! $path || ! Storage::exists($path)) {
+                    throw new \Exception('Failed to upload PSA.');
+                }
+                $data['PSA'] = $path;
+            }
+
+            $data['is_4ps'] = $request->has('is_4ps') ? 1 : 0;
+            $data['application_date'] = now();
+            $data['current_status'] = 'Pending';
+
+            $student = StudentRegistration::create($data);
+
+            DB::commit();
+
+            try {
+                $missing = [];
+                if (! $student->Form138) {
+                    $missing[] = 'Form 138 not uploaded';
+                }
+                if (! $student->PSA) {
+                    $missing[] = 'PSA not uploaded';
+                }
+                Mail::to($student->Email)->send(new EnrollmentConfirmation($student, $missing));
+            } catch (\Exception $e) {
+                Log::error('Mail failed: '.$e->getMessage());
+            }
+
+            return redirect()->back()->with('success', 'Registration submitted successfully!')->withInput();
+
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            Log::error('Student registration failed: '.$e->getMessage());
+
+            return redirect()->back()->with('error', '❌ Registration failed. Please try again.')->withInput();
         }
 
         return redirect()->back()->with('success', 'Registration submitted successfully!')->withInput();
