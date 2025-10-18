@@ -20,7 +20,8 @@ return new class extends Migration
             $table->string('Address');
             $table->date('DOB');
             $table->enum('Gender', ['Male', 'Female', 'Other']);
-            $table->string('Subject_Specialization');
+            $table->foreignId('Subject_Specialization');
+            $table->foreign('Subject_Specialization')->references('StrandID')->on('strands');
             $table->timestamp('created_at')->useCurrent();
             $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();
 

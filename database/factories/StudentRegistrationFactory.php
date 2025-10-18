@@ -143,8 +143,8 @@ class StudentRegistrationFactory extends Factory
             'Strand' => $strandId,
             'GradeLevel' => $this->faker->randomElement(['Grade 11', 'Grade 12']),
             'semester' => $this->faker->randomElement(['1st Semester', '2nd Semester']),
-            'Form138' => $this->faker->optional(0.9)->word().'.pdf',
-            'PSA' => $this->faker->optional(0.9)->word().'.pdf',
+            'Form138' => null,
+            'PSA' => null,
 
             'province_code' => $provinceCode,
             'city_code' => $cityCode,

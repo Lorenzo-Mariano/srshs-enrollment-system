@@ -13,8 +13,8 @@ return new class extends Migration
             $table->string('Room_Number')->unique();
             $table->string('Building')->nullable();
             $table->string('Floor')->nullable();
-            $table->enum('Room_Type', ['Classroom', 'Computer Lab', 'Agri Lab', 'Workshop', 'Kitchen Lab', 'Faculty Room', 'Other']);
-            $table->foreignId('StrandID');
+            $table->enum('Room_Type', ['Classroom', 'Computer Lab', 'Science Lab', 'Cookery Lab']);
+            $table->foreignId('StrandID')->nullable();
             $table->enum('Grade_Level', ['Grade 11', 'Grade 12']);
             $table->integer('Capacity')->nullable();
             $table->boolean('is_available')->default(true);

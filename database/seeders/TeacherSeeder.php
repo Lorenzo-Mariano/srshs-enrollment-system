@@ -2,41 +2,67 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
+use App\Models\Strand;
 use App\Models\Teacher;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
 
 class TeacherSeeder extends Seeder
 {
     public function run(): void
     {
+        $strands = Strand::all();
+
+        if ($strands->isEmpty()) {
+            $this->command->warn('  No strands found. Please seed strands before teachers.');
+
+            return;
+        }
+
         $teachers = [
-            ['FirstName' => 'Luzviminda', 'LastName' => 'Candelaria', 'Email' => 'luzviminda.candelaria@santarosa.edu.ph', 'Contact_Number' => '09100000001', 'Address' => 'Santa Rosa', 'DOB' => '1975-01-01', 'Gender' => 'Female', 'Subject_Specialization' => '---'],
-            ['FirstName' => 'Donabel', 'LastName' => 'Germino', 'Email' => 'donabel.germino@santarosa.edu.ph', 'Contact_Number' => '09100000002', 'Address' => 'Santa Rosa', 'DOB' => '1978-02-02', 'Gender' => 'Female', 'Subject_Specialization' => '---'],
-            ['FirstName' => 'Mar', 'LastName' => 'Agustin', 'Email' => 'mar.agustin@santarosa.edu.ph', 'Contact_Number' => '09100000003', 'Address' => 'Santa Rosa', 'DOB' => '1980-03-03', 'Gender' => 'Male', 'Subject_Specialization' => '---'],
-            ['FirstName' => 'Ma. Theresa', 'LastName' => 'Cabig', 'Email' => 'theresa.cabig@santarosa.edu.ph', 'Contact_Number' => '09100000004', 'Address' => 'Santa Rosa', 'DOB' => '1981-04-04', 'Gender' => 'Female', 'Subject_Specialization' => '---'],
-            ['FirstName' => 'Bernard', 'LastName' => 'Gonzales', 'Email' => 'bernard.gonzales@santarosa.edu.ph', 'Contact_Number' => '09100000006', 'Address' => 'Santa Rosa', 'DOB' => '1983-06-06', 'Gender' => 'Male', 'Subject_Specialization' => '---'],
-            ['FirstName' => 'Rey', 'LastName' => 'Laura', 'Email' => 'rey.laura@santarosa.edu.ph', 'Contact_Number' => '09100000007', 'Address' => 'Santa Rosa', 'DOB' => '1984-07-07', 'Gender' => 'Male', 'Subject_Specialization' => '---'],
-            ['FirstName' => 'Julius', 'LastName' => 'Maderia', 'Email' => 'julius.maderia@santarosa.edu.ph', 'Contact_Number' => '09100000008', 'Address' => 'Santa Rosa', 'DOB' => '1985-08-08', 'Gender' => 'Male', 'Subject_Specialization' => '---'],
-            ['FirstName' => 'Daniel', 'LastName' => 'Serapio', 'Email' => 'daniel.serapio@santarosa.edu.ph', 'Contact_Number' => '09100000009', 'Address' => 'Santa Rosa', 'DOB' => '1986-09-09', 'Gender' => 'Male', 'Subject_Specialization' => '---'],
-            ['FirstName' => 'Arnel', 'LastName' => 'Abiog', 'Email' => 'arnel.abiog@santarosa.edu.ph', 'Contact_Number' => '09100000010', 'Address' => 'Santa Rosa', 'DOB' => '1987-10-10', 'Gender' => 'Male', 'Subject_Specialization' => '---'],
-            ['FirstName' => 'Maricris', 'LastName' => 'Belmonte', 'Email' => 'maricris.belmonte@santarosa.edu.ph', 'Contact_Number' => '09100000011', 'Address' => 'Santa Rosa', 'DOB' => '1988-11-11', 'Gender' => 'Female', 'Subject_Specialization' => '---'],
-            ['FirstName' => 'Rolito', 'LastName' => 'Ciriaco', 'Email' => 'rolito.ciriaco@santarosa.edu.ph', 'Contact_Number' => '09100000012', 'Address' => 'Santa Rosa', 'DOB' => '1989-12-12', 'Gender' => 'Male', 'Subject_Specialization' => '---'],
-            ['FirstName' => 'Jojo', 'LastName' => 'Constantino', 'Email' => 'jojo.constantino@santarosa.edu.ph', 'Contact_Number' => '09100000013', 'Address' => 'Santa Rosa', 'DOB' => '1979-01-13', 'Gender' => 'Male', 'Subject_Specialization' => '---'],
-            ['FirstName' => 'Mary Ann', 'LastName' => 'Gaddi', 'Email' => 'maryann.gaddi@santarosa.edu.ph', 'Contact_Number' => '09100000014', 'Address' => 'Santa Rosa', 'DOB' => '1980-02-14', 'Gender' => 'Female', 'Subject_Specialization' => '---'],
-            ['FirstName' => 'Herodina', 'LastName' => 'Eustaquio', 'Email' => 'herodina.eustaquio@santarosa.edu.ph', 'Contact_Number' => '09100000015', 'Address' => 'Santa Rosa', 'DOB' => '1981-03-15', 'Gender' => 'Female', 'Subject_Specialization' => '---'],
-            ['FirstName' => 'Arianne', 'LastName' => 'Lucas', 'Email' => 'arianne.lucas@santarosa.edu.ph', 'Contact_Number' => '09100000016', 'Address' => 'Santa Rosa', 'DOB' => '1982-04-16', 'Gender' => 'Female', 'Subject_Specialization' => '---'],
-            ['FirstName' => 'Sheryl Lynn', 'LastName' => 'Paladan', 'Email' => 'sheryl.paladan@santarosa.edu.ph', 'Contact_Number' => '09100000017', 'Address' => 'Santa Rosa', 'DOB' => '1983-05-17', 'Gender' => 'Female', 'Subject_Specialization' => '---'],
-            ['FirstName' => 'Jimmy', 'LastName' => 'Payumo', 'Email' => 'jimmy.payumo@santarosa.edu.ph', 'Contact_Number' => '09100000018', 'Address' => 'Santa Rosa', 'DOB' => '1984-06-18', 'Gender' => 'Male', 'Subject_Specialization' => '---'],
-            ['FirstName' => 'Jovilyn', 'LastName' => 'Castillo', 'Email' => 'jovilyn.castillo@santarosa.edu.ph', 'Contact_Number' => '09100000019', 'Address' => 'Santa Rosa', 'DOB' => '1985-07-19', 'Gender' => 'Female', 'Subject_Specialization' => '---'],
-            ['FirstName' => 'Gerald Paul', 'LastName' => 'Esquivel', 'Email' => 'gerald.esquivel@santarosa.edu.ph', 'Contact_Number' => '09100000020', 'Address' => 'Santa Rosa', 'DOB' => '1986-08-20', 'Gender' => 'Male', 'Subject_Specialization' => '---'],
-            ['FirstName' => 'Luigi', 'LastName' => 'Mariano', 'Email' => 'luigi.mariano@santarosa.edu.ph', 'Contact_Number' => '09100000021', 'Address' => 'Santa Rosa', 'DOB' => '1987-09-21', 'Gender' => 'Male', 'Subject_Specialization' => '---'],
-            ['FirstName' => 'Ayessa', 'LastName' => 'Rufino', 'Email' => 'ayessa.rufino@santarosa.edu.ph', 'Contact_Number' => '09100000022', 'Address' => 'Santa Rosa', 'DOB' => '1988-10-22', 'Gender' => 'Female', 'Subject_Specialization' => '---'],
-            ['FirstName' => 'Jocelyn', 'LastName' => 'Santos', 'Email' => 'jocelyn.santos@santarosa.edu.ph', 'Contact_Number' => '09100000023', 'Address' => 'Santa Rosa', 'DOB' => '1989-11-23', 'Gender' => 'Female', 'Subject_Specialization' => '---'],
+            ['FirstName' => 'Luzviminda', 'LastName' => 'Candelaria', 'Gender' => 'Female'],
+            ['FirstName' => 'Donabel', 'LastName' => 'Germino', 'Gender' => 'Female'],
+            ['FirstName' => 'Mar', 'LastName' => 'Agustin', 'Gender' => 'Male'],
+            ['FirstName' => 'Ma. Theresa', 'LastName' => 'Cabig', 'Gender' => 'Female'],
+            ['FirstName' => 'Bernard', 'LastName' => 'Gonzales', 'Gender' => 'Male'],
+            ['FirstName' => 'Rey', 'LastName' => 'Laura', 'Gender' => 'Male'],
+            ['FirstName' => 'Julius', 'LastName' => 'Maderia', 'Gender' => 'Male'],
+            ['FirstName' => 'Daniel', 'LastName' => 'Serapio', 'Gender' => 'Male'],
+            ['FirstName' => 'Arnel', 'LastName' => 'Abiog', 'Gender' => 'Male'],
+            ['FirstName' => 'Maricris', 'LastName' => 'Belmonte', 'Gender' => 'Female'],
+            ['FirstName' => 'Rolito', 'LastName' => 'Ciriaco', 'Gender' => 'Male'],
+            ['FirstName' => 'Jojo', 'LastName' => 'Constantino', 'Gender' => 'Male'],
+            // ['FirstName' => 'Mary Ann', 'LastName' => 'Gaddi', 'Gender' => 'Female'],
+            // ['FirstName' => 'Herodina', 'LastName' => 'Eustaquio', 'Gender' => 'Female'],
+            // ['FirstName' => 'Arianne', 'LastName' => 'Lucas', 'Gender' => 'Female'],
+            // ['FirstName' => 'Sheryl Lynn', 'LastName' => 'Paladan', 'Gender' => 'Female'],
+            // ['FirstName' => 'Jimmy', 'LastName' => 'Payumo', 'Gender' => 'Male'],
+            // ['FirstName' => 'Jovilyn', 'LastName' => 'Castillo', 'Gender' => 'Female'],
+            // ['FirstName' => 'Gerald Paul', 'LastName' => 'Esquivel', 'Gender' => 'Male'],
+            // ['FirstName' => 'Luigi', 'LastName' => 'Mariano', 'Gender' => 'Male'],
+            // ['FirstName' => 'Ayessa', 'LastName' => 'Rufino', 'Gender' => 'Female'],
+            // ['FirstName' => 'Jocelyn', 'LastName' => 'Santos', 'Gender' => 'Female'],
         ];
 
-        foreach ($teachers as $teacher) {
-            Teacher::create($teacher);
+        foreach ($teachers as $index => $data) {
+            $emailSlug = Str::slug("{$data['FirstName']}.{$data['LastName']}");
+            $contact = '0910'.str_pad($index + 1, 7, '0', STR_PAD_LEFT);
+
+            // Assign each teacher a strand specialization — cycle through strands
+            $strand = $strands[$index % $strands->count()];
+
+            Teacher::create([
+                'FirstName' => $data['FirstName'],
+                'LastName' => $data['LastName'],
+                'Email' => "{$emailSlug}@santarosa.edu.ph",
+                'Contact_Number' => $contact,
+                'Address' => 'Santa Rosa',
+                'DOB' => now()->subYears(rand(30, 50))->format('Y-m-d'),
+                'Gender' => $data['Gender'],
+                'Subject_Specialization' => $strand->StrandID,
+            ]);
         }
+
+        $this->command->info('  Teachers seeded with strand-based specializations.');
     }
 }
-        

@@ -18,6 +18,7 @@ class SubjectSeeder extends Seeder
                 'Semester' => 'Both',
                 'description' => 'Develops students’ oral and written communication skills',
                 'StrandID' => null,
+                'preferred_room_type' => 'Classroom',
             ],
             [
                 'name' => 'Life Skills',
@@ -26,6 +27,7 @@ class SubjectSeeder extends Seeder
                 'Semester' => 'Both',
                 'description' => 'Focuses on personal development and social responsibility',
                 'StrandID' => null,
+                'preferred_room_type' => 'Classroom',
             ],
             [
                 'name' => 'General Mathematics',
@@ -34,6 +36,7 @@ class SubjectSeeder extends Seeder
                 'Semester' => 'Both',
                 'description' => 'Covers foundational mathematical concepts for SHS',
                 'StrandID' => null,
+                'preferred_room_type' => 'Classroom',
             ],
             [
                 'name' => 'General Science',
@@ -42,6 +45,7 @@ class SubjectSeeder extends Seeder
                 'Semester' => 'Both',
                 'description' => 'Introduces basic concepts of science in everyday life',
                 'StrandID' => null,
+                'preferred_room_type' => 'Classroom',
             ],
             [
                 'name' => 'Study of Philippine History and Society',
@@ -50,225 +54,187 @@ class SubjectSeeder extends Seeder
                 'Semester' => 'Both',
                 'description' => 'Covers Philippine history and its social, cultural, and political context',
                 'StrandID' => null,
+                'preferred_room_type' => 'Classroom',
             ],
         ];
 
-        // elective subjects
-        // 2 per year, meaning 4 per strand
         $electiveSubjects = [
-            // STEM electives.
+            // STEM
             [
                 'name' => 'Advanced Mathematics 1',
-                'subject_type' => 'Elective',
-                'Grade_Level' => 'Grade 11',
-                'Semester' => 'Both',
                 'description' => 'Advanced topics in mathematics including complex analysis and abstract algebra',
-                'StrandID' => Strand::where('Strand_Name', 'STEM')->first()->StrandID,
+                'preferred_room_type' => 'Classroom',
+                'Strand' => 'STEM',
             ],
             [
                 'name' => 'Advanced Mathematics 2',
-                'subject_type' => 'Elective',
-                'Grade_Level' => 'Grade 12',
-                'Semester' => 'Both',
-                'description' => 'Continuation of Advanced Mathematics 1 with focus on differential equations and numerical methods',
-                'StrandID' => Strand::where('Strand_Name', 'STEM')->first()->StrandID,
+                'description' => 'Continuation of Advanced Mathematics 1 focusing on differential equations',
+                'preferred_room_type' => 'Classroom',
+                'Strand' => 'STEM',
             ],
             [
                 'name' => 'Pre-Calculus 1',
-                'subject_type' => 'Elective',
-                'Grade_Level' => 'Grade 11',
-                'Semester' => 'Both',
-                'description' => 'Introduction to functions, equations, and mathematical concepts required for calculus, including algebraic, exponential, and logarithmic functions',
-                'StrandID' => Strand::where('Strand_Name', 'STEM')->first()->StrandID,
+                'description' => 'Introduction to functions and mathematical concepts required for calculus',
+                'preferred_room_type' => 'Classroom',
+                'Strand' => 'STEM',
             ],
             [
                 'name' => 'Pre-Calculus 2',
-                'subject_type' => 'Elective',
-                'Grade_Level' => 'Grade 12',
-                'Semester' => 'Both',
-                'description' => 'Continuation of Pre-Calculus 1, covering trigonometric functions, analytic geometry, and introduction to limits as preparation for calculus',
-                'StrandID' => Strand::where('Strand_Name', 'STEM')->first()->StrandID,
+                'description' => 'Covers trigonometric functions, analytic geometry, and introduction to limits',
+                'preferred_room_type' => 'Classroom',
+                'Strand' => 'STEM',
             ],
 
             // ABM
             [
                 'name' => 'Basic Accounting',
-                'subject_type' => 'Elective',
-                'Grade_Level' => 'Grade 11',
-                'Semester' => 'Both',
-                'description' => 'Fundamentals of accounting principles, financial statements, and bookkeeping practices for businesses',
-                'StrandID' => Strand::where('Strand_Name', 'ABM')->first()->StrandID,
+                'description' => 'Fundamentals of accounting principles and bookkeeping practices',
+                'preferred_room_type' => 'Classroom',
+                'Strand' => 'ABM',
             ],
             [
                 'name' => 'Entrepreneurship',
-                'subject_type' => 'Elective',
-                'Grade_Level' => 'Grade 11',
-                'Semester' => 'Both',
-                'description' => 'Introduction to business planning, market analysis, and developing entrepreneurial mindset for creating and managing small businesses',
-                'StrandID' => Strand::where('Strand_Name', 'ABM')->first()->StrandID,
+                'description' => 'Introduction to business planning and market analysis',
+                'preferred_room_type' => 'Classroom',
+                'Strand' => 'ABM',
             ],
             [
                 'name' => 'Contemporary Marketing and Business Economics',
-                'subject_type' => 'Elective',
-                'Grade_Level' => 'Grade 12',
-                'Semester' => 'Both',
-                'description' => 'Modern marketing strategies, digital marketing techniques, and economic principles applied to business environments',
-                'StrandID' => Strand::where('Strand_Name', 'ABM')->first()->StrandID,
+                'description' => 'Modern marketing strategies and business economics',
+                'preferred_room_type' => 'Classroom',
+                'Strand' => 'ABM',
             ],
             [
                 'name' => 'Business Finance and Income Taxation',
-                'subject_type' => 'Elective',
-                'Grade_Level' => 'Grade 12',
-                'Semester' => 'Both',
-                'description' => 'Financial management concepts, investment analysis, and principles of taxation for individuals and businesses',
-                'StrandID' => Strand::where('Strand_Name', 'ABM')->first()->StrandID,
+                'description' => 'Financial management and principles of taxation',
+                'preferred_room_type' => 'Classroom',
+                'Strand' => 'ABM',
             ],
 
-            // humms
+            // HUMSS
             [
                 'name' => 'Citizenship and Civic Engagement',
-                'subject_type' => 'Elective',
-                'Grade_Level' => 'Grade 11',
-                'Semester' => 'Both',
-                'description' => 'Study of citizenship rights and responsibilities, civic participation, and community engagement in democratic societies',
-                'StrandID' => Strand::where('Strand_Name', 'HUMSS')->first()->StrandID,
+                'description' => 'Study of citizenship rights and community engagement',
+                'preferred_room_type' => 'Classroom',
+                'Strand' => 'HUMSS',
             ],
             [
                 'name' => 'Malikhaing Pagsulat',
-                'subject_type' => 'Elective',
-                'Grade_Level' => 'Grade 11',
-                'Semester' => 'Both',
-                'description' => 'Creative writing in Filipino, exploring various literary forms including poetry, fiction, and creative non-fiction',
-                'StrandID' => Strand::where('Strand_Name', 'HUMSS')->first()->StrandID,
+                'description' => 'Creative writing in Filipino',
+                'preferred_room_type' => 'Classroom',
+                'Strand' => 'HUMSS',
             ],
             [
                 'name' => 'Leadership and Management in the Arts',
-                'subject_type' => 'Elective',
-                'Grade_Level' => 'Grade 12',
-                'Semester' => 'Both',
-                'description' => 'Principles of leadership and management applied to cultural and artistic organizations and productions',
-                'StrandID' => Strand::where('Strand_Name', 'HUMSS')->first()->StrandID,
+                'description' => 'Leadership and management in artistic and cultural contexts',
+                'preferred_room_type' => 'Classroom',
+                'Strand' => 'HUMSS',
             ],
             [
                 'name' => 'Philippine Politics and Governance',
-                'subject_type' => 'Elective',
-                'Grade_Level' => 'Grade 12',
-                'Semester' => 'Both',
-                'description' => 'Analysis of Philippine political institutions, governance structures, and policy-making processes',
-                'StrandID' => Strand::where('Strand_Name', 'HUMSS')->first()->StrandID,
+                'description' => 'Analysis of Philippine political institutions and governance',
+                'preferred_room_type' => 'Classroom',
+                'Strand' => 'HUMSS',
             ],
 
             // GAS
             [
                 'name' => 'Empowerment Technologies',
-                'subject_type' => 'Elective',
-                'Grade_Level' => 'Grade 11',
-                'Semester' => 'Both',
-                'description' => 'Information and communication technologies that enable individuals and communities to access information and express ideas',
-                'StrandID' => Strand::where('Strand_Name', 'GAS')->first()->StrandID,
+                'description' => 'ICT tools for communication and information sharing',
+                'preferred_room_type' => 'Computer Lab',
+                'Strand' => 'GAS',
             ],
             [
                 'name' => 'Introduction to Human Movement',
-                'subject_type' => 'Elective',
-                'Grade_Level' => 'Grade 11',
-                'Semester' => 'Both',
-                'description' => 'Study of human biomechanics, kinesiology, and movement principles for sports, fitness, and physical activities',
-                'StrandID' => Strand::where('Strand_Name', 'GAS')->first()->StrandID,
+                'description' => 'Study of biomechanics and kinesiology',
+                'preferred_room_type' => 'Classroom',
+                'Strand' => 'GAS',
             ],
             [
                 'name' => 'The Social Sciences in Theory and Practice',
-                'subject_type' => 'Elective',
-                'Grade_Level' => 'Grade 12',
-                'Semester' => 'Both',
-                'description' => 'Overview of social science disciplines and methodologies with applications to contemporary social issues',
-                'StrandID' => Strand::where('Strand_Name', 'GAS')->first()->StrandID,
+                'description' => 'Overview of social science disciplines and methods',
+                'preferred_room_type' => 'Classroom',
+                'Strand' => 'GAS',
             ],
             [
                 'name' => 'Safety and First Aid',
-                'subject_type' => 'Elective',
-                'Grade_Level' => 'Grade 12',
-                'Semester' => 'Both',
-                'description' => 'Basic safety procedures, emergency response, and first aid techniques for various situations',
-                'StrandID' => Strand::where('Strand_Name', 'GAS')->first()->StrandID,
+                'description' => 'Emergency response and first aid techniques',
+                'preferred_room_type' => 'Science Lab',
+                'Strand' => 'GAS',
             ],
 
             // HE
             [
                 'name' => 'Food Processing',
-                'subject_type' => 'Elective',
-                'Grade_Level' => 'Grade 11',
-                'Semester' => 'Both',
-                'description' => 'Techniques and principles of food preservation, packaging, and product development in food manufacturing',
-                'StrandID' => Strand::where('Strand_Name', 'HE')->first()->StrandID,
+                'description' => 'Techniques of food preservation and packaging',
+                'preferred_room_type' => 'Cookery Lab',
+                'Strand' => 'HE',
             ],
             [
                 'name' => 'Garments and Artisanry',
-                'subject_type' => 'Elective',
-                'Grade_Level' => 'Grade 11',
-                'Semester' => 'Both',
-                'description' => 'Skills in textile selection, garment construction, and traditional craft techniques for creating apparel and decorative items',
-                'StrandID' => Strand::where('Strand_Name', 'HE')->first()->StrandID,
+                'description' => 'Textile selection and garment construction',
+                'preferred_room_type' => 'Classroom',
+                'Strand' => 'HE',
             ],
             [
                 'name' => 'Handicraft: Weaving',
-                'subject_type' => 'Elective',
-                'Grade_Level' => 'Grade 12',
-                'Semester' => 'Both',
-                'description' => 'Traditional and contemporary weaving techniques, pattern design, and production of woven products',
-                'StrandID' => Strand::where('Strand_Name', 'HE')->first()->StrandID,
+                'description' => 'Traditional and modern weaving techniques',
+                'preferred_room_type' => 'Classroom',
+                'Strand' => 'HE',
             ],
             [
                 'name' => 'Aquaculture',
-                'subject_type' => 'Elective',
-                'Grade_Level' => 'Grade 12',
-                'Semester' => 'Both',
-                'description' => 'Principles and practices of fish and aquatic organism cultivation, water quality management, and sustainable aquaculture systems',
-                'StrandID' => Strand::where('Strand_Name', 'HE')->first()->StrandID,
+                'description' => 'Cultivation of aquatic organisms and water management',
+                'preferred_room_type' => 'Science Lab',
+                'Strand' => 'HE',
             ],
 
             // ICT
             [
                 'name' => 'Animation',
-                'subject_type' => 'Elective',
-                'Grade_Level' => 'Grade 11',
-                'Semester' => 'Both',
-                'description' => 'Principles of 2D and 3D animation, character design, storyboarding, and animation software techniques',
-                'StrandID' => Strand::where('Strand_Name', 'ICT')->first()->StrandID,
+                'description' => '2D and 3D animation, character design, and storyboarding',
+                'preferred_room_type' => 'Computer Lab',
+                'Strand' => 'ICT',
             ],
             [
                 'name' => 'Computer Programming (Java)',
-                'subject_type' => 'Elective',
-                'Grade_Level' => 'Grade 11',
-                'Semester' => 'Both',
-                'description' => 'Fundamentals of Java programming language, object-oriented concepts, and application development',
-                'StrandID' => Strand::where('Strand_Name', 'ICT')->first()->StrandID,
+                'description' => 'Fundamentals of Java programming and object-oriented concepts',
+                'preferred_room_type' => 'Computer Lab',
+                'Strand' => 'ICT',
             ],
             [
                 'name' => 'Visual Graphic Design',
-                'subject_type' => 'Elective',
-                'Grade_Level' => 'Grade 12',
-                'Semester' => 'Both',
-                'description' => 'Principles of visual communication, digital illustration, layout design, and industry-standard graphic design software',
-                'StrandID' => Strand::where('Strand_Name', 'ICT')->first()->StrandID,
+                'description' => 'Digital illustration and layout design',
+                'preferred_room_type' => 'Computer Lab',
+                'Strand' => 'ICT',
             ],
             [
                 'name' => 'Broadband Installation',
-                'subject_type' => 'Elective',
-                'Grade_Level' => 'Grade 12',
-                'Semester' => 'Both',
-                'description' => 'Technical skills for installing, maintaining, and troubleshooting broadband networks and equipment',
-                'StrandID' => Strand::where('Strand_Name', 'ICT')->first()->StrandID,
+                'description' => 'Installation and maintenance of broadband networks',
+                'preferred_room_type' => 'Computer Lab',
+                'Strand' => 'ICT',
             ],
         ];
 
+        // Insert core subjects
         foreach ($coreSubjects as $subject) {
             Subject::create($subject);
         }
 
+        // Insert elective subjects
         foreach ($electiveSubjects as $subject) {
-            Subject::create($subject);
+            $strand = Strand::where('Strand_Name', $subject['Strand'])->first();
+            Subject::create([
+                'name' => $subject['name'],
+                'description' => $subject['description'],
+                'subject_type' => 'Elective',
+                'Grade_Level' => str_contains($subject['name'], '2') ? 'Grade 12' : 'Grade 11',
+                'Semester' => 'Both',
+                'StrandID' => $strand?->StrandID,
+                'preferred_room_type' => $subject['preferred_room_type'],
+            ]);
         }
 
-        $this->command->info('  Core and Elective SHS subjects seeded successfully.');
+        $this->command->info('  Subjects seeded successfully with preferred room types.');
     }
 }

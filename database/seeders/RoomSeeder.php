@@ -8,11 +8,9 @@ use Illuminate\Database\Seeder;
 
 class RoomSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
+        // Fetch strands for room assignment
         $stem = Strand::where('Strand_Name', 'STEM')->first();
         $abm = Strand::where('Strand_Name', 'ABM')->first();
         $humss = Strand::where('Strand_Name', 'HUMSS')->first();
@@ -20,98 +18,40 @@ class RoomSeeder extends Seeder
         $he = Strand::where('Strand_Name', 'HE')->first();
         $ict = Strand::where('Strand_Name', 'ICT')->first();
 
-        // Academic cluster (seed first)
-        $academicRooms = [
-            [
-                'Room_Number' => 'A101',
-                'Building' => 'Basic ED Building',
-                'Floor' => '1st Floor',
-                'Room_Type' => 'Classroom',
-                'StrandID' => $stem->StrandID,
-                'Grade_Level' => 'Grade 11',
-                'Capacity' => 40,
-                'is_available' => true,
-            ],
-            [
-                'Room_Number' => 'A102',
-                'Building' => 'Basic ED Building',
-                'Floor' => '1st Floor',
-                'Room_Type' => 'Classroom',
-                'StrandID' => $stem->StrandID,
-                'Grade_Level' => 'Grade 12',
-                'Capacity' => 40,
-                'is_available' => true,
-            ],
-            [
-                'Room_Number' => 'B201',
-                'Building' => 'Basic ED Building',
-                'Floor' => '2nd Floor',
-                'Room_Type' => 'Classroom',
-                'StrandID' => $abm->StrandID,
-                'Grade_Level' => 'Grade 11',
-                'Capacity' => 40,
-                'is_available' => true,
-            ],
-            [
-                'Room_Number' => 'B202',
-                'Building' => 'Basic ED Building',
-                'Floor' => '2nd Floor',
-                'Room_Type' => 'Classroom',
-                'StrandID' => $abm->StrandID,
-                'Grade_Level' => 'Grade 12',
-                'Capacity' => 40,
-                'is_available' => true,
-            ],
-            [
-                'Room_Number' => 'C301',
-                'Building' => 'Basic ED Building',
-                'Floor' => '3rd Floor',
-                'Room_Type' => 'Classroom',
-                'StrandID' => $humss->StrandID,
-                'Grade_Level' => 'Grade 11',
-                'Capacity' => 40,
-                'is_available' => true,
-            ],
-            [
-                'Room_Number' => 'C302',
-                'Building' => 'Basic ED Building',
-                'Floor' => '3rd Floor',
-                'Room_Type' => 'Classroom',
-                'StrandID' => $humss->StrandID,
-                'Grade_Level' => 'Grade 12',
-                'Capacity' => 40,
-                'is_available' => true,
-            ],
-            [
-                'Room_Number' => 'D401',
-                'Building' => 'Basic ED Building',
-                'Floor' => '4th Floor',
-                'Room_Type' => 'Classroom',
-                'StrandID' => $gas->StrandID,
-                'Grade_Level' => 'Grade 11',
-                'Capacity' => 40,
-                'is_available' => true,
-            ],
-            [
-                'Room_Number' => 'D402',
-                'Building' => 'Basic ED Building',
-                'Floor' => '4th Floor',
-                'Room_Type' => 'Classroom',
-                'StrandID' => $gas->StrandID,
-                'Grade_Level' => 'Grade 12',
-                'Capacity' => 40,
-                'is_available' => true,
-            ],
+        $classrooms = [
+            ['A101', 'Basic Ed Building', '1st Floor', 'Grade 11'],
+            ['A102', 'Basic Ed Building', '1st Floor', 'Grade 12'],
+            ['B201', 'Basic Ed Building', '2nd Floor', 'Grade 11'],
+            ['B202', 'Basic Ed Building', '2nd Floor', 'Grade 12'],
+            ['C301', 'Basic Ed Building', '3rd Floor', 'Grade 11'],
+            ['C302', 'Basic Ed Building', '3rd Floor', 'Grade 12'],
+            ['D401', 'Basic Ed Building', '4th Floor', 'Grade 11'],
+            ['D402', 'Basic Ed Building', '4th Floor', 'Grade 12'],
+            ['E501', 'Main Building', '5th Floor', 'Grade 11'],
+            ['E502', 'Main Building', '5th Floor', 'Grade 12'],
+            ['F601', 'Main Building', '6th Floor', 'Grade 11'],
         ];
 
-        // TechPro / TVL cluster (seed after academic)
-        $techproRooms = [
+        $classroomRooms = array_map(function ($room) {
+            return [
+                'Room_Number' => $room[0],
+                'Building' => $room[1],
+                'Floor' => $room[2],
+                'Room_Type' => 'Classroom',
+                'StrandID' => null, // any strand can use
+                'Grade_Level' => $room[3],
+                'Capacity' => 40,
+                'is_available' => true,
+            ];
+        }, $classrooms);
+
+        $computerLabs = [
             [
                 'Room_Number' => 'T401',
                 'Building' => 'Tech-Voc Building',
                 'Floor' => '1st Floor',
                 'Room_Type' => 'Computer Lab',
-                'StrandID' => $ict->StrandID,
+                'StrandID' => $ict?->StrandID,
                 'Grade_Level' => 'Grade 11',
                 'Capacity' => 35,
                 'is_available' => true,
@@ -121,70 +61,58 @@ class RoomSeeder extends Seeder
                 'Building' => 'Tech-Voc Building',
                 'Floor' => '1st Floor',
                 'Room_Type' => 'Computer Lab',
-                'StrandID' => $ict->StrandID,
+                'StrandID' => $ict?->StrandID,
                 'Grade_Level' => 'Grade 12',
                 'Capacity' => 35,
                 'is_available' => true,
             ],
+        ];
+
+        $scienceLab = [
             [
-                'Room_Number' => 'W501',
-                'Building' => 'Tech-Voc Building',
+                'Room_Number' => 'S501',
+                'Building' => 'Science Wing',
                 'Floor' => '2nd Floor',
-                'Room_Type' => 'Workshop',
-                'StrandID' => $ict->StrandID,
-                'Grade_Level' => 'Grade 11',
-                'Capacity' => 30,
-                'is_available' => true,
-            ],
-            [
-                'Room_Number' => 'W502',
-                'Building' => 'Tech-Voc Building',
-                'Floor' => '2nd Floor',
-                'Room_Type' => 'Workshop',
-                'StrandID' => $ict->StrandID,
-                'Grade_Level' => 'Grade 12',
-                'Capacity' => 30,
-                'is_available' => true,
-            ],
-            [
-                'Room_Number' => 'H601',
-                'Building' => 'Tech-Voc Building',
-                'Floor' => '3rd Floor',
-                'Room_Type' => 'Kitchen Lab',
-                'StrandID' => $he->StrandID,
-                'Grade_Level' => 'Grade 11',
-                'Capacity' => 25,
-                'is_available' => true,
-            ],
-            [
-                'Room_Number' => 'A701',
-                'Building' => 'Agri Building',
-                'Floor' => 'Ground Floor',
-                'Room_Type' => 'Agri Lab',
-                'StrandID' => $he->StrandID,
+                'Room_Type' => 'Science Lab',
+                'StrandID' => $stem?->StrandID,
                 'Grade_Level' => 'Grade 11',
                 'Capacity' => 30,
                 'is_available' => true,
             ],
         ];
 
-        // Merge so academic rooms are created first, then techpro
-        $rooms = array_merge($academicRooms, $techproRooms);
+        $cookeryLabs = [
+            [
+                'Room_Number' => 'H601',
+                'Building' => 'Tech-Voc Building',
+                'Floor' => '3rd Floor',
+                'Room_Type' => 'Cookery Lab',
+                'StrandID' => $he?->StrandID,
+                'Grade_Level' => 'Grade 11',
+                'Capacity' => 25,
+                'is_available' => true,
+            ],
+            [
+                'Room_Number' => 'H602',
+                'Building' => 'Tech-Voc Building',
+                'Floor' => '3rd Floor',
+                'Room_Type' => 'Cookery Lab',
+                'StrandID' => $he?->StrandID,
+                'Grade_Level' => 'Grade 12',
+                'Capacity' => 25,
+                'is_available' => true,
+            ],
+        ];
+
+        $rooms = array_merge($classroomRooms, $computerLabs, $scienceLab, $cookeryLabs);
+
         foreach ($rooms as $room) {
             Room::firstOrCreate(
                 ['Room_Number' => $room['Room_Number']],
-                [
-                    'Building' => $room['Building'],
-                    'Floor' => $room['Floor'],
-                    'Room_Type' => $room['Room_Type'],
-                    'StrandID' => $room['StrandID'],
-                    'Grade_Level' => $room['Grade_Level'],
-                    'Capacity' => $room['Capacity'],
-                    'is_available' => $room['is_available'],
-                ]
+                $room
             );
         }
 
-        $this->command->info('  Rooms seeded successfully (assigned to specific strands based on room type).');
+        $this->command->info('  Rooms seeded successfully: 11 classrooms, 2 computer labs, 1 science lab, 2 cookery labs.');
     }
 }

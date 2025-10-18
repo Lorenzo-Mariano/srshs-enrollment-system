@@ -16,6 +16,7 @@ return new class extends Migration
 
             $table->string('name')->unique();
             $table->string('description')->nullable();
+            $table->enum('preferred_room_type', ['Classroom', 'Computer Lab', 'Science Lab', 'Cookery Lab']);
 
             $table->enum('subject_type', ['Core', 'Elective'])->default('Core');
             $table->enum('Grade_Level', ['Grade 11', 'Grade 12', 'Both'])->default('Both');

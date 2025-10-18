@@ -15,11 +15,11 @@ class DatabaseSeeder extends Seeder
         // some not at all.
         $this->call([
             AdminSeeder::class, // needed
+            StrandSeeder::class, // needed
             TeacherSeeder::class, // for demo
             EmployeeSeeder::class, // for demo? kinda not needed anymore
-            StrandSeeder::class, // needed
-            SectionSeeder::class, // for demo (or maybe just automate?)
             RoomSeeder::class, // needed but might need adjustment
+            SectionSeeder::class, // for demo (or maybe just automate?)
             SubjectSeeder::class, // needed
             ScheduleSeeder::class, // for demo
             ProvinceSeeder::class, // needed
