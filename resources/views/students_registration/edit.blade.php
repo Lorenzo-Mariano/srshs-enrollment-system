@@ -276,30 +276,56 @@
                                             aria-labelledby="headingGuardian"
                                             data-bs-parent="#parentGuardianAccordion">
                                             <div class="accordion-body row g-3">
-                                                <div class="col-md-3">
+                                                <div class="col-md-4">
                                                     <label>First Name</label>
                                                     <input type="text" name="guardian_first_name"
                                                         value="{{ $registration->guardian_first_name }}"
                                                         class="form-control capitalize-name">
                                                 </div>
-                                                <div class="col-md-3">
+                                                <div class="col-md-4">
                                                     <label>Middle Name</label>
                                                     <input type="text" name="guardian_middle_name"
                                                         value="{{ $registration->guardian_middle_name }}"
                                                         class="form-control capitalize-name">
                                                 </div>
-                                                <div class="col-md-3">
+                                                <div class="col-md-4">
                                                     <label>Last Name</label>
                                                     <input type="text" name="guardian_last_name"
                                                         value="{{ $registration->guardian_last_name }}"
                                                         class="form-control capitalize-name">
                                                 </div>
-                                                <div class="col-md-3">
+                                                <div class="col-md-4">
                                                     <label>Contact No.</label>
                                                     <input type="text" name="GuardianContactNo"
                                                         value="{{ $registration->GuardianContactNo }}"
                                                         class="form-control" maxlength="11" pattern="^09\d{9}$"
                                                         oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,11)">
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <label>Relation</label>
+                                                    <select name="guardian_relation" class="form-select">
+                                                        <option value="" disabled
+                                                            {{ old('guardian_relation') ? '' : 'selected' }}>Select
+                                                            relation
+                                                        </option>
+                                                        @php
+
+                                                            $guardianRelations = [
+                                                                'Grandparent',
+                                                                'Aunt',
+                                                                'Uncle',
+                                                                'Sibling',
+                                                                'Relative',
+                                                                'Other',
+                                                            ];
+                                                        @endphp
+                                                        @foreach ($guardianRelations as $relation)
+                                                            <option value="{{ $relation }}"
+                                                                {{ $registration->guardian_relation == $relation ? 'selected' : '' }}>
+                                                                {{ $relation }}
+                                                            </option>
+                                                        @endforeach
+                                                    </select>
                                                 </div>
                                             </div>
                                         </div>
@@ -356,16 +382,14 @@
                                 <h6 class="fw-bold mt-4 mb-3">Documents</h6>
 
                                 <div class="col-md-6">
-                                    <label>Current Form 138</label>
+                                    <label>Form 138</label>
                                     @if ($registration->Form138)
                                         <div class="mb-2">
-                                            <a href="{{ asset('storage/' . $registration->Form138) }}"
+                                            <a href="{{ Storage::temporaryUrl($registration->Form138, now()->addMinutes(10)) }}"
                                                 target="_blank" class="btn btn-sm btn-primary">
                                                 <i class="fas fa-file-alt me-1"></i> View Current File
                                             </a>
                                         </div>
-                                    @else
-                                        <p class="text-muted">No file uploaded</p>
                                     @endif
                                     <input type="file" name="Form138" class="form-control"
                                         accept=".pdf,.jpg,.png,.jpeg">
@@ -374,22 +398,21 @@
                                 </div>
 
                                 <div class="col-md-6">
-                                    <label>Current PSA Birth Certificate</label>
+                                    <label>PSA Birth Certificate</label>
                                     @if ($registration->PSA)
                                         <div class="mb-2">
-                                            <a href="{{ asset('storage/' . $registration->PSA) }}" target="_blank"
-                                                class="btn btn-sm btn-primary">
+                                            <a href="{{ Storage::temporaryUrl($registration->PSA, now()->addMinutes(10)) }}"
+                                                target="_blank" class="btn btn-sm btn-primary">
                                                 <i class="fas fa-file-alt me-1"></i> View Current File
                                             </a>
                                         </div>
-                                    @else
-                                        <p class="text-muted">No file uploaded</p>
                                     @endif
                                     <input type="file" name="PSA" class="form-control"
                                         accept=".pdf,.jpg,.png,.jpeg">
                                     <small class="text-muted">Upload new file only if you want to replace the current
                                         one</small>
                                 </div>
+
 
                                 <!-- ======================= -->
                                 <!-- Status Section -->
