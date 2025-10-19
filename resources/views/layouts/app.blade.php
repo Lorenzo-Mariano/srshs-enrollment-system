@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-bs-theme="light">
+
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -14,15 +15,17 @@
     <!-- Bootstrap & FontAwesome -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha2/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
-    
+
     <!-- Custom CSS -->
     <link rel="stylesheet" href="{{ asset('css/style.css') }}">
 
     <!-- Vite Scripts -->
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+    <script src="{{ asset('js/app.js') }}" defer></script>
 
     <link rel="icon" type="image/png" href="{{ asset('images/logos/logos.png') }}">
 </head>
+
 <body class="font-sans antialiased">
     <div class="wrapper">
         <!-- Sidebar -->
@@ -59,36 +62,37 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha2/dist/js/bootstrap.bundle.min.js"></script>
     <script src="{{ asset('js/script.js') }}"></script>
     <script>
-    let autoLogoutTimer;
-    let countdown = 30; // seconds
-    const countdownDisplay = document.getElementById('logoutCountdown');
+        let autoLogoutTimer;
+        let countdown = 30; // seconds
+        const countdownDisplay = document.getElementById('logoutCountdown');
 
-    function startLogoutCountdown() {
-        clearTimeout(autoLogoutTimer);
-        countdown = 30; // reset timer
-        updateCountdown();
-
-        autoLogoutTimer = setInterval(() => {
-            countdown--;
+        function startLogoutCountdown() {
+            clearTimeout(autoLogoutTimer);
+            countdown = 30; // reset timer
             updateCountdown();
 
-            if (countdown <= 0) {
-                clearInterval(autoLogoutTimer);
-                document.getElementById('logoutForm').submit();
-            }
-        }, 1000);
-    }
+            autoLogoutTimer = setInterval(() => {
+                countdown--;
+                updateCountdown();
 
-    function updateCountdown() {
-        countdownDisplay.textContent = "Auto logout in " + countdown + "s...";
-    }
+                if (countdown <= 0) {
+                    clearInterval(autoLogoutTimer);
+                    document.getElementById('logoutForm').submit();
+                }
+            }, 1000);
+        }
 
-    const logoutModal = document.getElementById('logoutModal');
-    logoutModal.addEventListener('shown.bs.modal', startLogoutCountdown);
-    logoutModal.addEventListener('hidden.bs.modal', () => {
-        clearInterval(autoLogoutTimer);
-        countdownDisplay.textContent = ""; // clear text
-    });
-</script>
+        function updateCountdown() {
+            countdownDisplay.textContent = "Auto logout in " + countdown + "s...";
+        }
+
+        const logoutModal = document.getElementById('logoutModal');
+        logoutModal.addEventListener('shown.bs.modal', startLogoutCountdown);
+        logoutModal.addEventListener('hidden.bs.modal', () => {
+            clearInterval(autoLogoutTimer);
+            countdownDisplay.textContent = ""; // clear text
+        });
+    </script>
 </body>
+
 </html>

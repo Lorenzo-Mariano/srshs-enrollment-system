@@ -23,7 +23,8 @@
 
     <link rel="stylesheet" href="{{ asset('css/style.css') }}">
     <link rel="icon" type="image/png" href="{{ asset('images/Um logo.png') }}">
-    @vite(['resources/css/enrollment-form.css', 'resources/js/cascadingAddress.js'])
+    <link rel="stylesheet" href="{{ asset('css/enrollment-form.css') }}">
+    <script src="{{ asset('js/cascadingAddress.js') }}" defer></script>
 </head>
 
 <body>

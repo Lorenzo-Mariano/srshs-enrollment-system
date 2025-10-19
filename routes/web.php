@@ -103,7 +103,7 @@ Route::middleware('auth')->group(function () {
 require __DIR__.'/auth.php';
 
 // public new student and old student can access
-Route::get('/public_student/student_register', [PublicStudentRegistrationController::class, 'student_register'])->name('student_register.form');
+Route::get('/enroll', [PublicStudentRegistrationController::class, 'student_register'])->name('student_register.form');
 Route::post('/public_student/store', [PublicStudentRegistrationController::class, 'store'])->name('students_register.store');
 Route::get('/cities/{province_code}', function ($province_code) {
     return City::where('province_code', $province_code)

@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Middleware Test</title>
-    @vite([])
     <style>
         body { font-family: sans-serif; padding: 40px; text-align: center; }
         .message { background: #e7f7e7; border: 1px solid #c3e6cb; border-radius: 5px; padding: 20px; margin: 20px auto; max-width: 500px; }

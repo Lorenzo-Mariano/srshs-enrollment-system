@@ -21,7 +21,10 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 
     <link rel="icon" href="{{ asset('images/logos/logos.png') }}" type="image/png">
-    @vite(['resources/css/enrollment-form.css', 'resources/js/cascadingAddress.js', 'resources/js/returningLearners.js', 'resources/js/schoolSearch.js'])
+    <link rel="stylesheet" href="{{ asset('css/enrollment-form.css') }}">
+    <script src="{{ asset('js/cascadingAddress.js') }}" defer></script>
+    <script src="{{ asset('js/returningLearners.js') }}" defer></script>
+    <script src="{{ asset('js/schoolSearch.js') }}" defer></script>
 
 
 </head>

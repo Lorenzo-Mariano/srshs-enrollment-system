@@ -607,7 +607,7 @@
                 </form>
             @else
                 <a href="/login">Log In</a>
-                <a href="/public_student/student_register">Enroll Now</a>
+                <a href="/enroll">Enroll Now</a>
             @endif
         </div>
     </nav>
