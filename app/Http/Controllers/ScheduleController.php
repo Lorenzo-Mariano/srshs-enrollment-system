@@ -7,63 +7,29 @@ use App\Models\Schedule;
 use App\Models\Section;
 use App\Models\Subject;
 use App\Models\Teacher;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 class ScheduleController extends Controller
 {
-    /**
-     * Display a paginated list of schedules with optional search.
-     */
-    public function index(Request $request)
+    public function index()
     {
-        $search = $request->input('search');
-        $dayFilter = $request->input('day');
-        $teacherFilter = $request->input('teacher');
-        $roomFilter = $request->input('room');
-
-        $schedules = Schedule::with(['room', 'teacher', 'subject', 'section'])
-            ->when($search, function ($query, $search) {
-                $query->whereHas('subject', function ($q) use ($search) {
-                    $q->where('name', 'like', "%{$search}%");
-                });
-            })
-            ->when($dayFilter, function ($query, $dayFilter) {
-                $query->where('Day', $dayFilter);
-            })
-            ->when($teacherFilter, function ($query, $teacherFilter) {
-                $query->where('TeacherID', $teacherFilter);
-            })
-            ->when($roomFilter, function ($query, $roomFilter) {
-                $query->where('RoomID', $roomFilter);
-            })
-            ->orderBy('Day')
-            ->orderBy('Start_Time')
-            ->paginate(5)
-            ->withQueryString();
-
-        $days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
         $teachers = Teacher::orderBy('LastName')->get();
-        $rooms = Room::orderBy('Room_Number')->get();
+        $sections = Section::orderBy('Section_Name')->get();
 
-        return view('schedule.schedule_list', compact('schedules', 'days', 'teachers', 'rooms'));
+        return view('schedule.schedule_overview', compact('teachers', 'sections'));
     }
 
-    /**
-     * Show the form for creating a new schedule.
-     */
     public function create()
     {
-        $subjects = Subject::all();
-        $teachers = Teacher::all();
-        $sections = Section::all();
-        $rooms = Room::all();
-
-        return view('schedule.create', compact('subjects', 'teachers', 'sections', 'rooms'));
+        return view('schedule.create', [
+            'subjects' => Subject::all(),
+            'teachers' => Teacher::all(),
+            'sections' => Section::all(),
+            'rooms' => Room::all(),
+        ]);
     }
 
-    /**
-     * Store a newly created schedule.
-     */
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -73,72 +39,34 @@ class ScheduleController extends Controller
             'RoomID' => 'required|exists:rooms,RoomID',
             'Day' => 'required|in:Monday,Tuesday,Wednesday,Thursday,Friday',
             'Start_Time' => 'required|date_format:H:i',
-            'End_Time' => 'required|date_format:H:i|after:Start_Time',
+            'End_Time' => 'nullable|date_format:H:i|after:Start_Time',
         ]);
 
-        // Get the subject and section to check compatibility
-        $subject = Subject::findOrFail($validated['SubjectID']);
-        $section = Section::findOrFail($validated['SectionID']);
+        // Default End_Time = Start_Time + 1 hour
+        $validated['End_Time'] ??= Carbon::createFromFormat('H:i', $validated['Start_Time'])
+            ->addHour()
+            ->format('H:i');
 
-        // Core subjects are compatible with all sections
-        // Elective subjects must match the strand of the section
+        // Elective compatibility check
+        $subject = Subject::find($validated['SubjectID']);
+        $section = Section::find($validated['SectionID']);
+
         if ($subject->subject_type === 'Elective' && $subject->StrandID != $section->StrandID) {
-            return back()
-                ->withInput()
-                ->withErrors([
-                    'subject_section_mismatch' => 'The selected elective subject is not compatible with this section\'s strand.',
-                ]);
+            return back()->withErrors(['subject_section_mismatch' => 'Elective subject not compatible with section strand.']);
         }
 
-        // Check for scheduling conflicts
-        $conflict = Schedule::where('Day', $validated['Day'])
-            ->where(function ($q) use ($validated) {
-                $q->where('TeacherID', $validated['TeacherID'])
-                    ->orWhere('RoomID', $validated['RoomID'])
-                    ->orWhere('SectionID', $validated['SectionID']);
-            })
-            ->where(function ($q) use ($validated) {
-                $q->whereBetween('Start_Time', [$validated['Start_Time'], $validated['End_Time']])
-                    ->orWhereBetween('End_Time', [$validated['Start_Time'], $validated['End_Time']])
-                    ->orWhere(function ($q2) use ($validated) {
-                        // Handles cases where new class fully contains another class
-                        $q2->where('Start_Time', '<=', $validated['Start_Time'])
-                            ->where('End_Time', '>=', $validated['End_Time']);
-                    });
-            })
-            ->exists();
-
-        if ($conflict) {
-            return back()
-                ->withInput()
-                ->withErrors([
-                    'conflict' => 'Schedule conflict detected. Either the teacher, section, or room is already booked at this time.',
-                ]);
+        // Conflict check
+        if ($this->hasConflict($validated)) {
+            return back()->withErrors(['conflict' => 'Teacher, section, or room already booked.']);
         }
 
         Schedule::create($validated);
 
-        return redirect()
-            ->route('schedule.index')
-            ->with('success', 'Schedule created successfully');
+        return $request->expectsJson()
+            ? response()->json(['message' => 'Schedule created successfully'])
+            : redirect()->route('schedule.index')->with('success', 'Schedule created successfully');
     }
 
-    /**
-     * Show the form for editing an existing schedule.
-     */
-    public function edit(Schedule $schedule)
-    {
-        $subjects = Subject::all();
-        $teachers = Teacher::all();
-        $sections = Section::all();
-        $rooms = Room::all();
-
-        return view('schedule.edit', compact('schedule', 'subjects', 'teachers', 'sections', 'rooms'));
-    }
-
-    /**
-     * Update an existing schedule.
-     */
     public function update(Request $request, Schedule $schedule)
     {
         $validated = $request->validate([
@@ -148,50 +76,191 @@ class ScheduleController extends Controller
             'RoomID' => 'required|exists:rooms,RoomID',
             'Day' => 'required|in:Monday,Tuesday,Wednesday,Thursday,Friday',
             'Start_Time' => 'required|date_format:H:i',
-            'End_Time' => 'required|date_format:H:i|after:Start_Time',
+            'End_Time' => 'nullable|date_format:H:i|after:Start_Time',
         ]);
 
-        // Check for scheduling conflicts (excluding the current schedule being updated)
-        $conflict = Schedule::where('Day', $validated['Day'])
-            ->where('ScheduleID', '!=', $schedule->ScheduleID)
-            ->where(function ($q) use ($validated) {
-                $q->where('TeacherID', $validated['TeacherID'])
-                    ->orWhere('RoomID', $validated['RoomID'])
-                    ->orWhere('SectionID', $validated['SectionID']);
-            })
-            ->where(function ($q) use ($validated) {
-                $q->whereBetween('Start_Time', [$validated['Start_Time'], $validated['End_Time']])
-                    ->orWhereBetween('End_Time', [$validated['Start_Time'], $validated['End_Time']])
-                    ->orWhere(function ($q2) use ($validated) {
-                        // Handles cases where new class fully contains another class
-                        $q2->where('Start_Time', '<=', $validated['Start_Time'])
-                            ->where('End_Time', '>=', $validated['End_Time']);
-                    });
-            })
-            ->exists();
+        $validated['End_Time'] ??= Carbon::createFromFormat('H:i', $validated['Start_Time'])
+            ->addHour()
+            ->format('H:i');
 
-        if ($conflict) {
-            return back()
-                ->withInput()
-                ->withErrors([
-                    'conflict' => 'Schedule conflict detected. Either the teacher, section, or room is already booked at this time.',
-                ]);
+        if ($this->hasConflict($validated, $schedule->ScheduleID)) {
+            return back()->withErrors(['conflict' => 'Schedule conflict detected.']);
         }
 
         $schedule->update($validated);
 
-        return redirect()->route('schedule.index')
-            ->with('success', 'Schedule updated successfully');
+        return redirect()->route('schedule.index')->with('success', 'Schedule updated successfully');
     }
 
-    /**
-     * Delete a schedule.
-     */
-    public function destroy(Schedule $schedule)
+    protected function hasConflict(array $data, $ignoreId = null)
     {
-        $schedule->delete();
+        return Schedule::where('Day', $data['Day'])
+            ->when($ignoreId, fn ($q) => $q->where('ScheduleID', '!=', $ignoreId))
+            ->where(function ($q) use ($data) {
+                $q->where('TeacherID', $data['TeacherID'])
+                    ->orWhere('RoomID', $data['RoomID'])
+                    ->orWhere('SectionID', $data['SectionID']);
+            })
+            ->where(function ($q) use ($data) {
+                $q->whereBetween('Start_Time', [$data['Start_Time'], $data['End_Time']])
+                    ->orWhereBetween('End_Time', [$data['Start_Time'], $data['End_Time']])
+                    ->orWhere(fn ($q2) => $q2
+                        ->where('Start_Time', '<=', $data['Start_Time'])
+                        ->where('End_Time', '>=', $data['End_Time']));
+            })
+            ->exists();
+    }
 
-        return redirect()->route('schedule.index')
-            ->with('success', 'Schedule deleted successfully');
+    public function getData(Schedule $schedule)
+    {
+        return response()->json($schedule->load(['teacher', 'subject', 'section', 'room']));
+    }
+
+    public function getAvailableOptions(Request $request)
+    {
+        $day = $request->query('day');
+        $time = $request->query('time');
+
+        if (! $day || ! $time) {
+            return response()->json(['error' => 'Missing parameters'], 422);
+        }
+
+        $end = Carbon::createFromFormat('H:i', $time)->addHour()->format('H:i');
+
+        $busy = Schedule::where('Day', $day)
+            ->where(function ($q) use ($time, $end) {
+                $q->whereBetween('Start_Time', [$time, $end])
+                    ->orWhereBetween('End_Time', [$time, $end])
+                    ->orWhere(fn ($q2) => $q2->where('Start_Time', '<=', $time)->where('End_Time', '>=', $end));
+            })
+            ->get(['TeacherID', 'RoomID', 'SectionID']);
+
+        return response()->json([
+            'teachers' => Teacher::whereNotIn('TeacherID', $busy->pluck('TeacherID'))->get(),
+            'sections' => Section::whereNotIn('SectionID', $busy->pluck('SectionID'))->get(),
+            'rooms' => Room::whereNotIn('RoomID', $busy->pluck('RoomID'))->get(),
+            'subjects' => Subject::all(),
+        ]);
+    }
+
+    public function viewBySection($id)
+    {
+        $section = Section::with(['strand'])->findOrFail($id);
+        $schedules = Schedule::with(['teacher', 'subject', 'room'])
+            ->where('SectionID', $id)
+            ->orderByRaw("FIELD(Day, 'Monday','Tuesday','Wednesday','Thursday','Friday')")
+            ->orderBy('Start_Time')
+            ->get();
+
+        $title = "Schedule for Section: {$section->Section_Name}";
+
+        return view('schedule.detail', compact('schedules', 'title'));
+    }
+
+    public function viewByTeacher($id)
+    {
+        $teacher = Teacher::findOrFail($id);
+        $schedules = Schedule::with(['subject', 'section', 'room'])
+            ->where('TeacherID', $id)
+            ->orderByRaw("FIELD(Day, 'Monday','Tuesday','Wednesday','Thursday','Friday')")
+            ->orderBy('Start_Time')
+            ->get();
+
+        $title = "Schedule for Teacher: {$teacher->LastName}, {$teacher->FirstName}";
+
+        return view('schedule.detail', compact('schedules', 'title'));
+    }
+
+    public function generateDraft(Request $request)
+    {
+        $validated = $request->validate([
+            'type' => 'required|in:teacher,section',
+            'id' => 'required|integer',
+        ]);
+
+        $type = $validated['type'];
+        $id = $validated['id'];
+
+        // Generate a "mock" schedule — similar to your seeder logic
+        $days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+        $timeSlots = ['07:30', '08:30', '09:30', '10:30', '11:30', '13:00', '14:00'];
+
+        if ($type === 'section') {
+            $section = Section::findOrFail($id);
+            $subjects = Subject::where(function ($q) use ($section) {
+                $q->where('Grade_Level', $section->Grade_Level)
+                    ->orWhere('Grade_Level', 'Both');
+            })->where(function ($q) use ($section) {
+                $q->whereNull('StrandID')
+                    ->orWhere('StrandID', $section->StrandID);
+            })->get();
+        } else {
+            // Teacher-based: subjects under teacher’s specialization
+            $teacher = Teacher::findOrFail($id);
+            $subjects = Subject::where('StrandID', $teacher->Subject_Specialization)
+                ->orWhereNull('StrandID')
+                ->get();
+        }
+
+        $draft = [];
+        $sessionsPerSubjectPerWeek = 4;
+        $slotDurationMinutes = 60;
+
+        foreach ($subjects as $subject) {
+            $sessions = 0;
+            $slots = collect($days)->crossJoin($timeSlots)->shuffle();
+
+            foreach ($slots as [$day, $time]) {
+                if ($sessions >= $sessionsPerSubjectPerWeek) {
+                    break;
+                }
+
+                $start = \Carbon\Carbon::createFromFormat('H:i', $time);
+                $end = $start->copy()->addMinutes($slotDurationMinutes);
+
+                $draft[] = [
+                    'Subject' => $subject->name,
+                    'SubjectID' => $subject->SubjectID,
+                    'Day' => $day,
+                    'Start_Time' => $start->format('H:i'),
+                    'End_Time' => $end->format('H:i'),
+                    'TeacherID' => $type === 'teacher' ? $id : null,
+                    'SectionID' => $type === 'section' ? $id : null,
+                    'RoomID' => null,
+                ];
+
+                $sessions++;
+            }
+        }
+
+        return response()->json([
+            'message' => 'Draft schedule generated successfully!',
+            'data' => $draft,
+        ]);
+    }
+
+    public function finalize(Request $request)
+    {
+        $validated = $request->validate([
+            'entries' => 'required|array',
+            'entries.*.SubjectID' => 'required|integer|exists:subjects,SubjectID',
+            'entries.*.Day' => 'required|in:Monday,Tuesday,Wednesday,Thursday,Friday',
+            'entries.*.Start_Time' => 'required|date_format:H:i',
+            'entries.*.End_Time' => 'required|date_format:H:i|after:entries.*.Start_Time',
+        ]);
+
+        foreach ($validated['entries'] as $entry) {
+            Schedule::create([
+                'TeacherID' => $entry['TeacherID'] ?? null,
+                'SectionID' => $entry['SectionID'] ?? null,
+                'SubjectID' => $entry['SubjectID'],
+                'RoomID' => $entry['RoomID'] ?? 1,
+                'Day' => $entry['Day'],
+                'Start_Time' => $entry['Start_Time'],
+                'End_Time' => $entry['End_Time'],
+            ]);
+        }
+
+        return response()->json(['message' => 'Schedules saved successfully!']);
     }
 }

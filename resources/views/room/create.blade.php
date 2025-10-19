@@ -30,51 +30,65 @@
                             <h5 class="card-title">Register New Room</h5>
                         </div>
                         <div class="card-body">
-                            @if($errors->any())
+                            @if ($errors->any())
                                 <div class="alert alert-danger">
                                     <ul class="mb-0">
-                                        @foreach($errors->all() as $error)
+                                        @foreach ($errors->all() as $error)
                                             <li>{{ $error }}</li>
                                         @endforeach
                                     </ul>
                                 </div>
                             @endif
 
-                            <form method="POST" action="{{ route('rooms.store') }}" enctype="multipart/form-data" class="row g-3">
+                            <form method="POST" action="{{ route('rooms.store') }}" enctype="multipart/form-data"
+                                class="row g-3">
                                 @csrf
 
-                                                                <div class="col-md-4">
+                                <div class="col-md-4">
                                     <label class="form-label">Room Number</label>
-                                    <input type="text" name="Room_Number" class="form-control" required>
+                                    <input type="text" name="Room_Number" class="form-control"
+                                        value="{{ old('Room_Number') }}" required>
                                 </div>
 
                                 <div class="col-md-4">
                                     <label class="form-label">Building</label>
-                                    <input type="text" name="Building" class="form-control" required>
+                                    <input type="text" name="Building" class="form-control"
+                                        value="{{ old('Building') }}">
                                 </div>
 
                                 <div class="col-md-4">
                                     <label class="form-label">Floor</label>
-                                    <input type="text" name="Floor" class="form-control" required>
+                                    <input type="text" name="Floor" class="form-control"
+                                        value="{{ old('Floor') }}">
                                 </div>
 
                                 <div class="col-md-4">
                                     <label class="form-label">Room Type</label>
                                     <select name="Room_Type" class="form-control" required>
                                         <option value="">Select Room Type</option>
-                                        <option value="Classroom">Classroom</option>
-                                        <option value="Laboratory">Laboratory</option>
-                                        <option value="Office">Office</option>
-                                        <option value="Auditorium">Auditorium</option>
+                                        <option value="Classroom"
+                                            {{ old('Room_Type') == 'Classroom' ? 'selected' : '' }}>Classroom</option>
+                                        <option value="Computer Lab"
+                                            {{ old('Room_Type') == 'Computer Lab' ? 'selected' : '' }}>Computer Lab
+                                        </option>
+                                        <option value="Science Lab"
+                                            {{ old('Room_Type') == 'Science Lab' ? 'selected' : '' }}>Science Lab
+                                        </option>
+                                        <option value="Cookery Lab"
+                                            {{ old('Room_Type') == 'Cookery Lab' ? 'selected' : '' }}>Cookery Lab
+                                        </option>
                                     </select>
                                 </div>
 
                                 <div class="col-md-4">
                                     <label class="form-label" for="StrandID">Strand</label>
-                                    <select class="form-control" name="StrandID" required>
-                                        <option value="">Select a Strand</option>
+                                    <select class="form-control" name="StrandID">
+                                        <option value="">All Strands</option>
                                         @foreach ($strands as $strand)
-                                            <option value="{{ $strand->StrandID }}">{{ $strand->Strand_Name }}</option>
+                                            <option value="{{ $strand->StrandID }}"
+                                                {{ old('StrandID') == $strand->StrandID ? 'selected' : '' }}>
+                                                {{ $strand->Strand_Name }}
+                                            </option>
                                         @endforeach
                                     </select>
                                 </div>
@@ -83,22 +97,27 @@
                                     <label class="form-label">Grade Level</label>
                                     <select name="Grade_Level" class="form-control" required>
                                         <option value="">Select Grade</option>
-                                        <option value="Grade 11">Grade 11</option>
-                                        <option value="Grade 12">Grade 12</option>
+                                        <option value="Grade 11"
+                                            {{ old('Grade_Level') == 'Grade 11' ? 'selected' : '' }}>Grade 11</option>
+                                        <option value="Grade 12"
+                                            {{ old('Grade_Level') == 'Grade 12' ? 'selected' : '' }}>Grade 12</option>
                                     </select>
                                 </div>
 
                                 <div class="col-md-4">
                                     <label class="form-label">Capacity</label>
-                                    <input type="number" name="Capacity" class="form-control" required>
+                                    <input type="number" name="Capacity" class="form-control" min="0"
+                                        value="{{ old('Capacity') }}">
                                 </div>
 
                                 <div class="col-md-4">
                                     <label class="form-label">Available</label>
                                     <select name="is_available" class="form-control" required>
                                         <option value="">Select Availability</option>
-                                        <option value="1">Yes</option>
-                                        <option value="0">No</option>
+                                        <option value="1" {{ old('is_available') === '1' ? 'selected' : '' }}>Yes
+                                        </option>
+                                        <option value="0" {{ old('is_available') === '0' ? 'selected' : '' }}>No
+                                        </option>
                                     </select>
                                 </div>
 
@@ -108,19 +127,22 @@
                                 </div>
                             </form>
 
-                            <div class="modal fade" id="successModal" tabindex="-1" aria-labelledby="successModalLabel" aria-hidden="true">
+                            <div class="modal fade" id="successModal" tabindex="-1" aria-labelledby="successModalLabel"
+                                aria-hidden="true">
                                 <div class="modal-dialog">
                                     <div class="modal-content">
                                         <div class="modal-header bg-success text-white">
                                             <h5 class="modal-title" id="successModalLabel">Room Added</h5>
-                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                                aria-label="Close"></button>
                                         </div>
                                         <div class="modal-body text-center">
                                             <i class="fas fa-check-circle text-success fa-3x mb-3"></i>
                                             <p>Room has been successfully added</p>
                                         </div>
                                         <div class="modal-footer">
-                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                            <button type="button" class="btn btn-secondary"
+                                                data-bs-dismiss="modal">Close</button>
                                         </div>
                                     </div>
                                 </div>
@@ -147,7 +169,7 @@
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             // Check if success message exists
-            @if(session('success'))
+            @if (session('success'))
                 var successModal = new bootstrap.Modal(document.getElementById('successModal'));
                 successModal.show();
             @endif

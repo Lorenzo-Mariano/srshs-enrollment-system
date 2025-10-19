@@ -30,83 +30,109 @@
                             <h5 class="card-title">Register New Teacher</h5>
                         </div>
                         <div class="card-body">
-                            @if($errors->any())
+                            @if ($errors->any())
                                 <div class="alert alert-danger">
                                     <ul class="mb-0">
-                                        @foreach($errors->all() as $error)
+                                        @foreach ($errors->all() as $error)
                                             <li>{{ $error }}</li>
                                         @endforeach
                                     </ul>
                                 </div>
                             @endif
-                            
-                            <form method="POST" action="{{ route('teachers.store') }}" enctype="multipart/form-data" class="row g-3">
+
+                            <form method="POST" action="{{ route('teachers.store') }}" enctype="multipart/form-data"
+                                class="row g-3">
                                 @csrf
-                                
+
                                 <div class="col-md-4">
                                     <label class="form-label">First Name</label>
-                                    <input type="text" name="FirstName" class="form-control" required>
+                                    <input type="text" name="FirstName" class="form-control"
+                                        value="{{ old('FirstName') }}" required>
                                 </div>
 
                                 <div class="col-md-4">
                                     <label class="form-label">Last Name</label>
-                                    <input type="text" name="LastName" class="form-control" required>
+                                    <input type="text" name="LastName" class="form-control"
+                                        value="{{ old('LastName') }}" required>
                                 </div>
 
                                 <div class="col-md-4">
                                     <label class="form-label">Email</label>
-                                    <input type="email" name="Email" class="form-control" required>
+                                    <input type="email" name="Email" class="form-control"
+                                        value="{{ old('Email') }}" required>
                                 </div>
 
                                 <div class="col-md-4">
-                                    <label class="form-label"> Contact No</label>
-                                    <input type="text" name="Contact_Number" class="form-control" required>
+                                    <label class="form-label">Contact No</label>
+                                    <input type="text" name="Contact_Number" class="form-control"
+                                        value="{{ old('Contact_Number') }}" required>
                                 </div>
 
                                 <div class="col-md-4">
                                     <label class="form-label">Address</label>
-                                    <input type="Address" name="Address" class="form-control" required>
+                                    <input type="text" name="Address" class="form-control"
+                                        value="{{ old('Address') }}" required>
                                 </div>
 
                                 <div class="col-md-4">
                                     <label class="form-label">Date of Birth</label>
-                                    <input type="date" name="DOB" class="form-control" required>
+                                    <input type="date" name="DOB" class="form-control"
+                                        value="{{ old('DOB') }}" required>
                                 </div>
 
                                 <div class="col-md-4">
                                     <label class="form-label">Gender</label>
                                     <select name="Gender" class="form-control" required>
                                         <option value="">Select Gender</option>
-                                        <option value="Male">Male</option>
-                                        <option value="Female">Female</option>
-                                        <option value="Other">Other</option>
+                                        <option value="Male" {{ old('Gender') == 'Male' ? 'selected' : '' }}>Male
+                                        </option>
+                                        <option value="Female" {{ old('Gender') == 'Female' ? 'selected' : '' }}>Female
+                                        </option>
+                                        <option value="Other" {{ old('Gender') == 'Other' ? 'selected' : '' }}>Other
+                                        </option>
                                     </select>
                                 </div>
 
                                 <div class="col-md-4">
-                                    <label class="form-label">Subject</label>
-                                    <input type="text" class="form-control" name="Subject_Specialization" required>
+                                    <label class="form-label">Strand (Subject Specialization)</label>
+                                    <select name="Subject_Specialization" class="form-control" required>
+                                        <option value="">Select Strand</option>
+                                        @foreach ($strands ?? [] as $cluster => $group)
+                                            <optgroup label="{{ $cluster ?? 'Uncategorized' }}">
+                                                @foreach ($group as $strand)
+                                                    <option value="{{ $strand->StrandID }}"
+                                                        {{ old('Subject_Specialization') == $strand->StrandID ? 'selected' : '' }}>
+                                                        {{ $strand->Strand_Name }}
+                                                    </option>
+                                                @endforeach
+                                            </optgroup>
+                                        @endforeach
+                                    </select>
                                 </div>
 
                                 <div class="col-12">
                                     <button type="submit" class="btn btn-outline-success">Submit Registration</button>
-                                    <a href="{{ route('teachers.index') }}" class="btn btn-outline-secondary">Cancel</a>
+                                    <a href="{{ route('teachers.index') }}"
+                                        class="btn btn-outline-secondary">Cancel</a>
                                 </div>
                             </form>
 
-                            <div class="modal fade" id="successModal" tabindex="-1" aria-labelledby="successModalLabel" aria-hidden="true">
+                            <div class="modal fade" id="successModal" tabindex="-1" aria-labelledby="successModalLabel"
+                                aria-hidden="true">
                                 <div class="modal-dialog">
                                     <div class="modal-content">
                                         <div class="modal-header bg-success text-white">
                                             <h5 class="modal-title" id="successModalLabel">Teacher Added</h5>
-                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                                aria-label="Close"></button>
                                         </div>
                                         <div class="modal-body text-center">
                                             <i class="fas fa-check-circle text-success fa-3x mb-3"></i>
                                             <p>Teacher has been successfully added</p>
                                         </div>
                                         <div class="modal-footer">
-                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                            <button type="button" class="btn btn-secondary"
+                                                data-bs-dismiss="modal">Close</button>
                                         </div>
                                     </div>
                                 </div>
@@ -116,12 +142,12 @@
                     </div>
                 </div>
             </main>
-            
+
             <a href="#" class="theme-toggle">
                 <i class="fa-regular fa-moon"></i>
                 <i class="fa-regular fa-sun"></i>
             </a>
-            
+
             <!-- Footer -->
             @include('layouts.footer')
             <!-- Footer -->
@@ -133,7 +159,7 @@
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             // Check if success message exists
-            @if(session('success'))
+            @if (session('success'))
                 var successModal = new bootstrap.Modal(document.getElementById('successModal'));
                 successModal.show();
             @endif

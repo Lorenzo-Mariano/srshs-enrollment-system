@@ -84,7 +84,7 @@
                                                 <td>{{ $room->Building }}</td>
                                                 <td>{{ $room->Floor }}</td>
                                                 <td>{{ $room->Room_Type }}</td>
-                                                <td>{{ $room->Strand->Strand_Name }}</td>
+                                                <td>{{ $room->Strand->Strand_Name ?? 'All' }}</td>
                                                 <td>{{ $room->Grade_Level }}</td>
                                                 <td>{{ $room->Capacity }}</td>
                                                 <td>

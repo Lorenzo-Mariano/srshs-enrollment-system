@@ -11,6 +11,20 @@
     <link rel="stylesheet" href="{{ asset('css/style.css') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
     <link rel="icon" type="image/png" href="{{ asset('images/Um logo.png') }}">
+    <style>
+        .card {
+            min-height: 600px;
+        }
+
+        .card-body {
+            height: 100%;
+            overflow: unset;
+        }
+
+        .table-responsive {
+            overflow-y: unset;
+        }
+    </style>
 </head>
 
 <body>
@@ -25,7 +39,7 @@
 
             <main class="content px-3 py-2">
                 <div class="container-fluid">
-                    <div class="mb-3">
+                    <div class="mb-3 mt-3">
                         <h4>Schedule List</h4>
                     </div>
                     <!-- White Container -->
