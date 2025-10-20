@@ -20,7 +20,7 @@ const ageChart = new Chart(document.getElementById("ageChart"), {
                 backgroundColor: "#3498db",
                 borderColor: "#2980b9",
                 borderWidth: 1,
-                barPercentage: 0.3,
+                barPercentage: 0.6,
                 categoryPercentage: 0.8,
             },
             {
@@ -31,7 +31,7 @@ const ageChart = new Chart(document.getElementById("ageChart"), {
                 backgroundColor: "#e73cbcff",
                 borderColor: "#c2185b",
                 borderWidth: 1,
-                barPercentage: 0.3,
+                barPercentage: 0.6,
                 categoryPercentage: 0.8,
             },
         ],

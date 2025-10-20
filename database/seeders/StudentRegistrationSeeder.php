@@ -12,7 +12,7 @@ class StudentRegistrationSeeder extends Seeder
     {
         $factory = new StudentRegistrationFactory;
 
-        $total = 91; // total you want (81 approved + 5 rejected + 5 pending)
+        $total = 350; // student_registration records to make
         $batchSize = 25; // keep this small for cheap hosts
 
         $this->command->info("  Seeding {$total} student registrations in batches of {$batchSize}...");

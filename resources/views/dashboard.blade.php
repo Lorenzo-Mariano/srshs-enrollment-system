@@ -199,7 +199,8 @@
 
                     <!-- Strand Distribution Chart -->
                     <div class="row mt-4">
-                        <div class="col-md-12 mb-4">
+                        <!-- Enrollment by Strand (left) -->
+                        <div class="col-md-7 mb-4">
                             <div class="card shadow-sm border-0 h-100">
                                 <div
                                     class="card-header bg-primary text-white fw-bold d-flex justify-content-between align-items-center">
@@ -227,6 +228,49 @@
                                 </div>
                                 <div class="card-body chart-container">
                                     <canvas id="strandChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 4Ps Proportion (right) -->
+                        <div class="col-md-5 mb-4">
+                            <div class="card shadow-sm border-0 h-100">
+                                <div
+                                    class="card-header bg-dark text-white fw-bold d-flex justify-content-between align-items-center">
+                                    <span>4Ps Beneficiaries</span>
+                                    <div class="d-flex gap-2">
+                                        <select id="is4psGradeFilter"
+                                            class="form-select form-select-sm w-auto select-designed select-compact">
+                                            <option value="all">All Grade Levels</option>
+                                            <option value="Grade 11">Grade 11</option>
+                                            <option value="Grade 12">Grade 12</option>
+                                        </select>
+                                        <select id="is4psStrandFilter"
+                                            class="form-select form-select-sm w-auto select-designed select-compact">
+                                            <option value="all">All Strands</option>
+                                            <optgroup label="Academic">
+                                                @foreach ($strands as $strand)
+                                                    @if ($strand['cluster'] === 'Academic')
+                                                        <option value="{{ $strand['StrandID'] }}">
+                                                            {{ $strand['Strand_Name'] }}</option>
+                                                    @endif
+                                                @endforeach
+                                                <option value="Academic">All Academic</option>
+                                            </optgroup>
+                                            <optgroup label="TechPro">
+                                                @foreach ($strands as $strand)
+                                                    @if ($strand['cluster'] === 'TechPro')
+                                                        <option value="{{ $strand['StrandID'] }}">
+                                                            {{ $strand['Strand_Name'] }}</option>
+                                                    @endif
+                                                @endforeach
+                                                <option value="TechPro">All TechPro</option>
+                                            </optgroup>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="card-body chart-container">
+                                    <canvas id="is4psChart"></canvas>
                                 </div>
                             </div>
                         </div>
@@ -399,6 +443,9 @@
         const strandDistributionData = @json($strandDistributionData);
         const initialStrandDistribution = @json($initialStrandDistribution);
 
+        // 4Ps Data
+        const is4psData = @json($is4psData);
+
         const addressDistribution = @json($addressDistribution);
         const topProvinces = @json($topProvinces);
     </script>
@@ -412,6 +459,7 @@
     <script src="{{ asset('js/admin-dash/genderChart.js') }}"></script>
     <script src="{{ asset('js/admin-dash/ageChart.js') }}"></script>
     <script src="{{ asset('js/admin-dash/addressChart.js') }}"></script>
+    <script src="{{ asset('js/admin-dash/is4psChart.js') }}"></script>
 
 </body>
 

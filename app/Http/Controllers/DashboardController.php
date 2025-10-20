@@ -196,6 +196,22 @@ class DashboardController extends Controller
         });
 
         /** ---------------------------
+         *  4Ps Distribution Data
+         * -------------------------- */
+        $is4psData = StudentRegistration::selectRaw('
+            student_registration.Strand as StrandID,
+            strands.Strand_Name,
+            strands.cluster,
+            student_registration.GradeLevel,
+            SUM(CASE WHEN student_registration.is_4ps = 1 THEN 1 ELSE 0 END) as is4ps_count,
+            COUNT(*) as total_count
+        ')
+            ->join('strands', 'student_registration.Strand', '=', 'strands.StrandID')
+            ->whereBetween('student_registration.application_date', [$syStart, $syEnd])
+            ->groupBy('student_registration.Strand', 'strands.Strand_Name', 'strands.cluster', 'student_registration.GradeLevel')
+            ->get();
+
+        /** ---------------------------
          *  Student Addresses Distribution
          * -------------------------- */
         $addressDistribution = StudentRegistration::select(
@@ -255,6 +271,7 @@ class DashboardController extends Controller
             'strands',
             'initialStrandDistribution',
             'strandDistributionData',
+            'is4psData',
             'addressDistribution',
             'topProvinces'
         ));
