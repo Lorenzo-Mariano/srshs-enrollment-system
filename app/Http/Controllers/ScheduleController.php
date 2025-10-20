@@ -9,7 +9,6 @@ use App\Models\Subject;
 use App\Models\Teacher;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
 
 class ScheduleController extends Controller
 {
@@ -70,11 +69,19 @@ class ScheduleController extends Controller
         ]);
     }
 
+    public function edit(Schedule $schedule)
+    {
+        return view('schedule.edit', [
+            'schedule' => $schedule,
+            'subjects' => Subject::all(),
+            'teachers' => Teacher::all(),
+            'sections' => Section::all(),
+            'rooms' => Room::all(),
+        ]);
+    }
+
     public function store(Request $request)
     {
-        Log::info('CREATEING SCHEDULE SHITE');
-        Log::info($request);
-
         $validated = $request->validate([
             'SubjectID' => 'required|exists:subjects,SubjectID',
             'TeacherID' => 'required|exists:teachers,TeacherID',
@@ -85,6 +92,10 @@ class ScheduleController extends Controller
             'End_Time' => 'nullable|date_format:H:i|after:Start_Time',
         ]);
 
+        $validated['End_Time'] ??= Carbon::createFromFormat('H:i', $validated['Start_Time'])
+            ->addHour()
+            ->format('H:i');
+
         $subject = Subject::find($validated['SubjectID']);
         $section = Section::find($validated['SectionID']);
         $teacher = Teacher::find($validated['TeacherID']);
@@ -92,16 +103,16 @@ class ScheduleController extends Controller
 
         $errors = [];
 
-        // Elective / strand compatibility
+        // Basic validations
         if ($subject->subject_type === 'Elective' && $subject->StrandID != $section->StrandID) {
             $errors['SubjectID'] = 'Elective subject not compatible with section strand.';
         }
 
-        if (! in_array($section->Grade_Level, [$subject->Grade_Level, 'Both'])) {
+        if ($subject->Grade_Level != 'Both' && $subject->Grade_Level != $section->Grade_Level) {
             $errors['SubjectID'] = 'Subject not offered for this grade level.';
         }
 
-        if ($teacher->Subject_Specialization != $subject->StrandID) {
+        if ($subject->StrandID && $teacher->Subject_Specialization != $subject->StrandID) {
             $errors['TeacherID'] = 'Teacher not specialized for this subject strand.';
         }
 
@@ -109,29 +120,31 @@ class ScheduleController extends Controller
             $errors['RoomID'] = 'Room type not suitable for this subject.';
         }
 
-        // if ($room->Grade_Level !== $section->Grade_Level) {
-        //     $errors['RoomID'] = 'Room grade level mismatch.';
-        // }
-
-        if ($this->hasConflict($validated)) {
-            $errors['conflict'] = 'Teacher, section, or room already booked at this time.';
-        }
-
+        // Teacher daily load
         $teacherLoad = Schedule::where('TeacherID', $teacher->TeacherID)
             ->where('Day', $validated['Day'])
             ->count();
+
         if ($teacherLoad >= 5) {
             $errors['TeacherID'] = 'This teacher has reached their daily teaching limit.';
+        }
+
+        // Conflict checks
+        $conflicts = $this->checkConflicts($validated);
+
+        if ($conflicts['teacher']) {
+            $errors['TeacherID'] = 'This teacher is already booked at this time.';
+        }
+        if ($conflicts['room']) {
+            $errors['RoomID'] = 'This room is already booked at this time.';
+        }
+        if ($conflicts['section']) {
+            $errors['SectionID'] = 'This section already has a class at this time.';
         }
 
         if (! empty($errors)) {
             return back()->withInput()->withErrors($errors);
         }
-
-        // Default end time if null
-        $validated['End_Time'] ??= \Carbon\Carbon::createFromFormat('H:i', $validated['Start_Time'])
-            ->addHour()
-            ->format('H:i');
 
         Schedule::create($validated);
 
@@ -156,8 +169,54 @@ class ScheduleController extends Controller
             ->addHour()
             ->format('H:i');
 
-        if ($this->hasConflict($validated, $schedule->ScheduleID)) {
-            return back()->withErrors(['conflict' => 'Schedule conflict detected.']);
+        $subject = Subject::find($validated['SubjectID']);
+        $section = Section::find($validated['SectionID']);
+        $teacher = Teacher::find($validated['TeacherID']);
+        $room = Room::find($validated['RoomID']);
+
+        $errors = [];
+
+        // Basic validations
+        if ($subject->subject_type === 'Elective' && $subject->StrandID != $section->StrandID) {
+            $errors['SubjectID'] = 'Elective subject not compatible with section strand.';
+        }
+
+        if ($subject->Grade_Level != 'Both' && $subject->Grade_Level != $section->Grade_Level) {
+            $errors['SubjectID'] = 'Subject not offered for this grade level.';
+        }
+
+        if ($subject->StrandID && $teacher->Subject_Specialization != $subject->StrandID) {
+            $errors['TeacherID'] = 'Teacher not specialized for this subject strand.';
+        }
+
+        if ($room->Room_Type !== $subject->preferred_room_type) {
+            $errors['RoomID'] = 'Room type not suitable for this subject.';
+        }
+
+        // Teacher daily load
+        $teacherLoad = Schedule::where('TeacherID', $teacher->TeacherID)
+            ->where('Day', $validated['Day'])
+            ->where('ScheduleID', '!=', $schedule->ScheduleID)
+            ->count();
+        if ($teacherLoad >= 5) {
+            $errors['TeacherID'] = 'This teacher has reached their daily teaching limit.';
+        }
+
+        // Conflict checks (ignore current schedule)
+        $conflicts = $this->checkConflicts($validated, $schedule->ScheduleID);
+
+        if ($conflicts['teacher']) {
+            $errors['TeacherID'] = 'This teacher is already booked at this time.';
+        }
+        if ($conflicts['room']) {
+            $errors['RoomID'] = 'This room is already booked at this time.';
+        }
+        if ($conflicts['section']) {
+            $errors['SectionID'] = 'This section already has a class at this time.';
+        }
+
+        if (! empty($errors)) {
+            return back()->withInput()->withErrors($errors);
         }
 
         $schedule->update($validated);
@@ -165,23 +224,38 @@ class ScheduleController extends Controller
         return redirect()->route('schedule.index')->with('success', 'Schedule updated successfully');
     }
 
-    protected function hasConflict(array $data, $ignoreId = null)
+    protected function checkConflicts(array $data, $ignoreId = null): array
     {
-        return Schedule::where('Day', $data['Day'])
+        $start = Carbon::parse($data['Start_Time'])->format('H:i:s');
+        $end = Carbon::parse($data['End_Time'])->format('H:i:s');
+        $day = $data['Day'];
+
+        $teacherConflict = Schedule::where('TeacherID', $data['TeacherID'])
+            ->where('Day', $day)
             ->when($ignoreId, fn ($q) => $q->where('ScheduleID', '!=', $ignoreId))
-            ->where(function ($q) use ($data) {
-                $q->where('TeacherID', $data['TeacherID'])
-                    ->orWhere('RoomID', $data['RoomID'])
-                    ->orWhere('SectionID', $data['SectionID']);
-            })
-            ->where(function ($q) use ($data) {
-                $q->whereBetween('Start_Time', [$data['Start_Time'], $data['End_Time']])
-                    ->orWhereBetween('End_Time', [$data['Start_Time'], $data['End_Time']])
-                    ->orWhere(fn ($q2) => $q2
-                        ->where('Start_Time', '<=', $data['Start_Time'])
-                        ->where('End_Time', '>=', $data['End_Time']));
-            })
+            ->where('Start_Time', '<', $end)
+            ->where('End_Time', '>', $start)
             ->exists();
+
+        $roomConflict = Schedule::where('RoomID', $data['RoomID'])
+            ->where('Day', $day)
+            ->when($ignoreId, fn ($q) => $q->where('ScheduleID', '!=', $ignoreId))
+            ->where('Start_Time', '<', $end)
+            ->where('End_Time', '>', $start)
+            ->exists();
+
+        $sectionConflict = Schedule::where('SectionID', $data['SectionID'])
+            ->where('Day', $day)
+            ->when($ignoreId, fn ($q) => $q->where('ScheduleID', '!=', $ignoreId))
+            ->where('Start_Time', '<', $end)
+            ->where('End_Time', '>', $start)
+            ->exists();
+
+        return [
+            'teacher' => $teacherConflict,
+            'room' => $roomConflict,
+            'section' => $sectionConflict,
+        ];
     }
 
     public function getData(Schedule $schedule)
@@ -377,49 +451,83 @@ class ScheduleController extends Controller
                 $subjectId = $request->query('subject_id');
                 $day = $request->query('day');
                 $startTime = $request->query('start_time');
+                $endTime = $request->query('end_time');
+                $currentTeacherId = $request->query('current_teacher_id'); // optional, when editing
+                $currentRoomId = $request->query('current_room_id');       // optional, when editing
 
                 $subject = Subject::find($subjectId);
-                if (! $subject || ! $day || ! $startTime) {
+                if (! $subject || ! $day || ! $startTime || ! $endTime) {
                     return response()->json(['teachers' => [], 'rooms' => []]);
                 }
 
                 $teacherDailyLimit = 5;
 
                 // Teachers: filter by availability
-                $teachers = Teacher::query();
+                $teachersQuery = Teacher::query();
                 if (! is_null($subject->StrandID)) {
-                    $teachers->where('Subject_Specialization', $subject->StrandID);
+                    $teachersQuery->where('Subject_Specialization', $subject->StrandID);
                 }
 
-                $teachers = $teachers->get()->filter(function ($teacher) use ($day, $startTime, $teacherDailyLimit) {
+                $teachers = $teachersQuery->get()->map(function ($teacher) use ($day, $startTime, $endTime, $teacherDailyLimit, $currentTeacherId) {
+                    // Teacher conflict check
                     $conflict = Schedule::where('TeacherID', $teacher->TeacherID)
                         ->where('Day', $day)
-                        ->where('Start_Time', $startTime)
+                        ->where('Start_Time', '<', $endTime)
+                        ->where('End_Time', '>', $startTime)
                         ->exists();
 
                     $dailyCount = Schedule::where('TeacherID', $teacher->TeacherID)
                         ->where('Day', $day)
                         ->count();
 
-                    return ! $conflict && $dailyCount < $teacherDailyLimit;
+                    return [
+                        'TeacherID' => $teacher->TeacherID,
+                        'FirstName' => $teacher->FirstName,
+                        'LastName' => $teacher->LastName,
+                        'is_maxed' => ($dailyCount >= $teacherDailyLimit) || $conflict,
+                        'selected' => $currentTeacherId && $teacher->TeacherID == $currentTeacherId,
+                    ];
                 })->values();
 
-                // Rooms – no grade level restriction
+                // Rooms: indicate if occupied at the requested time
                 $rooms = Room::where('Room_Type', $subject->preferred_room_type)
                     ->orderBy('Room_Number')
-                    ->get(['RoomID', 'Room_Number']);
+                    ->get()
+                    ->map(function ($room) use ($day, $startTime, $endTime, $currentRoomId) {
+                        $occupied = Schedule::where('RoomID', $room->RoomID)
+                            ->where('Day', $day)
+                            ->where('Start_Time', '<', $endTime)
+                            ->where('End_Time', '>', $startTime)
+                            ->exists();
+
+                        return [
+                            'RoomID' => $room->RoomID,
+                            'Room_Number' => $room->Room_Number,
+                            'is_occupied' => $occupied,
+                            'selected' => $currentRoomId && $room->RoomID == $currentRoomId,
+                        ];
+                    });
 
                 return response()->json([
-                    'teachers' => $teachers->map(fn ($t) => [
-                        'TeacherID' => $t->TeacherID,
-                        'FirstName' => $t->FirstName,
-                        'LastName' => $t->LastName,
-                    ]),
+                    'teachers' => $teachers,
                     'rooms' => $rooms,
                 ]);
 
             default:
                 return response()->json(['error' => 'Invalid filter type'], 400);
+        }
+    }
+
+    public function destroy(Schedule $schedule)
+    {
+        try {
+            $schedule->delete();
+
+            return redirect()->route('schedule.index')
+                ->with('success', 'Schedule deleted successfully.');
+        } catch (\Exception $e) {
+            return redirect()->route('schedule.index')
+                ->with('error', 'Failed to delete schedule: '.$e->getMessage());
         }
     }
 }

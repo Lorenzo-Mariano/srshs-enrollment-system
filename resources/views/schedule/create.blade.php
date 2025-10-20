@@ -15,13 +15,9 @@
 
 <body>
     <div class="wrapper">
-        <!-- Sidebar -->
         @include('layouts.sidebar')
-        <!-- Sidebar -->
         <div class="main">
-            <!-- Navbar -->
             @include('layouts.navbar')
-            <!-- Navbar -->
             <main class="content px-3 py-2">
                 <div class="container-fluid">
                     <div class="my-3">
@@ -169,9 +165,7 @@
                 <i class="fa-regular fa-sun"></i>
             </a>
 
-            <!-- Footer -->
             @include('layouts.footer')
-            <!-- Footer -->
         </div>
     </div>
 

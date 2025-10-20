@@ -43,78 +43,107 @@
                             <h5 class="card-title">Update Schedule Information</h5>
                         </div>
                         <div class="card-body">
-                            <form action="{{ route('schedule.update', $schedule->ScheduleID) }}" method="POST">
+                            <form action="{{ route('schedule.update', $schedule->ScheduleID) }}" method="POST"
+                                class="row g-3">
                                 @csrf
                                 @method('PUT')
-                                <div class="row">
-                                    <div class="col-md-4 mb-3">
-                                        <label class="form-label">Room</label>
-                                        <select name="RoomID" class="form-control" required>
-                                            @foreach($rooms as $room)
-                                                <option value="{{ $room->RoomID }}"
-                                                    {{ $schedule->RoomID == $room->RoomID ? 'selected' : '' }}>
-                                                    {{ $room->Room_Number }}
-                                                </option>
-                                            @endforeach
-                                        </select>
-                                    </div>
-                                    <div class="col-md-4 mb-3">
-                                        <label class="form-label">Teacher</label>
-                                        <select name="TeacherID" class="form-control" required>
-                                            @foreach($teachers as $teacher)
-                                                <option value="{{ $teacher->TeacherID }}"
-                                                    {{ $schedule->TeacherID == $teacher->TeacherID ? 'selected' : '' }}>
-                                                    {{ $teacher->FirstName }} {{ $teacher->LastName }}
-                                                </option>
-                                            @endforeach
-                                        </select>
-                                    </div>
-                                    <div class="col-md-4 mb-3">
-                                        <label class="form-label">Subject</label>
-                                        <select name="SubjectID" class="form-control" required>
-                                            @foreach($subjects as $subject)
-                                                <option value="{{ $subject->SubjectID }}"
-                                                    {{ $schedule->SubjectID == $subject->SubjectID ? 'selected' : '' }}>
-                                                    {{ $subject->name }}
-                                                </option>
-                                            @endforeach
-                                        </select>
-                                    </div>
-                                    <div class="col-md-4 mb-3">
-                                        <label class="form-label">Day</label>
-                                        <select name="Day" class="form-control" required>
-                                            @foreach(['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'] as $day)
-                                                <option value="{{ $day }}" {{ $schedule->Day == $day ? 'selected' : '' }}>
-                                                    {{ $day }}
-                                                </option>
-                                            @endforeach
-                                        </select>
-                                    </div>
-                                    <div class="col-md-4 mb-3">
-                                        <label class="form-label">Start Time</label>
-                                        <input type="time" name="Start_Time" class="form-control" value="{{ date('H:i', strtotime($schedule->Start_Time)) }}" required>
-                                    </div>
-                                    <div class="col-md-4 mb-3">
-                                        <label class="form-label">End Time</label>
-                                        <input type="time" name="End_Time" class="form-control" value="{{ date('H:i', strtotime($schedule->End_Time)) }}" required>
-                                    </div>
-                                    <div class="col-md-4 mb-3">
-                                        <label class="form-label">Section</label>
-                                        <select name="SectionID" class="form-control" required>
-                                            @foreach($sections as $section)
-                                                <option value="{{ $section->SectionID }}"
-                                                    {{ $schedule->SectionID == $section->SectionID ? 'selected' : '' }}>
-                                                    {{ $section->Section_Name }}
-                                                </option>
-                                            @endforeach
-                                        </select>
-                                    </div>
-                                    <div class="col-12 mt-3">
-                                        <button type="submit" class="btn btn-outline-success">Update Schedule</button>
-                                        <a href="{{ route('schedule.index') }}" class="btn btn-outline-secondary">Cancel</a>
-                                    </div>
+
+                                <!-- Day -->
+                                <div class="col-md-4">
+                                    <label class="form-label" for="Day">Day</label>
+                                    <select name="Day" class="form-select" required>
+                                        <option value="">Select a Day</option>
+                                        @foreach (['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'] as $day)
+                                            <option value="{{ $day }}"
+                                                {{ old('Day', $schedule->Day) == $day ? 'selected' : '' }}>
+                                                {{ $day }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </div>
+
+                                <!-- Start Time -->
+                                <div class="col-md-4">
+                                    <label class="form-label" for="Start_Time">Start Time</label>
+                                    <input type="time" name="Start_Time" class="form-control"
+                                        value="{{ old('Start_Time', date('H:i', strtotime($schedule->Start_Time))) }}"
+                                        required>
+                                </div>
+
+                                <!-- End Time -->
+                                <div class="col-md-4">
+                                    <label class="form-label" for="End_Time">End Time</label>
+                                    <input type="time" name="End_Time" class="form-control"
+                                        value="{{ old('End_Time', date('H:i', strtotime($schedule->End_Time))) }}"
+                                        required>
+                                </div>
+
+                                <!-- Section -->
+                                <div class="col-md-4">
+                                    <label class="form-label" for="SectionID">Section</label>
+                                    <select class="form-select" name="SectionID" required>
+                                        <option value="">Select a Section</option>
+                                        @foreach ($sections as $section)
+                                            <option value="{{ $section->SectionID }}"
+                                                {{ old('SectionID', $schedule->SectionID) == $section->SectionID ? 'selected' : '' }}>
+                                                {{ $section->Section_Name }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </div>
+
+                                <!-- Subject -->
+                                <div class="col-md-4">
+                                    <label class="form-label" for="SubjectID">Subject</label>
+                                    <select class="form-select" name="SubjectID" required
+                                        data-selected="{{ old('SubjectID', $schedule->SubjectID) }}">
+                                        <option value="">Select a Subject</option>
+                                        @foreach ($subjects as $subject)
+                                            <option value="{{ $subject->SubjectID }}"
+                                                {{ old('SubjectID', $schedule->SubjectID) == $subject->SubjectID ? 'selected' : '' }}>
+                                                {{ $subject->name }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </div>
+
+                                <!-- Teacher -->
+                                <div class="col-md-4">
+                                    <label class="form-label" for="TeacherID">Teacher</label>
+                                    <select class="form-select" name="TeacherID" required
+                                        data-selected="{{ old('TeacherID', $schedule->TeacherID) }}">
+                                        <option value="">Select a Teacher</option>
+                                        @foreach ($teachers as $teacher)
+                                            <option value="{{ $teacher->TeacherID }}"
+                                                {{ old('TeacherID', $schedule->TeacherID) == $teacher->TeacherID ? 'selected' : '' }}>
+                                                {{ $teacher->FirstName }} {{ $teacher->LastName }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </div>
+
+                                <!-- Room -->
+                                <div class="col-md-4">
+                                    <label class="form-label" for="RoomID">Room</label>
+                                    <select class="form-select" name="RoomID" required
+                                        data-selected="{{ old('RoomID', $schedule->RoomID) }}">
+                                        <option value="">Select a Room</option>
+                                        @foreach ($rooms as $room)
+                                            <option value="{{ $room->RoomID }}"
+                                                {{ old('RoomID', $schedule->RoomID) == $room->RoomID ? 'selected' : '' }}>
+                                                {{ $room->Room_Number }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </div>
+
+                                <div class="col-12">
+                                    <button type="submit" class="btn btn-outline-success">Update Schedule</button>
+                                    <a href="{{ route('schedule.index') }}"
+                                        class="btn btn-outline-secondary">Cancel</a>
                                 </div>
                             </form>
+
                         </div>
                     </div>
                 </div>
@@ -133,6 +162,8 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha2/dist/js/bootstrap.bundle.min.js"></script>
     <script src="{{ asset('js/script.js') }}"></script>
+
+    <script src="{{ asset('js/schedule.js') }}"></script>
 </body>
 
 </html>

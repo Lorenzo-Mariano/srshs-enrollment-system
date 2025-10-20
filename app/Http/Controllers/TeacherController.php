@@ -50,8 +50,12 @@ class TeacherController extends Controller
     public function edit($id)
     {
         $teacher = Teacher::findOrFail($id);
+        $strands = Strand::orderBy('cluster')->get()->groupBy('cluster');
 
-        return view('teachers.edit', compact('teacher'));
+        return view('teachers.edit', [
+            'teacher' => $teacher,
+            'strands' => $strands,
+        ]);
     }
 
     public function update(Request $request, $id)

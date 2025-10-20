@@ -49,70 +49,88 @@
                                         <!-- First Name -->
                                         <div class="mb-3">
                                             <label class="form-label">First Name</label>
-                                            <input type="text" name="FirstName" class="form-control" 
-                                                   value="{{ old('FirstName', $teacher->FirstName) }}" required>
+                                            <input type="text" name="FirstName" class="form-control"
+                                                value="{{ old('FirstName', $teacher->FirstName) }}" required>
                                         </div>
-                    
+
                                         <!-- Last Name -->
                                         <div class="mb-3">
                                             <label class="form-label">Last Name</label>
-                                            <input type="text" name="LastName" class="form-control" 
-                                                   value="{{ old('LastName', $teacher->LastName) }}" required>
+                                            <input type="text" name="LastName" class="form-control"
+                                                value="{{ old('LastName', $teacher->LastName) }}" required>
                                         </div>
-                    
+
                                         <!-- Email -->
                                         <div class="mb-3">
                                             <label class="form-label">Email</label>
-                                            <input type="email" name="Email" class="form-control" 
-                                                   value="{{ old('Email', $teacher->Email) }}" required>
+                                            <input type="email" name="Email" class="form-control"
+                                                value="{{ old('Email', $teacher->Email) }}" required>
                                         </div>
-                    
+
                                         <!-- Address -->
                                         <div class="mb-3">
                                             <label class="form-label">Address</label>
-                                            <input type="text" name="Address" class="form-control" 
-                                                   value="{{ old('Address', $teacher->Address) }}" required>
+                                            <input type="text" name="Address" class="form-control"
+                                                value="{{ old('Address', $teacher->Address) }}" required>
                                         </div>
                                     </div>
-                    
+
                                     <div class="col-md-6">
                                         <!-- Contact Number -->
                                         <div class="mb-3">
                                             <label class="form-label">Contact Number</label>
-                                            <input type="text" name="Contact_Number" class="form-control" 
-                                                   value="{{ old('Contact_Number', $teacher->Contact_Number) }}" required>
+                                            <input type="text" name="Contact_Number" class="form-control"
+                                                value="{{ old('Contact_Number', $teacher->Contact_Number) }}" required>
                                         </div>
-                    
+
                                         <!-- Subject Specialization -->
                                         <div class="mb-3">
                                             <label class="form-label">Subject Specialization</label>
-                                            <input type="text" name="Subject_Specialization" class="form-control" 
-                                                   value="{{ old('Subject_Specialization', $teacher->Subject_Specialization) }}" required>
+                                            <select name="Subject_Specialization" class="form-select" required>
+                                                <option value="">Select a specialization</option>
+                                                @foreach ($strands as $cluster => $items)
+                                                    <optgroup label="{{ $cluster }}">
+                                                        @foreach ($items as $strand)
+                                                            <option value="{{ $strand->StrandID }}"
+                                                                {{ old('Subject_Specialization', $teacher->Subject_Specialization) == $strand->StrandID ? 'selected' : '' }}>
+                                                                {{ $strand->Strand_Name }}
+                                                            </option>
+                                                        @endforeach
+                                                    </optgroup>
+                                                @endforeach
+                                            </select>
                                         </div>
-                    
+
                                         <!-- Date of Birth -->
                                         <div class="mb-3">
                                             <label class="form-label">Date of Birth</label>
-                                            <input type="date" name="DOB" class="form-control" 
-                                                   value="{{ old('DOB', $teacher->DOB) }}" required>
+                                            <input type="date" name="DOB" class="form-control"
+                                                value="{{ old('DOB', $teacher->DOB) }}" required>
                                         </div>
-                    
+
                                         <!-- Gender -->
                                         <div class="mb-3">
                                             <label class="form-label">Gender</label>
                                             <select name="Gender" class="form-select" required>
                                                 <option value="">-- Select Gender --</option>
-                                                <option value="Male" {{ old('Gender', $teacher->Gender) == 'Male' ? 'selected' : '' }}>Male</option>
-                                                <option value="Female" {{ old('Gender', $teacher->Gender) == 'Female' ? 'selected' : '' }}>Female</option>
-                                                <option value="Other" {{ old('Gender', $teacher->Gender) == 'Other' ? 'selected' : '' }}>Other</option>
+                                                <option value="Male"
+                                                    {{ old('Gender', $teacher->Gender) == 'Male' ? 'selected' : '' }}>
+                                                    Male</option>
+                                                <option value="Female"
+                                                    {{ old('Gender', $teacher->Gender) == 'Female' ? 'selected' : '' }}>
+                                                    Female</option>
+                                                <option value="Other"
+                                                    {{ old('Gender', $teacher->Gender) == 'Other' ? 'selected' : '' }}>
+                                                    Other</option>
                                             </select>
                                         </div>
                                     </div>
                                 </div>
-                    
+
                                 <div class="mt-3">
                                     <button type="submit" class="btn btn-outline-success">Update Teacher</button>
-                                    <a href="{{ route('teachers.index') }}" class="btn btn-outline-secondary">Cancel</a>
+                                    <a href="{{ route('teachers.index') }}"
+                                        class="btn btn-outline-secondary">Cancel</a>
                                 </div>
                             </form>
                         </div>
@@ -124,7 +142,7 @@
                 <i class="fa-regular fa-moon"></i>
                 <i class="fa-regular fa-sun"></i>
             </a>
-            
+
             <!-- Footer -->
             @include('layouts.footer')
             <!-- Footer -->
