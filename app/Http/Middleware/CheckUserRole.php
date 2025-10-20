@@ -22,8 +22,8 @@ class CheckUserRole
 
     public function handle(Request $request, Closure $next, string $guard): Response
     {
-        Log::info('Provided guard:');
-        Log::info($guard);
+        // Log::info('Provided guard:');
+        // Log::info($guard);
 
         if (! auth()->guard($guard)->check()) {
             Log::info('User not authenticated on required guard: '.$guard);
@@ -31,12 +31,12 @@ class CheckUserRole
             return redirect('/')->with('error', 'Please login to access this page.');
         }
 
-        $user = auth()->guard($guard)->user();
+        // $user = auth()->guard($guard)->user();
 
-        Log::info('CheckUserRole Middleware', [
-            'user' => $user,
-            'guard' => $guard,
-        ]);
+        // Log::info('CheckUserRole Middleware', [
+        //     'user' => $user,
+        //     'guard' => $guard,
+        // ]);
 
         return $next($request);
     }

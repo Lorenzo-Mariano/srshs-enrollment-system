@@ -93,6 +93,8 @@
             countdownDisplay.textContent = ""; // clear text
         });
     </script>
+    @stack('scripts')
+
 </body>
 
 </html>

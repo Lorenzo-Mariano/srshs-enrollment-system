@@ -48,6 +48,11 @@
         overflow-x: auto;
         max-height: 75vh;
     }
+
+    .cell-content,
+    .empty-cell {
+        cursor: pointer;
+    }
 </style>
 
 @section('content')
@@ -91,20 +96,24 @@
                         <tr>
                             <td class="time-col">{{ date('h:i A', strtotime($time)) }}</td>
                             @foreach ($days as $day)
-                                <td>
-                                    @foreach ($daySchedules[$day] as $entry)
-                                        <div class="cell-content">
-                                            <strong>{{ $entry->subject->name }}</strong><br>
-                                            @if (isset($entry->section))
-                                                <span>{{ $entry->section->Section_Name }}</span><br>
-                                            @endif
-                                            @if (isset($entry->teacher))
-                                                <span>{{ $entry->teacher->LastName }}</span><br>
-                                            @endif
-                                            <span>Room: {{ $entry->room->Room_Number ?? '—' }}</span>
-                                        </div>
-                                        <hr style="margin: 0.2rem 0;">
-                                    @endforeach
+                                <td class="schedule-cell" data-day="{{ $day }}" data-time="{{ $time }}">
+                                    @if ($daySchedules[$day]->isNotEmpty())
+                                        @foreach ($daySchedules[$day] as $entry)
+                                            <div class="cell-content" data-id="{{ $entry->ScheduleID }}"
+                                                data-teacherid="{{ $entry->TeacherID }}"
+                                                data-sectionid="{{ $entry->SectionID }}" data-roomid="{{ $entry->RoomID }}"
+                                                style="cursor: pointer;">
+                                                <strong>{{ $entry->subject->name }}</strong><br>
+                                                <span>{{ $entry->section->Section_Name ?? '' }}</span><br>
+                                                <span>{{ $entry->teacher->LastName ?? '' }}</span><br>
+                                                <span>Room: {{ $entry->room->Room_Number ?? '—' }}</span>
+                                            </div>
+
+
+                                            <hr style="margin: 0.2rem 0;">
+                                        @endforeach
+                                    @else
+                                    @endif
                                 </td>
                             @endforeach
                         </tr>
@@ -114,3 +123,50 @@
         </div>
     </div>
 @endsection
+
+<x-schedule-modal :$subjects :$teachers :$sections :$rooms />
+
+@push('scripts')
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const scheduleModal = new bootstrap.Modal(document.getElementById('scheduleModal'));
+            const modalLabel = document.getElementById('scheduleModalLabel');
+            const modalDay = document.getElementById('modalDay');
+            const modalTime = document.getElementById('modalTime');
+            const scheduleIdInput = document.getElementById('ScheduleID');
+
+            document.querySelectorAll('.schedule-cell').forEach(cell => {
+                cell.addEventListener('click', function() {
+                    const day = this.dataset.day;
+                    const time = this.dataset.time;
+                    const entry = this.querySelector('.cell-content');
+
+                    // Set title
+                    modalLabel.textContent = 'Schedule Details';
+
+                    // Fill known info
+                    modalDay.value = day;
+                    modalTime.value = time;
+
+                    // If the cell has a schedule entry, fill form fields
+                    if (entry) {
+                        scheduleIdInput.value = entry.dataset.id || '';
+                        document.getElementById('subjectSelect').value = entry.dataset.subjectid ||
+                            '';
+                        document.getElementById('teacherSelect').value = entry.dataset.teacherid ||
+                            '';
+                        document.getElementById('sectionSelect').value = entry.dataset.sectionid ||
+                            '';
+                        document.getElementById('roomSelect').value = entry.dataset.roomid || '';
+                    } else {
+                        // Clear if empty cell
+                        scheduleIdInput.value = '';
+                        document.getElementById('scheduleForm').reset();
+                    }
+
+                    scheduleModal.show();
+                });
+            });
+        });
+    </script>
+@endpush

@@ -222,17 +222,38 @@ class SubjectSeeder extends Seeder
         }
 
         // Insert elective subjects
-        foreach ($electiveSubjects as $subject) {
-            $strand = Strand::where('Strand_Name', $subject['Strand'])->first();
-            Subject::create([
-                'name' => $subject['name'],
-                'description' => $subject['description'],
-                'subject_type' => 'Elective',
-                'Grade_Level' => str_contains($subject['name'], '2') ? 'Grade 12' : 'Grade 11',
-                'Semester' => 'Both',
-                'StrandID' => $strand?->StrandID,
-                'preferred_room_type' => $subject['preferred_room_type'],
-            ]);
+        foreach (['STEM', 'ABM', 'HUMSS', 'GAS', 'HE', 'ICT'] as $strandName) {
+            $strand = Strand::where('Strand_Name', $strandName)->first();
+            if (! $strand) {
+                continue;
+            }
+
+            // Filter electives for this strand
+            $strandElectives = array_filter($electiveSubjects, fn ($sub) => $sub['Strand'] === $strandName);
+
+            $grade11Count = 0;
+            $grade12Count = 0;
+
+            foreach ($strandElectives as $subject) {
+                // Assign grade level
+                if ($grade11Count < 2) {
+                    $gradeLevel = 'Grade 11';
+                    $grade11Count++;
+                } else {
+                    $gradeLevel = 'Grade 12';
+                    $grade12Count++;
+                }
+
+                Subject::create([
+                    'name' => $subject['name'],
+                    'description' => $subject['description'],
+                    'subject_type' => 'Elective',
+                    'Grade_Level' => $gradeLevel,
+                    'Semester' => 'Both',
+                    'StrandID' => $strand->StrandID,
+                    'preferred_room_type' => $subject['preferred_room_type'],
+                ]);
+            }
         }
 
         $this->command->info('  Subjects seeded successfully with preferred room types.');

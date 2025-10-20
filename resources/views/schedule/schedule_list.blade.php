@@ -11,6 +11,20 @@
     <link rel="stylesheet" href="{{ asset('css/style.css') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
     <link rel="icon" type="image/png" href="{{ asset('images/Um logo.png') }}">
+    <style>
+        .card {
+            min-height: 600px;
+        }
+
+        .card-body {
+            height: 100%;
+            overflow: unset;
+        }
+
+        .table-responsive {
+            overflow-y: unset;
+        }
+    </style>
 </head>
 
 <body>
@@ -25,11 +39,11 @@
 
             <main class="content px-3 py-2">
                 <div class="container-fluid">
-                    <div class="mb-3">
+                    <div class="mb-3 mt-3">
                         <h4>Schedule List</h4>
                     </div>
                     <!-- White Container -->
-                    <div class="card border-0 shadow-sm" style="min-height: calc(100vh - 120px);">
+                    <div class="card border-0 shadow-sm" style="min-height: calc(100vh - 220px);">
                         <!-- Header -->
                         <div class="card-header py-3">
                             <nav class="navbar bg-body-light">
@@ -68,6 +82,20 @@
                                                     @endforeach
                                                 </select>
                                             </div>
+
+                                            <div class="d-flex align-items-center">
+                                                <select name="section" class="form-select me-2"
+                                                    onchange="this.form.submit()">
+                                                    <option value="">All Sections</option>
+                                                    @foreach ($sections as $section)
+                                                        <option value="{{ $section->SectionID }}"
+                                                            {{ request('section') == $section->SectionID ? 'selected' : '' }}>
+                                                            {{ $section->Section_Name }}
+                                                        </option>
+                                                    @endforeach
+                                                </select>
+                                            </div>
+
                                             <div class="d-flex align-items-center">
                                                 <select name="room" class="form-select me-2"
                                                     onchange="this.form.submit()">
@@ -178,7 +206,7 @@
             </main>
 
             <div class="d-flex justify-content-center mt-4">
-                {{ $schedules->appends(['search' => request('search')])->links() }}
+                {{ $schedules->appends(request()->only(['search', 'day', 'teacher', 'room', 'section']))->links() }}
             </div>
 
             <a href="#" class="theme-toggle">

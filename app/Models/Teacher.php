@@ -32,4 +32,23 @@ class Teacher extends Model
             ->withPivot(['Day', 'Start_Time', 'End_Time'])
             ->distinct();
     }
+
+    public function strand()
+    {
+        return $this->belongsTo(Strand::class, 'Subject_Specialization', 'StrandID');
+    }
+
+    public function getSpecializationAttribute()
+    {
+        return $this->strand ? $this->strand->Strand_Name : 'N/A';
+    }
+
+    public function getDisplayNameAttribute()
+    {
+        $first = $this->FirstName ?? '';
+        $last = $this->LastName ?? '';
+        $name = trim($first.' '.$last);
+
+        return $name;
+    }
 }

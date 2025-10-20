@@ -24,7 +24,7 @@
             <!-- Navbar -->
             <main class="content px-3 py-2">
                 <div class="container-fluid">
-                    <div class="mb-3">
+                    <div class="my-3">
                         <h4>Schedule Registration</h4>
                     </div>
                     <div class="card border-0 form-card">
@@ -44,62 +44,6 @@
 
                             <form method="POST" action="{{ route('schedule.store') }}" class="row g-3">
                                 @csrf
-
-                                <!-- Room -->
-                                <div class="col-md-4">
-                                    <label class="form-label" for="RoomID">Room</label>
-                                    <select class="form-select" name="RoomID" required>
-                                        <option value="">Select a Room</option>
-                                        @foreach ($rooms as $room)
-                                            <option value="{{ $room->RoomID }}"
-                                                {{ old('RoomID') == $room->RoomID ? 'selected' : '' }}>
-                                                {{ $room->Room_Number }}
-                                            </option>
-                                        @endforeach
-                                    </select>
-                                </div>
-
-                                <!-- Teacher -->
-                                <div class="col-md-4">
-                                    <label class="form-label" for="TeacherID">Teacher</label>
-                                    <select class="form-select" name="TeacherID" required>
-                                        <option value="">Select a Teacher</option>
-                                        @foreach ($teachers as $teacher)
-                                            <option value="{{ $teacher->TeacherID }}"
-                                                {{ old('TeacherID') == $teacher->TeacherID ? 'selected' : '' }}>
-                                                {{ $teacher->FirstName }} {{ $teacher->LastName }}
-                                            </option>
-                                        @endforeach
-                                    </select>
-                                </div>
-
-                                <!-- Subject -->
-                                <div class="col-md-4">
-                                    <label class="form-label" for="SubjectID">Subject</label>
-                                    <select class="form-select" name="SubjectID" required>
-                                        <option value="">Select a Subject</option>
-                                        @foreach ($subjects as $subject)
-                                            <option value="{{ $subject->SubjectID }}"
-                                                {{ old('SubjectID') == $subject->SubjectID ? 'selected' : '' }}>
-                                                {{ $subject->name }}
-                                            </option>
-                                        @endforeach
-                                    </select>
-                                </div>
-
-                                <!-- Section -->
-                                <div class="col-md-4">
-                                    <label class="form-label" for="SectionID">Section</label>
-                                    <select class="form-select" name="SectionID" required>
-                                        <option value="">Select a Section</option>
-                                        @foreach ($sections as $section)
-                                            <option value="{{ $section->SectionID }}"
-                                                {{ old('SectionID') == $section->SectionID ? 'selected' : '' }}>
-                                                {{ $section->Section_Name }}
-                                            </option>
-                                        @endforeach
-                                    </select>
-                                </div>
 
                                 <!-- Day -->
                                 <div class="col-md-4">
@@ -129,13 +73,61 @@
                                         value="{{ old('End_Time') }}" required>
                                 </div>
 
-                                @error('conflict')
-                                    <div class="col-12">
-                                        <div class="alert alert-warning">
-                                            <i class="fa-solid fa-triangle-exclamation me-2"></i> {{ $message }}
-                                        </div>
-                                    </div>
-                                @enderror
+                                <!-- Section -->
+                                <div class="col-md-4">
+                                    <label class="form-label" for="SectionID">Section</label>
+                                    <select class="form-select" name="SectionID" required>
+                                        <option value="">Select a Section</option>
+                                        @foreach ($sections as $section)
+                                            <option value="{{ $section->SectionID }}"
+                                                {{ old('SectionID') == $section->SectionID ? 'selected' : '' }}>
+                                                {{ $section->Section_Name }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </div>
+
+                                <!-- Subject -->
+                                <div class="col-md-4">
+                                    <label class="form-label" for="SubjectID">Subject</label>
+                                    <select class="form-select" name="SubjectID" required>
+                                        <option value="">Select a Subject</option>
+                                        @foreach ($subjects as $subject)
+                                            <option value="{{ $subject->SubjectID }}"
+                                                {{ old('SubjectID') == $subject->SubjectID ? 'selected' : '' }}>
+                                                {{ $subject->name }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </div>
+
+                                <!-- Teacher -->
+                                <div class="col-md-4">
+                                    <label class="form-label" for="TeacherID">Teacher</label>
+                                    <select class="form-select" name="TeacherID" required>
+                                        <option value="">Select a Teacher</option>
+                                        @foreach ($teachers as $teacher)
+                                            <option value="{{ $teacher->TeacherID }}"
+                                                {{ old('TeacherID') == $teacher->TeacherID ? 'selected' : '' }}>
+                                                {{ $teacher->FirstName }} {{ $teacher->LastName }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </div>
+
+                                <!-- Room -->
+                                <div class="col-md-4">
+                                    <label class="form-label" for="RoomID">Room</label>
+                                    <select class="form-select" name="RoomID" required>
+                                        <option value="">Select a Room</option>
+                                        @foreach ($rooms as $room)
+                                            <option value="{{ $room->RoomID }}"
+                                                {{ old('RoomID') == $room->RoomID ? 'selected' : '' }}>
+                                                {{ $room->Room_Number }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </div>
 
                                 <div class="col-12">
                                     <button type="submit" class="btn btn-outline-success">Submit Registration</button>
@@ -194,6 +186,8 @@
             @endif
         });
     </script>
+
+    <script src="{{ asset('js/schedule.js') }}"></script>
 </body>
 
 </html>

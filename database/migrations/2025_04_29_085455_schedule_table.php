@@ -25,8 +25,7 @@ return new class extends Migration
             $table->foreign('SectionID')->references('SectionID')->on('sections')->onDelete('cascade');
             $table->foreign('RoomID')->references('RoomID')->on('rooms')->onDelete('cascade');
         });
-        
-        
+
     }
 
     public function down(): void

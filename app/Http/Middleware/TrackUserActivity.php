@@ -20,7 +20,7 @@ class TrackUserActivity
     {
         foreach (config('auth.guards') as $guard => $guardConfig) {
             if (auth()->guard($guard)->check()) {
-                Log::info("TrackUserActivity: User authenticated on '$guard' guard.");
+                // Log::info("TrackUserActivity: User authenticated on '$guard' guard.");
                 $user = auth()->guard($guard)->user();
 
                 if ($user && $guard == 'web') {
