@@ -32,19 +32,33 @@
                         <div class="card-header">
                         </div>
                         <div class="card-body">
-                            @if($errors->any())
+                            @if ($errors->any())
                                 <div class="alert alert-danger">
                                     <ul class="mb-0">
-                                        @foreach($errors->all() as $error)
+                                        @foreach ($errors->all() as $error)
                                             <li>{{ $error }}</li>
                                         @endforeach
                                     </ul>
                                 </div>
                             @endif
-                            
-                            <form method="POST" action="{{ route('sections.store') }}" enctype="multipart/form-data" class="row g-3">
+
+                            <form method="POST" action="{{ route('sections.store') }}" enctype="multipart/form-data"
+                                class="row g-3">
                                 @csrf
-                                
+
+                                <div class="col-md-4">
+                                    <label class="form-label">School Year</label>
+                                    <select name="school_year_id" class="form-control" required>
+                                        <option value="">Select School Year</option>
+                                        @foreach ($schoolYears as $sy)
+                                            <option value="{{ $sy->id }}">
+                                                SY {{ $sy->start }} - {{ $sy->end }}
+                                                {{ $sy->is_current ? '(Current)' : '' }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </div>
+
                                 <div class="col-md-4">
                                     <label class="form-label">Section Name</label>
                                     <input type="text" name="Section_Name" class="form-control" required>
@@ -78,23 +92,27 @@
 
                                 <div class="col-12">
                                     <button type="submit" class="btn btn-outline-success">Submit Registration</button>
-                                    <a href="{{ route('sections.index') }}" class="btn btn-outline-secondary">Cancel</a>
+                                    <a href="{{ route('sections.index') }}"
+                                        class="btn btn-outline-secondary">Cancel</a>
                                 </div>
                             </form>
 
-                            <div class="modal fade" id="successModal" tabindex="-1" aria-labelledby="successModalLabel" aria-hidden="true">
+                            <div class="modal fade" id="successModal" tabindex="-1" aria-labelledby="successModalLabel"
+                                aria-hidden="true">
                                 <div class="modal-dialog">
                                     <div class="modal-content">
                                         <div class="modal-header bg-success text-white">
                                             <h5 class="modal-title" id="successModalLabel">Section Added</h5>
-                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                                aria-label="Close"></button>
                                         </div>
                                         <div class="modal-body text-center">
                                             <i class="fas fa-check-circle text-success fa-3x mb-3"></i>
                                             <p>Section has been successfully added</p>
                                         </div>
                                         <div class="modal-footer">
-                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                            <button type="button" class="btn btn-secondary"
+                                                data-bs-dismiss="modal">Close</button>
                                         </div>
                                     </div>
                                 </div>
@@ -104,12 +122,12 @@
                     </div>
                 </div>
             </main>
-            
+
             <a href="#" class="theme-toggle">
                 <i class="fa-regular fa-moon"></i>
                 <i class="fa-regular fa-sun"></i>
             </a>
-            
+
             <!-- Footer -->
             @include('layouts.footer')
             <!-- Footer -->
@@ -121,7 +139,7 @@
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             // Check if success message exists
-            @if(session('success'))
+            @if (session('success'))
                 var successModal = new bootstrap.Modal(document.getElementById('successModal'));
                 successModal.show();
             @endif

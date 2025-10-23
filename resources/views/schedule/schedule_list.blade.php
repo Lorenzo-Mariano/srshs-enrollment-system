@@ -108,6 +108,22 @@
                                                     @endforeach
                                                 </select>
                                             </div>
+
+
+                                            <div class="d-flex align-items-center">
+                                                <select name="school_year_id" id="school_year_id"
+                                                    class="form-select me-2" onchange="this.form.submit()">
+                                                    <option value="">All Years</option>
+                                                    @foreach ($schoolYears as $sy)
+                                                        <option value="{{ $sy->id }}"
+                                                            {{ request('school_year_id') == $sy->id ? 'selected' : '' }}>
+                                                            SY {{ $sy->start }} - {{ $sy->end }}
+                                                            {{ $sy->is_current ? '(Current)' : '' }}
+                                                        </option>
+                                                    @endforeach
+                                                </select>
+                                            </div>
+
                                         </div>
                                         <a href="{{ route('schedule.create') }}" class="btn btn-info">
                                             <i class="fa-solid fa-plus"></i>Add Schedule

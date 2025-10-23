@@ -41,8 +41,11 @@
                             @endphp
                             <div>
                                 <h5 class="schedule-card__title">Schedule Details</h5>
-                                <small class="schedule-card__subtitle">Class schedule for section
-                                    {{ $student->section->Section_Name ?? 'Section not yet assigned.' }}</small>
+                                @if (isset($student->section->Section_Name))
+                                    <small>Class schedule for section {{ $student->section->Section_Name }} </small>
+                                @else
+                                    <small>Section not yet assigned.</small>
+                                @endif
                             </div>
                             <div class="ms-auto">
                                 <label for="dayFilter" class="form-label visually-hidden">Filter by day</label>

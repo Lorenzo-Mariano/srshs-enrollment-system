@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Room;
 use App\Models\Schedule;
+use App\Models\SchoolYear;
 use App\Models\Section;
 use App\Models\Subject;
 use App\Models\Teacher;
@@ -19,6 +20,7 @@ class ScheduleController extends Controller
         $teacherFilter = $request->input('teacher');
         $roomFilter = $request->input('room');
         $sectionFilter = $request->input('section');
+        $schoolYearId = $request->input('school_year_id');
 
         $schedules = Schedule::with(['room', 'teacher', 'subject', 'section'])
             ->when($search, function ($query, $search) {
@@ -38,6 +40,7 @@ class ScheduleController extends Controller
             ->when($sectionFilter, function ($query, $sectionFilter) {
                 $query->where('SectionID', $sectionFilter);
             })
+            ->when($schoolYearId, fn ($query) => $query->where('school_year_id', $schoolYearId))
             ->orderBy('Day')
             ->orderBy('Start_Time')
             ->paginate(5)
@@ -47,17 +50,10 @@ class ScheduleController extends Controller
         $teachers = Teacher::orderBy('LastName')->get();
         $rooms = Room::orderBy('Room_Number')->get();
         $sections = Section::orderBy('Section_Name')->get();
+        $schoolYears = SchoolYear::orderByDesc('start')->get();
 
-        return view('schedule.schedule_list', compact('schedules', 'days', 'teachers', 'rooms', 'sections'));
+        return view('schedule.schedule_list', compact('schedules', 'days', 'teachers', 'rooms', 'sections', 'schoolYears', 'schoolYearId'));
     }
-
-    // public function index()
-    // {
-    //     $teachers = Teacher::orderBy('LastName')->get();
-    //     $sections = Section::orderBy('Section_Name')->get();
-    //
-    //     return view('schedule.schedule_overview', compact('teachers', 'sections'));
-    // }
 
     public function create()
     {
