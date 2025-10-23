@@ -98,10 +98,42 @@
                         <h6 class="fw-bold mb-3">Student Information</h6>
 
                         <div class="col-md-4">
+                            <label>First Name *</label>
+                            <input type="text" name="FirstName" value="{{ old('FirstName') }}"
+                                class="form-control capitalize-name" required>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label>Middle Name</label>
+                            <input type="text" name="MiddleName" value="{{ old('MiddleName') }}"
+                                class="form-control capitalize-name">
+                        </div>
+
+                        <div class="col-md-4">
+                            <label>Last Name *</label>
+                            <input type="text" name="LastName" value="{{ old('LastName') }}"
+                                class="form-control capitalize-name" required>
+                        </div>
+
+                        <div class="col-md-4">
                             <label>LRN *</label>
                             <input type="text" name="LRN" value="{{ old('LRN') }}" class="form-control"
                                 placeholder="123456789012" maxlength="12" required pattern="^\d{12}$"
                                 oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,12)">
+                        </div>
+
+                        <div class="col-md-4">
+                            <label>Student Contact No. *</label>
+                            <input type="text" name="ContactNo" value="{{ old('ContactNo') }}" class="form-control"
+                                id="ContactNo" placeholder="09XXXXXXXXX" required>
+                            <div class="invalid-feedback" id="contactError"></div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label>Email *</label>
+                            <input type="email" name="Email" value="{{ old('Email') }}" class="form-control"
+                                id="Email" placeholder="myname@example.com" required>
+                            <div class="invalid-feedback" id="emailError"></div>
                         </div>
 
                         <div class="col-md-4">
@@ -121,80 +153,76 @@
                             </select>
                         </div>
 
-                        <div class="col-md-4">
-                            <label>First Name *</label>
-                            <input type="text" name="FirstName" value="{{ old('FirstName') }}"
-                                class="form-control capitalize-name" required>
-                        </div>
+                        <div class="row g-3">
+                            <h6 class="fw-bold mb-3">School Year & Strand</h6>
 
-                        <div class="col-md-4">
-                            <label>Middle Name</label>
-                            <input type="text" name="MiddleName" value="{{ old('MiddleName') }}"
-                                class="form-control capitalize-name">
-                        </div>
-
-                        <div class="col-md-4">
-                            <label>Last Name *</label>
-                            <input type="text" name="LastName" value="{{ old('LastName') }}"
-                                class="form-control capitalize-name" required>
-                        </div>
-
-                        <div class="col-md-4">
-                            <label>Grade Level *</label>
-                            <input type="text" name="GradeLevel" class="form-control" value="Grade 11" readonly>
-                        </div>
-
-                        <div class="col-md-4">
-                            <label>Semester *</label>
-                            <select name="semester" class="form-select" required>
-                                <option value="">Select</option>
-                                <option value="1st Semester" {{ old('semester') == '1st Semester' ? 'selected' : '' }}>
-                                    1st
-                                    Semester</option>
-                                <option value="2nd Semester"
-                                    {{ old('semester') == '2nd Semester' ? 'selected' : '' }}>2nd
-                                    Semester</option>
-                            </select>
-                        </div>
-
-                        <div class="col-md-4">
-                            <label>Strand *</label>
-                            <select name="Strand" class="form-select" required>
-                                <option value="">Select...</option>
-                                @php $clusters = $strands->groupBy('cluster'); @endphp
-                                @foreach ($clusters as $clusterName => $clusterStrands)
-                                    <optgroup label="{{ $clusterName }}">
-                                        @foreach ($clusterStrands as $strand)
-                                            <option value="{{ $strand->StrandID }}"
-                                                {{ old('Strand') == $strand->StrandID ? 'selected' : '' }}>
-                                                {{ $strand->Strand_Name }}
-                                            </option>
-                                        @endforeach
-                                    </optgroup>
-                                @endforeach
-                            </select>
-                        </div>
-
-                        <div class="col-md-4">
-                            <label>Student Contact No. *</label>
-                            <input type="text" name="ContactNo" value="{{ old('ContactNo') }}"
-                                class="form-control" id="ContactNo" placeholder="09XXXXXXXXX" required>
-                            <div class="invalid-feedback" id="contactError"></div>
-                        </div>
-
-                        <div class="col-md-4">
-                            <label>Email *</label>
-                            <input type="email" name="Email" value="{{ old('Email') }}" class="form-control"
-                                id="Email" placeholder="myname@example.com" required>
-                            <div class="invalid-feedback" id="emailError"></div>
-                        </div>
-
-                        <div class="col-md-4">
-                            <div class="form-check mt-4">
-                                <label class="form-check-label" for="is4Ps">Are you a 4Ps beneficiary?</label>
-                                <input class="form-check-input" type="checkbox" name="is_4ps" id="is4Ps"
-                                    {{ old('is_4ps') ? 'checked' : '' }}>
+                            <div class="col-md-4">
+                                <label>School Year *</label>
+                                <select name="school_year_id" class="form-select" required>
+                                    <option value="">Select...</option>
+                                    @foreach ($syears as $sy)
+                                        <option value="{{ $sy->id }}"
+                                            {{ old('school_year_id', $sy->is_current ? $sy->id : null) == $sy->id ? 'selected' : '' }}>
+                                            {{ $sy->start }} - {{ $sy->end }}
+                                        </option>
+                                    @endforeach
+                                </select>
                             </div>
+
+                            <div class="col-md-4">
+                                <label>Grade Level *</label>
+                                <!-- <input type="text" name="GradeLevel" class="form-control" value="Grade 11" readonly> -->
+                                <select name="GradeLevel" class="form-select" required>
+                                    <option value="">Select</option>
+                                    <option value="Grade 11" {{ old('GradeLevel') == 'Grade 11' ? 'selected' : '' }}>
+                                        Grade
+                                        11</option>
+                                    <option value="Grade 12" {{ old('GradeLevel') == 'Grade 12' ? 'selected' : '' }}>
+                                        Grade
+                                        12</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label>Semester *</label>
+                                <select name="semester" class="form-select" required>
+                                    <option value="">Select</option>
+                                    <option value="1st Semester"
+                                        {{ old('semester') == '1st Semester' ? 'selected' : '' }}>
+                                        1st
+                                        Semester</option>
+                                    <option value="2nd Semester"
+                                        {{ old('semester') == '2nd Semester' ? 'selected' : '' }}>2nd
+                                        Semester</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label>Strand *</label>
+                                <select name="Strand" class="form-select" required>
+                                    <option value="">Select...</option>
+                                    @php $clusters = $strands->groupBy('cluster'); @endphp
+                                    @foreach ($clusters as $clusterName => $clusterStrands)
+                                        <optgroup label="{{ $clusterName }}">
+                                            @foreach ($clusterStrands as $strand)
+                                                <option value="{{ $strand->StrandID }}"
+                                                    {{ old('Strand') == $strand->StrandID ? 'selected' : '' }}>
+                                                    {{ $strand->Strand_Name }}
+                                                </option>
+                                            @endforeach
+                                        </optgroup>
+                                    @endforeach
+                                </select>
+                            </div>
+
+                            <div class="col-md-4">
+                                <div class="form-check mt-4">
+                                    <label class="form-check-label" for="is4Ps">Are you a 4Ps beneficiary?</label>
+                                    <input class="form-check-input" type="checkbox" name="is_4ps" id="is4Ps"
+                                        {{ old('is_4ps') ? 'checked' : '' }}>
+                                </div>
+                            </div>
+
                         </div>
 
                         <!-- ======================= -->

@@ -17,7 +17,7 @@ return new class extends Migration
             $table->date('DOB');
             $table->enum('Gender', ['Male', 'Female', 'Other']);
             $table->string('ContactNo', 15);
-            $table->string('Email', 100)->unique();
+            $table->string('Email', 100);
             $table->foreignId('Strand')->constrained('strands', 'StrandID');
             $table->string('GradeLevel'); // Added GradeLevel
             $table->string('Form138')->nullable(); // Optional Form138

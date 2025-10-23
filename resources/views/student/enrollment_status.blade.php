@@ -81,6 +81,13 @@
                                                 ][$registration->current_status] ?? 'secondary';
                                         @endphp
 
+                                        @if (!$alreadyEnrolledG12)
+                                            <button class="btn btn-success btn-sm" data-bs-toggle="modal"
+                                                data-bs-target="#enrollG12Modal">
+                                                <i class="fa-solid fa-arrow-up me-1"></i>Enroll for G12
+                                            </button>
+                                        @endif
+
                                         <span class="badge bg-{{ $statusColor }} p-2 me-2" style="font-size: 13px;">
                                             <i class="fa-solid fa-check"></i>
                                             {{ $registration->current_status }} -
@@ -581,6 +588,54 @@
             </a>
 
             @include('layouts.footer')
+        </div>
+    </div>
+
+    <div class="modal fade" id="enrollG12Modal" tabindex="-1" aria-labelledby="enrollG12ModalLabel"
+        aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-sm">
+                <div class="modal-header bg-info text-white">
+                    <h5 class="modal-title" id="enrollG12ModalLabel">
+                        Enroll for Grade 12
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                        aria-label="Close"></button>
+                </div>
+                <form method="POST" action="{{ route('student.get-promoted', $registration->RegistrationID) }}">
+                    @csrf
+                    <div class="modal-body">
+                        <p>Would you like to enroll for <strong>Grade 12</strong>?</p>
+
+                        <div class="mb-3">
+                            <label for="school_year_id" class="form-label fw-semibold">Select School Year</label>
+                            <select id="school_year_id" name="school_year_id" class="form-select" required>
+                                <option value="">-- Choose School Year --</option>
+                                @foreach ($schoolYears as $sy)
+                                    @if ($registration->school_year_id != $sy->id)
+                                        <option value="{{ $sy->id }}">
+                                            SY {{ $sy->start }} - {{ $sy->end }}
+                                            {{ $sy->is_current ? '(Current)' : '' }}
+                                        </option>
+                                    @endif
+                                @endforeach
+                            </select>
+                        </div>
+
+                        {{-- Pass student ID (hidden) --}}
+                        <input type="hidden" name="student_id" value="{{ $registration->student_id }}">
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                            Cancel
+                        </button>
+                        <button type="submit" class="btn btn-info text-white">
+                            <i class="fa-solid fa-check me-1"></i>Confirm Enrollment
+                        </button>
+                    </div>
+                </form>
+            </div>
         </div>
     </div>
 

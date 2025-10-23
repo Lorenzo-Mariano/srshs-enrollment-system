@@ -37,6 +37,7 @@ Route::prefix('student')->middleware([CheckUserRole::class.':students'])->group(
     Route::get('/subjects', [StudentController::class, 'subjects'])->name('student.subjects');
     Route::get('/schedule', [StudentController::class, 'schedule'])->name('student.schedule');
     Route::get('/enrollment-status', [StudentController::class, 'enrollmentStatus'])->name('student.enrollment-status');
+    Route::post('/enroll-again/{id}', [StudentController::class, 'getPromoted'])->name('student.get-promoted');
     Route::post('/student/update-info/{id}', [StudentsController::class, 'updateInfo'])
         ->name('student.updateInfo');
     Route::put('students_registration/{id}', [RegistrationController::class, 'update'])->name('student.update.form');

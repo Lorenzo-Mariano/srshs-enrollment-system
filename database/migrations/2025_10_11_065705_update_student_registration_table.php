@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::table('student_registration', function (Blueprint $table) {
             // Pinapadadag ni Ma'am Ivy
-            $table->string('LRN')->unique()->first();
+            $table->string('LRN')->first();
             $table->boolean('is_4ps')->default(false);
             $table->enum('semester', ['1st Semester', '2nd Semester']);
 

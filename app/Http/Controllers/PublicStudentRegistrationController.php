@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Mail\EnrollmentConfirmation;
 use App\Models\Province;
+use App\Models\SchoolYear;
 use App\Models\Strand;
 use App\Models\StudentRegistration;
 use Illuminate\Http\Request;
@@ -32,10 +33,11 @@ class PublicStudentRegistrationController extends Controller
 
     public function student_register()
     {
+        $syears = SchoolYear::orderBy('start')->get();
         $provinces = Province::orderBy('province_name')->get();
         $strands = Strand::all();
 
-        return view('public_student.student_register', compact('provinces', 'strands'));
+        return view('public_student.student_register', compact('syears', 'provinces', 'strands'));
     }
 
     public function showOldRegistrationForm()
@@ -55,7 +57,7 @@ class PublicStudentRegistrationController extends Controller
         $nameRegex = '/^[A-Za-zÑñ\s\'\-]+$/';
         $phoneRegex = '/^(09|\+639)\d{9}$/';
         $rules = [
-            'LRN' => ['required', 'regex:/^[1-6]\d{5}(1[2-9]|[2-9]\d)\d{4}$/', 'unique:student_registration,LRN'],
+            'LRN' => ['required', 'regex:/^[1-6]\d{5}(1[2-9]|[2-9]\d)\d{4}$/'],
             'DOB' => ['required', 'date'],
             'Gender' => ['required', 'in:Male,Female,Other'],
 
@@ -67,7 +69,7 @@ class PublicStudentRegistrationController extends Controller
             'semester' => ['required', 'in:1st Semester,2nd Semester'],
             'Strand' => ['required', 'exists:strands,StrandID'],
             'ContactNo' => ['required', 'string', "regex:$phoneRegex"],
-            'Email' => ['required', 'email', 'unique:student_registration,Email'],
+            'Email' => ['required', 'email'],
 
             'father_first_name' => ['nullable', 'string', "regex:$nameRegex"],
             'father_middle_name' => ['nullable', 'string', "regex:$nameRegex"],

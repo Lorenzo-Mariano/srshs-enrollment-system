@@ -314,57 +314,6 @@
                         <i class="fas fa-users"></i> Users
                     </a>
                 </li>
-            @elseif(auth()->user() && auth()->user()->role === 'Registrar')
-                <li class="sidebar-item">
-                    <a href="{{ route('dashboard') }}"
-                        class="sidebar-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
-                        <i class="fa-solid fa-list pe-2"></i> Dashboard
-                    </a>
-                </li>
-                <li class="sidebar-item">
-                    <a href="{{ route('students_registration.index') }}"
-                        class="sidebar-link {{ request()->routeIs('students_registration.index') ? 'active' : '' }}">
-                        <i class="fa-solid fa-users pe-2"></i> Student Enroll List
-                    </a>
-                </li>
-                <li class="sidebar-item">
-                    <a href="{{ route('students.index') }}"
-                        class="sidebar-link {{ request()->routeIs('students.index') ? 'active' : '' }}">
-                        <i class="fa-solid fa-users pe-2"></i> Enrolled Students
-                    </a>
-                </li>
-            @elseif(auth()->user() && auth()->user()->role === 'Academic Head')
-                <li class="sidebar-item">
-                    <a href="{{ route('dashboard') }}"
-                        class="sidebar-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
-                        <i class="fa-solid fa-list pe-2"></i> Dashboard
-                    </a>
-                </li>
-                <li class="sidebar-item">
-                    <a href="{{ route('schedule.index') }}"
-                        class="sidebar-link {{ request()->routeIs('schedule.index') ? 'active' : '' }}">
-                        <i class="bi bi-calendar-check"></i> Manage Schedules
-                    </a>
-                </li>
-                <li class="sidebar-item">
-                    <a href="{{ route('sections.index') }}"
-                        class="sidebar-link {{ request()->routeIs('sections.index') ? 'active' : '' }}">
-                        <i class="fa-solid fa-chalkboard-user"></i> Manage Sections
-                    </a>
-                </li>
-            @elseif(auth()->user() && auth()->user()->role === 'Teacher')
-                <li class="sidebar-item">
-                    <a href="{{ route('dashboard') }}"
-                        class="sidebar-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
-                        <i class="fa-solid fa-list pe-2"></i> Dashboard
-                    </a>
-                </li>
-                <li class="sidebar-item">
-                    <a href="{{ route('subjects.index') }}"
-                        class="sidebar-link {{ request()->routeIs('subjects.index') ? 'active' : '' }}">
-                        <i class="fa-solid fa-chalkboard-user"></i> My Subjects
-                    </a>
-                </li>
             @elseif(auth('students')->check())
                 <li class="sidebar-item">
                     <a href="{{ route('student.dashboard') }}"

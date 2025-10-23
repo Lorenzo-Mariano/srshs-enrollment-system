@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Province;
 use App\Models\Schedule;
+use App\Models\SchoolYear;
 use App\Models\Section;
 use App\Models\Strand;
 use App\Models\Student;
@@ -99,9 +100,6 @@ class StudentController extends Controller
 
     public function update(Request $request, $id)
     {
-        Log::info('Updating student thingy');
-        Log::info($request);
-
         $student = Student::findOrFail($id);
 
         $validated = $request->validate([
@@ -169,14 +167,10 @@ class StudentController extends Controller
 
     public function subjects(Request $request)
     {
-        Log::info('STUDENT CONTROLLER - SUBJECTS');
-
         $student = Auth::guard('students')->user();
 
         $currentMonth = now()->month;
         $currentSemester = $currentMonth >= 8 || $currentMonth <= 3 ? '1st Semester' : '2nd Semester';
-
-        Log::info($student);
 
         $coreSubjects = Subject::where('subject_type', 'Core')
             ->where(function ($query) use ($student) {
@@ -202,28 +196,65 @@ class StudentController extends Controller
 
     public function schedule(Request $request)
     {
-        Log::info('STUDENT CONTROLLER - SCHEDULE');
-
         $student = Auth::guard('students')->user();
 
         $schedules = Schedule::with(['subject', 'teacher', 'room'])
             ->where('SectionID', $student->SectionID)
             ->get();
 
-        Log::info('Schedules fetched:');
-        Log::info($schedules);
-
         return view('student.schedule', compact('schedules', 'student'));
     }
 
     public function enrollmentStatus()
     {
-        Log::info('STUDENT CONTROLLER - ENROLLMENT STATUS');
+        $student = Auth::guard('students')->user();
 
+        $alreadyEnrolledG12 = StudentRegistration::where('LRN', $student->registration->LRN)
+            ->where('GradeLevel', 'Grade 12')
+            ->exists();
+
+        $schoolYears = SchoolYear::orderBy('start')->get();
         $student = Auth::guard('students')->user();
         $registration = $student->registration;
         $provinces = Province::all();
 
-        return view('student.enrollment_status', compact('student', 'registration', 'provinces'));
+        return view('student.enrollment_status', compact('student', 'registration', 'provinces', 'schoolYears', 'alreadyEnrolledG12'));
+    }
+
+    public function getPromoted(Request $request, $id)
+    {
+        $request->validate([
+            'school_year_id' => 'required|exists:school_years,id',
+        ]);
+
+        $existingRegistration = StudentRegistration::findOrFail($id);
+
+        if ($existingRegistration->school_year_id == $request->school_year_id) {
+            return back()->with('error', 'Cannot enroll in the same school year.');
+        }
+
+        if (strtolower($existingRegistration->GradeLevel) !== 'grade 11') {
+            return back()->with('error', 'Only Grade 11 students can be promoted to Grade 12.');
+        }
+
+        $newRegistrationData = $existingRegistration->replicate()->toArray();
+        $newRegistrationData['school_year_id'] = $request->school_year_id;
+        $newRegistrationData['GradeLevel'] = 'Grade 12';
+        $newRegistrationData['application_date'] = now();
+        $newRegistrationData['current_status'] = 'Pending';
+        $newRegistrationData['approved_date'] = null;
+        $newRegistrationData['rejected_date'] = null;
+
+        try {
+            $newRegistration = StudentRegistration::create($newRegistrationData);
+
+            return redirect()
+                ->back()
+                ->with('success', 'Student successfully enrolled for Grade 12.');
+        } catch (\Exception $e) {
+            Log::error('Promotion failed: '.$e->getMessage());
+
+            return back()->with('error', 'An error occurred while promoting the student. Please try again.');
+        }
     }
 }

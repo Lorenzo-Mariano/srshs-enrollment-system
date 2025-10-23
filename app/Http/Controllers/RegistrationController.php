@@ -7,6 +7,7 @@ use App\Mail\ApprovalMail;
 use App\Models\Barangay;
 use App\Models\City;
 use App\Models\Province;
+use App\Models\SchoolYear;
 use App\Models\Strand;
 use App\Models\Student;
 use App\Models\StudentRegistration;
@@ -26,21 +27,36 @@ class RegistrationController extends Controller
 {
     public function index(Request $request)
     {
-        $user = Auth::user();
-        if ($user->role !== 'Registrar' && $user->role !== 'Admin') {
-            return redirect('/')->with('error', 'Unauthorized access');
-        }
+        // Fetch all school years for the dropdown
+        $schoolYears = SchoolYear::orderBy('start', 'asc')->get();
 
+        // Get the current school year for default selection
+        $currentSchoolYear = SchoolYear::where('is_current', true)->first();
+
+        // Get selected school year from the request or use current
+        $selectedSchoolYearId = $request->input('school_year_id', $currentSchoolYear?->id);
+
+        // Start the query
         $query = StudentRegistration::query();
 
-        if ($request->has('search')) {
-            $search = $request->get('search');
-            $query->where('RegistrationID', 'LIKE', "%{$search}%");
+        // Filter by Registration ID search
+        if ($request->filled('search')) {
+            $query->where('RegistrationID', 'LIKE', '%'.$request->input('search').'%');
         }
 
+        // Filter by School Year
+        if ($selectedSchoolYearId) {
+            $query->where('school_year_id', $selectedSchoolYearId);
+        }
+
+        // Get paginated results
         $registrations = $query->orderBy('created_at', 'desc')->paginate(5);
 
-        return view('students_registration.index', compact('registrations'));
+        return view('students_registration.index', compact(
+            'registrations',
+            'schoolYears',
+            'selectedSchoolYearId'
+        ));
     }
 
     public function create()
@@ -397,13 +413,11 @@ class RegistrationController extends Controller
 
     private function processApproval(StudentRegistration $registration, string $newStatus)
     {
-        Log::info('Processing Approval');
         try {
             $originalStatus = $registration->getOriginal('current_status');
 
             if ($originalStatus !== 'Approved' && $newStatus === 'Approved') {
-                $existingStudent = Student::where('RegistrationID', $registration->RegistrationID)->first();
-
+                $existingStudent = Student::where('Email', $registration->Email)->first();
                 if (! $existingStudent) {
                     $plainPassword = Str::random(8);
                     $hashedPassword = Hash::make($plainPassword);
@@ -421,7 +435,17 @@ class RegistrationController extends Controller
                     ]);
 
                     Mail::to($registration->Email)->send(new ApprovalMail($registration, $plainPassword));
+                } else {
+                    $existingStudent->update([
+                        'RegistrationID' => $registration->RegistrationID,
+                        'GradeLevel' => $registration->GradeLevel,
+                        'StrandID' => $registration->Strand,
+                        'SectionID' => null,
+                    ]);
+
+                    Log::info("Student ID {$existingStudent->id} promoted to {$registration->GradeLevel}");
                 }
+
             }
         } catch (\Exception $e) {
             throw new \Exception('Email sending failed: '.$e->getMessage());

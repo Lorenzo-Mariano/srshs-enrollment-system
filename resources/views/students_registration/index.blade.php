@@ -72,7 +72,7 @@
 
             <main class="content px-3 py-2">
                 <div class="container-fluid">
-                    <div class="mb-3">
+                    <div class="mt-3 mb-3">
                         <h4>Students Enrollment Request</h4>
                         @if (session('success'))
                             <div class="alert alert-success">{{ session('success') }}</div>
@@ -89,7 +89,8 @@
                                             role="search" method="GET"
                                             action="{{ route('students_registration.index') }}">
 
-                                            <div class="d-flex">
+                                            {{-- Left side: Search bar --}}
+                                            <div class="d-flex align-items-center gap-2">
                                                 <input class="form-control me-2" type="search" name="search"
                                                     placeholder="Search by Registration ID" aria-label="Search"
                                                     value="{{ request('search') }}">
@@ -97,7 +98,26 @@
                                                     <i class="fa-solid fa-magnifying-glass"></i>
                                                 </button>
                                             </div>
-                                            <div class="d-flex gap-2">
+
+                                            {{-- Right side: School Year filter + buttons --}}
+                                            <div class="d-flex align-items-center gap-3">
+
+                                                {{-- School Year Filter --}}
+                                                <div class="d-flex align-items-center gap-2">
+                                                    <select id="school_year_id" name="school_year_id"
+                                                        class="form-select form-select-sm w-auto"
+                                                        onchange="this.form.submit()">
+                                                        <option value="">- School Year -</option>
+                                                        @foreach ($schoolYears as $sy)
+                                                            <option value="{{ $sy->id }}"
+                                                                {{ $sy->id == $selectedSchoolYearId ? 'selected' : '' }}>
+                                                                SY {{ $sy->start }} - {{ $sy->end }}
+                                                                {{ $sy->is_current ? '(Current)' : '' }}
+                                                            </option>
+                                                        @endforeach
+                                                    </select>
+                                                </div>
+
                                                 {{-- Add New --}}
                                                 <a href="{{ route('students_registration.create') }}"
                                                     class="btn btn-info">
@@ -213,7 +233,8 @@
                                                                     {{ $registration->LastName }}
                                                                 </h5>
                                                                 <button type="button" class="btn-close"
-                                                                    data-bs-dismiss="modal" aria-label="Close"></button>
+                                                                    data-bs-dismiss="modal"
+                                                                    aria-label="Close"></button>
                                                             </div>
                                                             <div class="modal-body">
                                                                 <form>
