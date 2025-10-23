@@ -15,6 +15,7 @@ class StudentRegistration extends Model
 
     protected $fillable = [
         'LRN',
+        'school_year_id',
         'FirstName',
         'MiddleName',
         'LastName',
@@ -64,6 +65,11 @@ class StudentRegistration extends Model
     /**
      * Relations
      */
+    public function schoolYear()
+    {
+        return $this->hasOne(SchoolYear::class, 'id', 'school_year_id');
+    }
+
     public function student()
     {
         return $this->hasOne(Student::class, 'RegistrationID', 'RegistrationID');

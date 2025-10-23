@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Room;
 use App\Models\Schedule;
+use App\Models\SchoolYear;
 use App\Models\Section;
 use App\Models\Subject;
 use App\Models\Teacher;
@@ -20,6 +21,8 @@ class ScheduleSeeder extends Seeder
 
             return;
         }
+
+        $currentSy = SchoolYear::where('is_current', true)->first();
 
         // Configurations
         $days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
@@ -172,6 +175,7 @@ class ScheduleSeeder extends Seeder
                     $end = $start->copy()->addMinutes($slotDurationMinutes);
 
                     $schedules[] = [
+                        'school_year_id' => $currentSy->id,
                         'RoomID' => $roomId,
                         'TeacherID' => $teacherId,
                         'SubjectID' => $subject->SubjectID,

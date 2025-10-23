@@ -19,6 +19,7 @@ class DatabaseSeeder extends Seeder
             TeacherSeeder::class, // for demo
             EmployeeSeeder::class, // for demo? kinda not needed anymore
             RoomSeeder::class, // needed but might need adjustment
+            SchoolYearSeeder::class, // for demo
             SectionSeeder::class, // for demo (or maybe just automate?)
             SubjectSeeder::class, // needed
             ScheduleSeeder::class, // for demo

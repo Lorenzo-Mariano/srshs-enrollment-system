@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Room;
+use App\Models\SchoolYear;
 use App\Models\Section;
 use App\Models\Strand;
 use Illuminate\Database\Seeder;
@@ -11,6 +12,8 @@ class SectionSeeder extends Seeder
 {
     public function run(): void
     {
+        $currentSy = SchoolYear::where('is_current', true)->first();
+
         // Check for strands
         if (Strand::count() == 0) {
             $this->command->info('Please seed strands first!');
@@ -61,6 +64,7 @@ class SectionSeeder extends Seeder
                 }
 
                 Section::firstOrCreate([
+                    'school_year_id' => $currentSy->id,
                     'Section_Name' => $section['Section_Name'],
                     'StrandID' => $section['StrandID'],
                 ], $section);

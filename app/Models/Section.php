@@ -11,11 +11,17 @@ class Section extends Model
     protected $primaryKey = 'SectionID';
 
     protected $fillable = [
+        'school_year_id',
         'Section_Name',
         'description',
         'StrandID',
         'Grade_Level',
     ];
+
+    public function schoolYear()
+    {
+        return $this->hasOne(SchoolYear::class, 'id', 'school_year_id');
+    }
 
     public function strand()
     {

@@ -6,6 +6,7 @@ use App\Models\Barangay;
 use App\Models\City;
 use App\Models\Province;
 use App\Models\School;
+use App\Models\SchoolYear;
 use App\Models\Strand;
 use App\Models\StudentRegistration;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -16,6 +17,8 @@ class StudentRegistrationFactory extends Factory
 
     public function definition(): array
     {
+        $currentSy = SchoolYear::where('is_current', true)->first();
+
         static $strands = null;
         static $schools = null;
         static $provinces = null;
@@ -127,6 +130,7 @@ class StudentRegistrationFactory extends Factory
             ];
 
         return array_merge([
+            'school_year_id' => $currentSy->id,
             'LRN' => $this->faker->regexify('[1-6][0-9]{5}(1[2-9]|[2-9][0-9])[0-9]{4}'),
 
             'FirstName' => $firstName,

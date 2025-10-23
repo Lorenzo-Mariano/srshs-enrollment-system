@@ -9,6 +9,7 @@ use App\Http\Controllers\PublicStudentRegistrationController;
 use App\Http\Controllers\RegistrationController;
 use App\Http\Controllers\RoomController;
 use App\Http\Controllers\ScheduleController;
+use App\Http\Controllers\SchoolYearController;
 use App\Http\Controllers\SectionController;
 use App\Http\Controllers\StrandController;
 use App\Http\Controllers\StudentController;
@@ -87,23 +88,10 @@ Route::prefix('admin')->middleware([CheckUserRole::class.':web'])->group(functio
         Route::put('/{schedule}', [ScheduleController::class, 'update'])->name('update');
         Route::delete('/{schedule}', [ScheduleController::class, 'destroy'])->name('destroy');
 
-        // for dynamic dropdowns when creating
         Route::get('/filter', [ScheduleController::class, 'filter'])->name('schedule.filter');
-
-        // Grid support (AJAX)
-        // Route::get('/{schedule}/data', [ScheduleController::class, 'getData'])->name('data');
-        // Route::get('/filter/available', [ScheduleController::class, 'getAvailableOptions'])->name('filter');
-
-        // Viewing filters
-        // Route::get('/section/{id}', [ScheduleController::class, 'viewBySection'])->name('section');
-        // Route::get('/teacher/{id}', [ScheduleController::class, 'viewByTeacher'])->name('teacher');
-
-        // Draft utilities
-        // Route::post('/generate-draft', [ScheduleController::class, 'generateDraft'])->name('generateDraft');
-        // Route::post('/finalize', [ScheduleController::class, 'finalize'])->name('finalize');
-        // Route::delete('/clear-drafts', [ScheduleController::class, 'clearDrafts'])->name('clearDrafts');
     });
 
+    Route::resource('school_year', SchoolYearController::class);
     Route::resource('teachers', TeacherController::class);
     Route::resource('sections', SectionController::class);
     Route::resource('subjects', SubjectController::class);

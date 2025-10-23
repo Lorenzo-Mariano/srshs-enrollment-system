@@ -244,6 +244,13 @@
                     </a>
                 </li>
 
+                <li class="sidebar-item">
+                    <a href="{{ route('school_year.index') }}"
+                        class="sidebar-link {{ request()->routeIs('school_year.index') ? 'active' : '' }}">
+                        <i class="fa fa-clock"></i> Academic Year
+                    </a>
+                </li>
+
                 <!-- Students Dropdown -->
                 <li class="sidebar-item">
                     <a class="sidebar-link d-flex justify-content-between align-items-center" data-bs-toggle="collapse"
@@ -395,7 +402,7 @@
     document.addEventListener("DOMContentLoaded", function() {
         const sidebar = document.getElementById("sidebar");
         const toggleButton = document.querySelector(
-        "#sidebarToggle, .toggle-btn, .hamburger"); // flexible selector
+            "#sidebarToggle, .toggle-btn, .hamburger"); // flexible selector
 
         if (toggleButton) {
             toggleButton.addEventListener("click", function(e) {
