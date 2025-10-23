@@ -17,13 +17,16 @@
             display: flex;
             flex-direction: column;
         }
+
         .card-body {
             flex: 1;
             display: flex;
             flex-direction: column;
         }
+
         .table-wrapper {
-            margin-top: auto; /* push table down */
+            margin-top: auto;
+            /* push table down */
         }
     </style>
 </head>
@@ -51,14 +54,26 @@
                         <div class="card-header py-3">
                             <nav class="navbar bg-body-light">
                                 <div class="container-fluid">
-                                    <form class="d-flex justify-content-between align-items-center w-100" role="search" method="GET" action="{{ route('sections.index') }}">
-                                        <div class="d-flex">
+                                    <form class="d-flex justify-content-between align-items-center w-100" role="search"
+                                        method="GET" action="{{ route('sections.index') }}">
+                                        <div class="d-flex justify-content-between">
                                             <input class="form-control me-2 py-2" type="search" name="search"
                                                 placeholder="Search by Section Name" aria-label="Search"
                                                 value="{{ request('search') }}">
                                             <button class="btn btn-outline-success py-2" type="submit">
                                                 <i class="fa-solid fa-magnifying-glass"></i>
                                             </button>
+                                            <select id="school_year_id" name="school_year_id"
+                                                class="form-select form-select-sm w-auto" onchange="this.form.submit()">
+                                                <option value="">All Years</option>
+                                                @foreach ($schoolYears as $sy)
+                                                    <option value="{{ $sy->id }}"
+                                                        {{ $schoolYearId == $sy->id ? 'selected' : '' }}>
+                                                        SY {{ $sy->start }} - {{ $sy->end }}
+                                                        {{ $sy->is_current ? '(Current)' : '' }}
+                                                    </option>
+                                                @endforeach
+                                            </select>
                                         </div>
                                         <a href="{{ route('sections.create') }}" class="btn btn-info">
                                             <i class="fa-solid fa-plus"></i> Add Section
@@ -66,7 +81,7 @@
                                     </form>
                                 </div>
                             </nav>
-                            @if(isset($sections) && count($sections) == 0)
+                            @if (isset($sections) && count($sections) == 0)
                                 <div class="alert alert-danger m-2" style="width: 170px">
                                     No results found.
                                 </div>
@@ -74,7 +89,7 @@
                         </div>
 
                         <div class="card-body" style="min-height: 500px;">
-                            @if(session('success'))
+                            @if (session('success'))
                                 <div class="alert alert-success">
                                     {{ session('success') }}
                                 </div>
@@ -97,7 +112,7 @@
                                                 </tr>
                                             </thead>
                                             <tbody>
-                                                @foreach($sections as $section)
+                                                @foreach ($sections as $section)
                                                     <tr>
                                                         <td>{{ $section->SectionID }}</td>
                                                         <td>{{ $section->Section_Name }}</td>
@@ -107,28 +122,34 @@
                                                         <td>{{ $section->students_count }}</td>
                                                         <td>
                                                             <a href="{{ route('sections.edit', $section->SectionID) }}"
-                                                               class="btn btn-outline-primary btn-sm">
+                                                                class="btn btn-outline-primary btn-sm">
                                                                 <i class="fa-solid fa-pen"></i> Edit
                                                             </a>
-                                                            <form action="{{ route('sections.destroy', $section->SectionID) }}"
-                                                                  method="POST" style="display:inline">
+                                                            <form
+                                                                action="{{ route('sections.destroy', $section->SectionID) }}"
+                                                                method="POST" style="display:inline">
                                                                 @csrf
                                                                 @method('DELETE')
-                                                                <button type="button" class="btn btn-outline-danger btn-sm"
-                                                                        onclick="showDeleteConfirmation({{ $section->SectionID }})">
+                                                                <button type="button"
+                                                                    class="btn btn-outline-danger btn-sm"
+                                                                    onclick="showDeleteConfirmation({{ $section->SectionID }})">
                                                                     <i class="fa-regular fa-trash-can"></i> Delete
                                                                 </button>
 
                                                                 <!-- Toast Confirmation -->
                                                                 <div class="toast position-fixed top-0 start-50 translate-middle-x"
-                                                                     style="z-index: 1000;"
-                                                                     id="deleteToast{{ $section->SectionID }}"
-                                                                     role="alert" aria-live="assertive" aria-atomic="true">
+                                                                    style="z-index: 1000;"
+                                                                    id="deleteToast{{ $section->SectionID }}"
+                                                                    role="alert" aria-live="assertive"
+                                                                    aria-atomic="true">
                                                                     <div class="toast-body">
                                                                         Are you sure you want to delete this Section?
                                                                         <div class="mt-2 pt-2 border-top">
-                                                                            <button type="submit" class="btn btn-danger btn-sm">Delete</button>
-                                                                            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="toast">Cancel</button>
+                                                                            <button type="submit"
+                                                                                class="btn btn-danger btn-sm">Delete</button>
+                                                                            <button type="button"
+                                                                                class="btn btn-secondary btn-sm"
+                                                                                data-bs-dismiss="toast">Cancel</button>
                                                                         </div>
                                                                     </div>
                                                                 </div>

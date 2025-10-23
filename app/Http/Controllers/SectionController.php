@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\SchoolYear;
 use App\Models\Section;
 use App\Models\Strand;
 use Illuminate\Http\Request;
@@ -11,21 +12,32 @@ class SectionController extends Controller
     public function index(Request $request)
     {
         $search = $request->input('search');
+        $schoolYearId = $request->input('school_year_id');
+
         $query = Section::with(['strand', 'students.registration'])
-                       ->withCount('students');
+            ->withCount('students');
 
         if ($search) {
             $query->where('Section_Name', 'LIKE', "%{$search}%");
         }
 
-        $sections = $query->paginate(5); 
-        return view('sections.section_list', compact('sections'));
+        if ($schoolYearId) {
+            $query->where('school_year_id', $schoolYearId);
+        }
+
+        $sections = $query->orderBy('Section_Name')->paginate(5);
+
+        $schoolYears = SchoolYear::orderByDesc('start')->get();
+
+        return view('sections.section_list', compact('sections', 'schoolYears', 'schoolYearId'));
     }
 
     public function create()
     {
-        $strands = Strand::all(); // fetch all strands
-        return view('sections.create', compact('strands'));
+        $schoolYears = SchoolYear::orderBy('start')->get();
+        $strands = Strand::all();
+
+        return view('sections.create', compact('strands', 'schoolYears'));
     }
 
     public function store(Request $request)
@@ -34,10 +46,11 @@ class SectionController extends Controller
             'Section_Name' => 'required|string|max:255|unique:sections',
             'description' => 'nullable|string|max:255',
             'StrandID' => 'required|exists:strands,StrandID',
-            'Grade_Level' => 'required|in:Grade 11,Grade 12'
+            'Grade_Level' => 'required|in:Grade 11,Grade 12',
         ]);
 
         Section::create($validated);
+
         return redirect()->route('sections.index')->with('success', 'Section created successfully');
     }
 
@@ -45,6 +58,7 @@ class SectionController extends Controller
     {
         $section = Section::findOrFail($id);
         $strands = Strand::all();
+
         return view('sections.edit', compact('section', 'strands'));
     }
 
@@ -53,12 +67,13 @@ class SectionController extends Controller
         $section = Section::findOrFail($id);
 
         $validated = $request->validate([
-            'Section_Name' => 'required|string|max:255|unique:sections,Section_Name,' . $id . ',SectionID',
+            'Section_Name' => 'required|string|max:255|unique:sections,Section_Name,'.$id.',SectionID',
             'StrandID' => 'required|exists:strands,StrandID',
-            'Grade_Level' => 'required|in:Grade 11,Grade 12'
+            'Grade_Level' => 'required|in:Grade 11,Grade 12',
         ]);
 
         $section->update($validated);
+
         return redirect()->route('sections.index')->with('success', 'Section updated successfully');
     }
 
@@ -66,6 +81,7 @@ class SectionController extends Controller
     {
         $section = Section::findOrFail($id);
         $section->delete();
+
         return redirect()->route('sections.index')->with('success', 'Section deleted successfully');
     }
 }
