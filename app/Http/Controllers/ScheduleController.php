@@ -129,10 +129,10 @@ class ScheduleController extends Controller
         $conflicts = $this->checkConflicts($validated);
 
         if ($conflicts['teacher']) {
-            $errors['TeacherID'] = 'This teacher is already booked at this time.';
+            $errors['TeacherID'] = 'This teacher is already teaching at this time.';
         }
         if ($conflicts['room']) {
-            $errors['RoomID'] = 'This room is already booked at this time.';
+            $errors['RoomID'] = 'This room is already occupied at this time.';
         }
         if ($conflicts['section']) {
             $errors['SectionID'] = 'This section already has a class at this time.';
@@ -202,10 +202,10 @@ class ScheduleController extends Controller
         $conflicts = $this->checkConflicts($validated, $schedule->ScheduleID);
 
         if ($conflicts['teacher']) {
-            $errors['TeacherID'] = 'This teacher is already booked at this time.';
+            $errors['TeacherID'] = 'This teacher is already teaching at this time.';
         }
         if ($conflicts['room']) {
-            $errors['RoomID'] = 'This room is already booked at this time.';
+            $errors['RoomID'] = 'This room is already occupied at this time.';
         }
         if ($conflicts['section']) {
             $errors['SectionID'] = 'This section already has a class at this time.';
