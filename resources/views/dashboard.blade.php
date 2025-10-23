@@ -39,18 +39,23 @@
                         <h3 class="fw-bold">Admin Dashboard</h3>
 
                         <form method="GET" action="{{ route('admin.dashboard') }}" class="header-controls">
-                            <label for="start_year" class="fw-semibold">School Year</label>
-                            <select id="start_year" name="start_year"
+                            <label for="school_year_id" class="fw-semibold">School Year</label>
+                            <select id="school_year_id" name="school_year_id"
                                 class="form-select form-select-sm w-auto select-designed select-compact"
                                 onchange="this.form.submit()">
-                                @for ($y = 2024; $y <= 2026; $y++)
-                                    <option value="{{ $y }}" {{ $y == $startYear ? 'selected' : '' }}>
-                                        SY {{ $y }} - {{ $y + 1 }}
+                                @foreach ($schoolYears as $sy)
+                                    <option value="{{ $sy->id }}"
+                                        {{ $sy->id == $selectedSchoolYearId ? 'selected' : '' }}>
+                                        SY {{ $sy->start }} - {{ $sy->end }}
+                                        @if ($sy->is_current)
+                                            (Current)
+                                        @endif
                                     </option>
-                                @endfor
+                                @endforeach
                             </select>
                         </form>
                     </div>
+
 
                     <!-- Summary Totals -->
                     <div class="row">

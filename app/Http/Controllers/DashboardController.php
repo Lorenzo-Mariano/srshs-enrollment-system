@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Room;
+use App\Models\SchoolYear;
 use App\Models\Section;
 use App\Models\Strand;
 use App\Models\Student;
@@ -10,7 +11,6 @@ use App\Models\StudentRegistration;
 use App\Models\Subject;
 use App\Models\Teacher;
 use App\Models\User;
-use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -21,72 +21,76 @@ class DashboardController extends Controller
         /** ---------------------------
          *  School Year Selection
          * -------------------------- */
-        $startYear = $request->input('start_year', now()->year);
+        $schoolYears = SchoolYear::orderBy('start')->get();
+        $currentSchoolYear = SchoolYear::where('is_current', true)->first();
 
-        // School year: June 1 → May 31 next year
-        $syStart = Carbon::createFromDate($startYear, 6, 1)->startOfDay();
-        $syEnd = Carbon::createFromDate($startYear + 1, 5, 31)->endOfDay();
+        // Default to current school year if none selected
+        $selectedSchoolYearId = $request->input('school_year_id', $currentSchoolYear?->id);
+        $selectedSchoolYear = $schoolYears->firstWhere('id', $selectedSchoolYearId);
 
         /** ---------------------------
-         *  Strand Counts (filtered by school year)
+         *  Strand Counts (not tied to school year_id)
          * -------------------------- */
-        $strandCounts = Student::select('strands.Strand_Name', DB::raw('count(*) as total'))
-            ->join('strands', 'students.StrandID', '=', 'strands.StrandID')
-            ->whereBetween('students.created_at', [$syStart, $syEnd])
+        $strandCounts = StudentRegistration::select('strands.Strand_Name', DB::raw('COUNT(*) as total'))
+            ->join('strands', 'student_registration.Strand', '=', 'strands.StrandID')
+            ->where('student_registration.school_year_id', $selectedSchoolYearId)
             ->groupBy('strands.Strand_Name')
             ->pluck('total', 'Strand_Name')
             ->toArray();
 
-        // Grouped totals
-        $totalAcademics = Student::whereBetween('created_at', [$syStart, $syEnd])
-            ->whereHas('strand', function ($query) {
+        /** ---------------------------
+         *  Cluster Totals (Academic vs TechPro)
+         * -------------------------- */
+        $totalAcademics = StudentRegistration::where('school_year_id', $selectedSchoolYearId)
+            ->whereHas('chosen_strand', function ($query) {
                 $query->where('cluster', 'Academic');
-            })->count();
+            })
+            ->count();
 
-        $totalTechpro = Student::whereBetween('created_at', [$syStart, $syEnd])
-            ->whereHas('strand', function ($query) {
+        $totalTechpro = StudentRegistration::where('school_year_id', $selectedSchoolYearId)
+            ->whereHas('chosen_strand', function ($query) {
                 $query->where('cluster', 'TechPro');
-            })->count();
+            })
+            ->count();
 
         /** ---------------------------
-         *  Enrollment Request Status
+         *  Enrollment Request Status (filtered by school_year_id)
          * -------------------------- */
-        $pendingCount = StudentRegistration::where('current_status', 'Pending')
-            ->whereBetween('application_date', [$syStart, $syEnd])
+        $pendingCount = StudentRegistration::where('school_year_id', $selectedSchoolYearId)
+            ->where('current_status', 'Pending')
             ->count();
-        $approvedCount = StudentRegistration::where('current_status', 'Approved')
-            ->whereBetween('application_date', [$syStart, $syEnd])
+
+        $approvedCount = StudentRegistration::where('school_year_id', $selectedSchoolYearId)
+            ->where('current_status', 'Approved')
             ->count();
-        $rejectedCount = StudentRegistration::where('current_status', 'Rejected')
-            ->whereBetween('application_date', [$syStart, $syEnd])
+
+        $rejectedCount = StudentRegistration::where('school_year_id', $selectedSchoolYearId)
+            ->where('current_status', 'Rejected')
             ->count();
 
         /** ---------------------------
          *  Totals (filtered by school year)
          * -------------------------- */
-        $totalStudents = Student::whereBetween('created_at', [$syStart, $syEnd])->count();
-        $totalTeachers = Teacher::whereBetween('created_at', [$syStart, $syEnd])->count();
-        $totalSection = Section::whereBetween('created_at', [$syStart, $syEnd])->count();
-        $totalSubjects = Subject::whereBetween('created_at', [$syStart, $syEnd])->count();
-        $totalRooms = Room::whereBetween('created_at', [$syStart, $syEnd])->count();
-        $totalStrands = Strand::whereBetween('created_at', [$syStart, $syEnd])->count();
-        $totalUsers = User::whereBetween('created_at', [$syStart, $syEnd])->count();
-        $totalRequest = StudentRegistration::whereBetween('created_at', [$syStart, $syEnd])->count();
-        $totalBoys = Student::where('Gender', 'Male')
-            ->whereBetween('created_at', [$syStart, $syEnd])
-            ->count();
-        $totalGirls = Student::where('Gender', 'Female')
-            ->whereBetween('created_at', [$syStart, $syEnd])
-            ->count();
+        $totalStudents = StudentRegistration::where('current_status', 'Approved')->where('school_year_id', $selectedSchoolYearId)->count();
+        $totalTeachers = Teacher::count(); // no school_year_id column
+        $totalSection = Section::where('school_year_id', $selectedSchoolYearId)->count();
+        $totalSubjects = Subject::count(); // no school_year_id column
+        $totalRooms = Room::count(); // no school_year_id column
+        $totalStrands = Strand::count();
+        $totalUsers = User::count();
+        $totalRequest = StudentRegistration::where('school_year_id', $selectedSchoolYearId)->count();
+        $totalBoys = StudentRegistration::where('school_year_id', $selectedSchoolYearId)->where('Gender', 'Male')->count();
+        $totalGirls = StudentRegistration::where('school_year_id', $selectedSchoolYearId)->where('Gender', 'Female')->count();
 
         /** ---------------------------
-         *  Enrollment Trend (Yearly/Monthly)
+         *  Enrollment Trend (filtered by school_year_id)
          * -------------------------- */
-        $trendData = Student::select(
-            DB::raw('YEAR(created_at) as year'),
-            DB::raw('MONTH(created_at) as month'),
+        $trendData = StudentRegistration::select(
+            DB::raw('YEAR(application_date) as year'),
+            DB::raw('MONTH(application_date) as month'),
             DB::raw('COUNT(*) as total')
-        )->whereBetween('created_at', [$syStart, $syEnd])
+        )
+            ->where('school_year_id', $selectedSchoolYearId)
             ->groupBy('year', 'month')
             ->orderBy('year')
             ->orderBy('month')
@@ -98,14 +102,29 @@ class DashboardController extends Controller
         }
 
         /** ---------------------------
-         *  Age Distribution
+         *  Age Distribution (students not tied to school year)
          * -------------------------- */
         $strands = Strand::all(['StrandID', 'Strand_Name', 'cluster'])->toArray();
 
-        $ageDistributionData = Student::selectRaw('TIMESTAMPDIFF(YEAR, DOB, CURDATE()) as age, Gender, GradeLevel, strands.StrandID, strands.Strand_Name, strands.cluster, COUNT(*) as count')
-            ->join('strands', 'students.StrandID', '=', 'strands.StrandID')
-            ->whereBetween('students.created_at', [$syStart, $syEnd])
-            ->groupBy('age', 'Gender', 'GradeLevel', 'strands.StrandID', 'strands.Strand_Name', 'strands.cluster')
+        $ageDistributionData = StudentRegistration::selectRaw('
+            TIMESTAMPDIFF(YEAR, DOB, CURDATE()) as age,
+            student_registration.Gender,
+            student_registration.GradeLevel,
+            strands.StrandID,
+            strands.Strand_Name,
+            strands.cluster,
+            COUNT(*) as count
+        ')
+            ->join('strands', 'student_registration.Strand', '=', 'strands.StrandID')
+            ->where('student_registration.school_year_id', $selectedSchoolYearId)
+            ->groupBy(
+                'age',
+                'student_registration.Gender',
+                'student_registration.GradeLevel',
+                'strands.StrandID',
+                'strands.Strand_Name',
+                'strands.cluster'
+            )
             ->orderBy('age')
             ->get();
 
@@ -125,54 +144,66 @@ class DashboardController extends Controller
 
         /** ---------------------------
          *  Active Users Data (Last 30 Days)
+         *  (Only if viewing the current school year)
          * -------------------------- */
         $activeUsersData = [];
 
-        for ($i = 29; $i >= 0; $i--) {
-            $date = now()->subDays($i)->format('Y-m-d');
+        if ($selectedSchoolYear && $selectedSchoolYear->is_current) {
+            for ($i = 29; $i >= 0; $i--) {
+                $date = now()->subDays($i)->format('Y-m-d');
 
-            $allUsers = User::whereDate('last_active_at', $date)->count() +
-                      Student::whereDate('last_active_at', $date)->count();
+                $allUsers = User::whereDate('last_active_at', $date)->count() +
+                    Student::whereDate('last_active_at', $date)->count();
 
-            $adminUsers = User::where('role', 'Admin')
-                ->whereDate('last_active_at', $date)->count();
+                $adminUsers = User::where('role', 'Admin')
+                    ->whereDate('last_active_at', $date)
+                    ->count();
 
-            $allStudents = Student::whereDate('last_active_at', $date)->count() +
-                         User::where('role', 'Students')
-                             ->whereDate('last_active_at', $date)->count();
+                $allStudents = Student::whereDate('last_active_at', $date)->count() +
+                    User::where('role', 'Students')
+                        ->whereDate('last_active_at', $date)
+                        ->count();
 
-            $grade11Students = Student::where('GradeLevel', 'Grade 11')
-                ->whereDate('last_active_at', $date)->count();
+                $grade11Students = Student::where('GradeLevel', 'Grade 11')
+                    ->whereDate('last_active_at', $date)
+                    ->count();
 
-            $grade12Students = Student::where('GradeLevel', 'Grade 12')
-                ->whereDate('last_active_at', $date)->count();
+                $grade12Students = Student::where('GradeLevel', 'Grade 12')
+                    ->whereDate('last_active_at', $date)
+                    ->count();
 
-            $activeUsersData[] = [
-                'date' => $date,
-                'all' => $allUsers,
-                'Admin' => $adminUsers,
-                'Students' => $allStudents,
-                'Grade11' => $grade11Students,
-                'Grade12' => $grade12Students,
-            ];
+                $activeUsersData[] = [
+                    'date' => $date,
+                    'all' => $allUsers,
+                    'Admin' => $adminUsers,
+                    'Students' => $allStudents,
+                    'Grade11' => $grade11Students,
+                    'Grade12' => $grade12Students,
+                ];
+            }
         }
 
         /** ---------------------------
          *  Strand Distribution Data
          * -------------------------- */
-        $strandDistributionData = Student::selectRaw('
-        strands.StrandID,
-        strands.Strand_Name,
-        strands.cluster,
-        students.Gender,
-        students.GradeLevel,
-        COUNT(*) as count
-    ')
-            ->join('strands', 'students.StrandID', '=', 'strands.StrandID')
-            ->whereBetween('students.created_at', [$syStart, $syEnd])
-            ->groupBy('strands.StrandID', 'strands.Strand_Name', 'strands.cluster', 'students.Gender', 'students.GradeLevel')
+        $strandDistributionData = StudentRegistration::selectRaw('
+    strands.StrandID,
+    strands.Strand_Name,
+    strands.cluster,
+    student_registration.Gender,
+    student_registration.GradeLevel,
+    COUNT(*) as count
+')
+            ->join('strands', 'student_registration.Strand', '=', 'strands.StrandID')
+            ->where('student_registration.school_year_id', $selectedSchoolYearId)
+            ->groupBy(
+                'strands.StrandID',
+                'strands.Strand_Name',
+                'strands.cluster',
+                'student_registration.Gender',
+                'student_registration.GradeLevel'
+            )
             ->get();
-
         // Create initial strand distribution data (all students)
         $initialStrandDistribution = [];
         foreach ($strands as $strand) {
@@ -190,13 +221,12 @@ class DashboardController extends Controller
             }
         }
 
-        // Sort by count (highest first)
         usort($initialStrandDistribution, function ($a, $b) {
             return $b['count'] - $a['count'];
         });
 
         /** ---------------------------
-         *  4Ps Distribution Data
+         *  4Ps Distribution Data (filtered by school year)
          * -------------------------- */
         $is4psData = StudentRegistration::selectRaw('
             student_registration.Strand as StrandID,
@@ -207,12 +237,12 @@ class DashboardController extends Controller
             COUNT(*) as total_count
         ')
             ->join('strands', 'student_registration.Strand', '=', 'strands.StrandID')
-            ->whereBetween('student_registration.application_date', [$syStart, $syEnd])
+            ->where('student_registration.school_year_id', $selectedSchoolYearId)
             ->groupBy('student_registration.Strand', 'strands.Strand_Name', 'strands.cluster', 'student_registration.GradeLevel')
             ->get();
 
         /** ---------------------------
-         *  Student Addresses Distribution
+         *  Student Addresses Distribution (filtered by school year)
          * -------------------------- */
         $addressDistribution = StudentRegistration::select(
             'student_registration.province_code',
@@ -223,10 +253,10 @@ class DashboardController extends Controller
         )
             ->join('provinces', 'student_registration.province_code', '=', 'provinces.province_code')
             ->join('cities', 'student_registration.city_code', '=', 'cities.city_code')
-            ->whereBetween('application_date', [$syStart, $syEnd])
+            ->where('student_registration.school_year_id', $selectedSchoolYearId)
             ->groupBy('province_code', 'city_code', 'provinces.province_name', 'cities.city_name')
             ->orderByDesc('count')
-            ->take(15) // Top 15 locations
+            ->take(15)
             ->get();
 
         $topProvinces = StudentRegistration::select(
@@ -235,16 +265,19 @@ class DashboardController extends Controller
             DB::raw('COUNT(*) as count')
         )
             ->join('provinces', 'student_registration.province_code', '=', 'provinces.province_code')
-            ->whereBetween('application_date', [$syStart, $syEnd])
+            ->where('student_registration.school_year_id', $selectedSchoolYearId)
             ->groupBy('student_registration.province_code', 'provinces.province_name')
             ->orderByDesc('count')
-            ->take(10) // Top 10 provinces
+            ->take(10)
             ->get();
 
         /** ---------------------------
          *  Return View
          * -------------------------- */
         return view('dashboard', compact(
+            'schoolYears',
+            'selectedSchoolYearId',
+            'selectedSchoolYear',
             'totalAcademics',
             'totalTechpro',
             'pendingCount',
@@ -258,11 +291,7 @@ class DashboardController extends Controller
             'totalStrands',
             'totalBoys',
             'totalGirls',
-            'startYear',
-            'syStart',
-            'syEnd',
             'totalRooms',
-            'totalStrands',
             'totalUsers',
             'enrollmentTrend',
             'ageDistribution',
